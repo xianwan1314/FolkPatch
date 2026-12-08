@@ -1,7 +1,10 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
+import me.bmax.apatch.ui.theme.tokens.FolkType
+import androidx.compose.ui.text.font.FontWeight
 import android.os.Build
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -10,6 +13,7 @@ import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SdStorage
+import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,8 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
@@ -40,7 +43,7 @@ private val managerVersion = getManagerVersion()
 @Composable
 fun KernelPatchCard(
     kpState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     isWallpaperMode: Boolean,
     zygiskImplement: String,
     mountImplement: String,
@@ -65,7 +68,7 @@ fun KernelPatchCard(
             if (isJailbreak || kpState == APApplication.State.UNKNOWN_STATE && isPermissive) {
                 jailbreakState.performPrimaryAction()
             } else {
-                navigator.navigate(InstallModeSelectScreenDestination)
+                navigator.navigate(Route.InstallMode)
             }
         },
         modifier = modifier,
@@ -144,6 +147,12 @@ fun AppCard(
             label = stringResource(R.string.home_info_device_model),
             value = Build.MODEL
         )
+        if (!APApplication.sharedPreferences.getBoolean("hide_fingerprint", false)) {
+            InfoRow(
+                label = stringResource(R.string.home_fingerprint),
+                value = Build.FINGERPRINT
+            )
+        }
         InfoRow(
             label = stringResource(R.string.home_info_running_mode),
             value = if (apState == APApplication.State.ANDROIDPATCH_INSTALLED)
@@ -171,7 +180,7 @@ fun DeviceStatusCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(lifecycleOwner) {
+    if (me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot.current == null) LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             deviceStatus = SystemInfoCollector.collectDeviceStatus(context)
             kotlinx.coroutines.delay(10000)
@@ -180,7 +189,7 @@ fun DeviceStatusCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
 
     MagiskStyleCard(
         title = stringResource(R.string.home_device_status_title),
-        icon = Icons.Outlined.Settings,
+        icon = Icons.Outlined.Memory,
         actionText = "",
         showAction = false,
         isWallpaperMode = isWallpaperMode,
@@ -222,7 +231,7 @@ fun StorageCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    LaunchedEffect(lifecycleOwner) {
+    if (me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot.current == null) LaunchedEffect(lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) {
             storageStatus = SystemInfoCollector.collectStorageStatus()
             kotlinx.coroutines.delay(5000)
@@ -245,7 +254,6 @@ fun StorageCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
             total = storageStatus.storageTotal,
             color = MaterialTheme.colorScheme.primary
         )
-        Spacer(modifier = Modifier.height(FolkDimens.Size12))
         StorageRow(
             label = stringResource(R.string.home_storage_ram),
             used = storageStatus.ramUsed,
@@ -253,8 +261,7 @@ fun StorageCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.secondary
         )
         if (storageStatus.zramTotal > 0) {
-            Spacer(modifier = Modifier.height(FolkDimens.Size12))
-            StorageRow(
+                StorageRow(
                 label = stringResource(R.string.home_storage_zram),
                 used = storageStatus.zramUsed,
                 total = storageStatus.zramTotal,
@@ -262,8 +269,7 @@ fun StorageCard(isWallpaperMode: Boolean, modifier: Modifier = Modifier) {
             )
         }
         if (storageStatus.swapTotal > 0) {
-            Spacer(modifier = Modifier.height(FolkDimens.Size12))
-            StorageRow(
+                StorageRow(
                 label = stringResource(R.string.home_storage_swap),
                 used = storageStatus.swapUsed,
                 total = storageStatus.swapTotal,
@@ -295,12 +301,12 @@ fun StorageRow(
         ) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = FolkType.Summary,
                 color = primaryColor
             )
             Text(
                 text = "$usedStr / $totalStr",
-                style = MaterialTheme.typography.bodyMedium,
+                style = FolkType.Summary,
                 color = secondaryColor
             )
         }
@@ -397,17 +403,18 @@ fun InfoRow(
 
     Row(
         modifier = Modifier.copyableInfo(label, value),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.Top
     ) {
         Text(
             text = "$label: ",
-            style = MaterialTheme.typography.bodyMedium,
+            style = FolkType.Summary,
             color = labelColor
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyMediumEmphasized,
-            color = valueColor
+            style = FolkType.Summary.copy(fontWeight = FontWeight.Medium),
+            color = valueColor,
+            modifier = Modifier.weight(1f)
         )
     }
 }

@@ -1,5 +1,11 @@
 package me.bmax.apatch.ui.screen.wallpaper
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.app.Application
 import androidx.compose.foundation.layout.Arrangement
@@ -18,15 +24,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -47,9 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.folk.FolkLoadingIndicator
@@ -64,10 +65,9 @@ import me.bmax.apatch.ui.wallpaper.WallpaperDevice
 import me.bmax.apatch.ui.wallpaper.WallpaperItem
 import me.bmax.apatch.util.WallpaperDownloader
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WallpaperGalleryScreen(navigator: DestinationsNavigator) {
+fun WallpaperGalleryScreen(navigator: Navigator) {
     val context = LocalContext.current
     val app = context.applicationContext as Application
     val viewModel = viewModel<WallpaperGalleryViewModel>(factory = WallpaperGalleryViewModel.Factory(app))
@@ -95,10 +95,10 @@ fun WallpaperGalleryScreen(navigator: DestinationsNavigator) {
     FolkScaffold(
         title = stringResource(R.string.settings_wallpaper_gallery),
         titleStyle = FolkTitleStyle.Flexible,
-        onBack = { navigator.navigateUp() },
+        onBack = { navigator.popBackStack() },
         snackbarHostState = snackbarHostState,
         actions = {
-            IconButton(onClick = { showDisplayOptions = true }) {
+            FolkIconButton(onClick = { showDisplayOptions = true }) {
                 Icon(
                     imageVector = Icons.Outlined.Tune,
                     contentDescription = stringResource(R.string.wallpaper_display_options),
@@ -127,7 +127,7 @@ fun WallpaperGalleryScreen(navigator: DestinationsNavigator) {
                         FolkStateView(
                             title = state.error ?: stringResource(R.string.wallpaper_empty),
                             action = {
-                                Button(onClick = { viewModel.retry() }) {
+                                FolkButton(onClick = { viewModel.retry() }) {
                                     Text(stringResource(R.string.wallpaper_retry))
                                 }
                             },
@@ -198,11 +198,11 @@ private fun WallpaperPreviewDialog(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = onDismiss) {
+                    FolkTextButton(onClick = onDismiss) {
                         Text(stringResource(R.string.wallpaper_cancel))
                     }
                     Spacer(Modifier.width(FolkDimens.Size8))
-                    Button(onClick = onDownload) {
+                    FolkButton(onClick = onDownload) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(FolkDimens.Size18))
                         Spacer(Modifier.width(FolkDimens.Size6))
                         Text(stringResource(R.string.wallpaper_download))

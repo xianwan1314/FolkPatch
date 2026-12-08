@@ -37,22 +37,6 @@
 -keep class me.bmax.apatch.IAPRootService$Stub { *; }
 -keep class rikka.parcelablelist.ParcelableListSlice { *; }
 
-# Keep Shizuku server built-in (app_process launches by class name, must not be obfuscated)
--keep class rikka.shizuku.server.** { *; }
--keep class moe.shizuku.server.** { *; }
--keep class moe.shizuku.api.BinderContainer { *; }
-# ServiceStarter is launched by app_process via a hardcoded class-name string in
-# the generated user-service command; obfuscating it breaks UserService launch.
--keep class moe.shizuku.starter.** { *; }
-
-# Custom Shizuku provider (referenced by the manifest)
--keep class me.bmax.apatch.util.ShizukuManagerProvider { *; }
-
-# Legacy REQUEST_BINDER broadcast receiver (referenced by the manifest)
--keep class me.bmax.apatch.receiver.ShizukuReceiver { *; }
--keep class moe.shizuku.common.util.** { *; }
--keep class rikka.rish.** { *; }
--keep class rikka.hidden.compat.** { *; }
 # Keep ScriptInfo for Gson serialization in release
 -keep class me.bmax.apatch.data.ScriptInfo { *; }
 -keepclassmembers class me.bmax.apatch.data.ScriptInfo { *; }
@@ -69,22 +53,6 @@
     public static void check*(...);
     public static void throw*(...);
 }
-
-# Keep Umount configuration classes
--keep class me.bmax.apatch.ui.component.UmountConfig { *; }
--keep class me.bmax.apatch.ui.component.UmountConfigManager { *; }
--keep class me.bmax.apatch.ui.screen.UmountConfigScreen { *; }
-
--keepclassmembers class me.bmax.apatch.ui.component.UmountConfigManager {
-    public static *;
-}
-
--keepclassmembers class me.bmax.apatch.ui.component.UmountConfig {
-    public <init>(boolean, java.lang.String);
-}
-
-# Keep Umount destination
--keep class me.bmax.apatch.ui.screen.destinations.UmountConfigScreenDestination { *; }
 
 -repackageclasses
 -allowaccessmodification

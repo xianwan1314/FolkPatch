@@ -1,8 +1,11 @@
 package me.bmax.apatch.ui.screen.misc
 
+import me.bmax.apatch.ui.component.folk.FolkFilledTonalButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.component.folk.folkInsetColor
 import me.bmax.apatch.ui.component.folk.folkOverlayColor
+import me.bmax.apatch.ui.component.folk.folkOverlayContentColor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Coffee
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -59,6 +61,7 @@ fun DeveloperInfo(
         ModalBottomSheet(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = folkOverlayColor(),
+            contentColor = folkOverlayContentColor(),
             onDismissRequest = onDismissRequest
         ) {
             Column(
@@ -120,7 +123,7 @@ fun DeveloperInfo(
                     modifier = Modifier.padding(top = FolkDimens.Size16),
                     horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size16)
                 ) {
-                    FilledTonalButton(
+                    FolkFilledTonalButton(
                         onClick = { uriHandler.openUri(githubUrl) },
                         modifier = Modifier.height(FolkDimens.Size38)
                     ) {
@@ -133,7 +136,7 @@ fun DeveloperInfo(
                         Text(stringResource(R.string.github))
                     }
 
-                    FilledTonalButton(
+                    FolkFilledTonalButton(
                         onClick = { uriHandler.openUri(telegramUrl) },
                         modifier = Modifier.height(FolkDimens.Size38)
                     ) {
@@ -148,7 +151,7 @@ fun DeveloperInfo(
                 }
                 Spacer(modifier = Modifier.height(FolkDimens.Size16))
 
-                FilledTonalButton(
+                FolkFilledTonalButton(
                     onClick = { uriHandler.openUri(sociabuzzUrl) },
                     modifier = Modifier.height(FolkDimens.Size38)
                 ) {

@@ -1,5 +1,9 @@
 package me.bmax.apatch.ui.screen.settings
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.compose.foundation.layout.*
 import me.bmax.apatch.ui.theme.tokens.ContinuousCornerShape
@@ -9,7 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.R
 import me.bmax.apatch.util.*
 import me.bmax.apatch.ui.screen.settings.general.*
@@ -22,7 +26,7 @@ fun SelinuxHideWarningDialog(
     isGki: Boolean,
     onConfirm: () -> Unit,
 ) {
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = { showDialog.value = false },
         blurBehind = false,
     ) {
@@ -50,11 +54,11 @@ fun SelinuxHideWarningDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = { showDialog.value = false }) {
+                FolkTextButton(onClick = { showDialog.value = false }) {
                     Text(stringResource(id = android.R.string.cancel))
                 }
                 Spacer(Modifier.width(FolkDimens.Size8))
-                Button(onClick = {
+                FolkButton(onClick = {
                     showDialog.value = false
                     onConfirm()
                 }) {

@@ -1,30 +1,34 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.model.AppTitle
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoFixHigh
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material.icons.outlined.PowerSettingsNew
-import androidx.compose.material.icons.outlined.PlayArrow
-import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.SystemUpdate
 import me.bmax.apatch.ui.theme.MusicConfig
+import me.bmax.apatch.ui.theme.LocalThemeDark
+import me.bmax.apatch.ui.theme.currentTitleSurface
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 import me.bmax.apatch.util.MusicManager
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.DeveloperMode
-import androidx.compose.material.icons.outlined.Download
-import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.RestartAlt
 import me.bmax.apatch.ui.theme.BackgroundConfig
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import me.bmax.apatch.ui.component.folk.navOrigin
-import androidx.compose.foundation.isSystemInDarkTheme
+import me.bmax.apatch.ui.navigation.PreviewBackSlot
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -45,16 +49,19 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import kotlinx.coroutines.launch
 import coil.request.ImageRequest
-import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.WallpaperAwareDropdownMenu
-import me.bmax.apatch.ui.component.WallpaperAwareDropdownMenuItem
 import me.bmax.apatch.ui.component.rememberConfirmDialog
 import me.bmax.apatch.util.reboot
 import me.bmax.apatch.ui.component.folk.folkDefaultAppBarColors
+import me.bmax.apatch.ui.component.security.AppAuthGate
+import me.bmax.apatch.data.security.SecurityTarget
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MenuDefaults
+import me.bmax.apatch.ui.component.folk.FolkIconMenu
 
 data class RebootOption(
     @param:StringRes val titleRes: Int,
@@ -64,85 +71,61 @@ data class RebootOption(
 
 @Composable
 fun getRebootOptions(): List<RebootOption> = listOf(
-    RebootOption(R.string.reboot, "", Icons.Outlined.Refresh),
-    RebootOption(R.string.reboot_recovery, "recovery", Icons.Outlined.SystemUpdate),
-    RebootOption(R.string.reboot_bootloader, "bootloader", Icons.Outlined.Memory),
-    RebootOption(R.string.reboot_download, "download", Icons.Outlined.Download),
-    RebootOption(R.string.reboot_edl, "edl", Icons.Outlined.DeveloperMode),
-    RebootOption(R.string.reboot_fastbootd, "fastboot", Icons.Outlined.RestartAlt),
+    RebootOption(R.string.reboot, "", Icons.Filled.Refresh),
+    RebootOption(R.string.reboot_recovery, "recovery", Icons.Filled.SystemUpdate),
+    RebootOption(R.string.reboot_bootloader, "bootloader", Icons.Filled.Memory),
+    RebootOption(R.string.reboot_download, "download", Icons.Filled.Download),
+    RebootOption(R.string.reboot_edl, "edl", Icons.Filled.DeveloperMode),
+    RebootOption(R.string.reboot_fastbootd, "fastboot", Icons.Filled.RestartAlt),
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HomeTopBar(
-    onInstallClick: () -> Unit, navigator: DestinationsNavigator, kpState: APApplication.State
+    onInstallClick: () -> Unit, kpState: APApplication.State
 ) {
     val uriHandler = LocalUriHandler.current
     val context = androidx.compose.ui.platform.LocalContext.current
-    var showDropdownMoreOptions by remember { mutableStateOf(false) }
     var showDropdownReboot by remember { mutableStateOf(false) }
+    val guardScope = androidx.compose.runtime.rememberCoroutineScope()
     val prefs = APApplication.sharedPreferences
-    val darkThemeFollowSys = prefs.getBoolean("night_mode_follow_sys", false)
-    val nightModeEnabled = prefs.getBoolean("night_mode_enabled", true)
-    val isDarkTheme = if (darkThemeFollowSys) {
-        isSystemInDarkTheme()
-    } else {
-        nightModeEnabled
-    }
     
-    val currentTitle = prefs.getString("app_title", "folkpatch") ?: "folkpatch"
-    val customAppTitle = prefs.getString("custom_app_title", "FolkPatch") ?: "FolkPatch"
-    val isCustomTitle = currentTitle == "custom"
-    val titleResId = when (currentTitle) {
-        "custom" -> null
-        "fpatch" -> R.string.app_title_fpatch
-        "apatch_folk" -> R.string.app_title_apatch_folk
-        "apatchx" -> R.string.app_title_apatchx
-        "apatch" -> R.string.app_title_apatch
-        "kernelpatch" -> R.string.app_title_kernelpatch
-        "kernelsu" -> R.string.app_title_kernelsu
-        "supersu" -> R.string.app_title_supersu
-        "folksu" -> R.string.app_title_fpatch
-        "superuser" -> R.string.app_title_superuser
-        "superpatch" -> R.string.app_title_superpatch
-        "magicpatch" -> R.string.app_title_magicpatch
-        else -> R.string.app_title_folkpatch
+    val currentTitle = AppTitle.fromKey(prefs.getString("app_title", null))
+    val appTitle = if (currentTitle == AppTitle.CUSTOM) {
+        prefs.getString("custom_app_title", null) ?: stringResource(AppTitle.FOLKPATCH.label)
+    } else {
+        stringResource(currentTitle.label)
     }
 
-    val useAdvancedTitleStyle = BackgroundConfig.isAdvancedTitleStyleEnabled && 
-                                !BackgroundConfig.titleImageUri.isNullOrEmpty()
-    val titleOpacity = if (useAdvancedTitleStyle) {
-        BackgroundConfig.getEffectiveTitleImageOpacity(isDarkTheme)
-    } else 1f
-    val titleDim = if (useAdvancedTitleStyle) {
-        BackgroundConfig.getEffectiveTitleImageDim(isDarkTheme)
-    } else 0f
-    val titleOffsetX = if (useAdvancedTitleStyle) {
-        BackgroundConfig.titleImageOffsetX * 100f
-    } else 0f
+    val preview = LocalThemePreviewSnapshot.current
+    val title = preview?.title ?: currentTitleSurface(LocalThemeDark.current)
+    val titleOffsetX = (preview?.titleOffsetX ?: BackgroundConfig.titleImageOffsetX) * 100f
 
     TopAppBar(
         colors = folkDefaultAppBarColors(),
+        navigationIcon = {
+            PreviewBackSlot()
+        },
         title = {
-        if (useAdvancedTitleStyle) {
+        if (!title.uri.isNullOrEmpty()) {
             AsyncImage(
                 model = ImageRequest.Builder(context)
-                    .data(BackgroundConfig.titleImageUri)
+                    .data(title.uri)
                     .crossfade(true)
                     .build(),
-                contentDescription = titleResId?.let { stringResource(it) } ?: customAppTitle,
+                contentDescription = appTitle,
                 modifier = Modifier
                     .height(FolkDimens.Size40)
                     .offset(x = titleOffsetX.dp)
-                    .alpha(titleOpacity)
+                    .alpha(title.opacity)
                     .graphicsLayer {
-                        if (titleDim > 0f) {
+                        if (title.dim > 0f) {
                             colorFilter = ColorFilter.colorMatrix(
                                 ColorMatrix().apply {
                                     setToScale(
-                                        1f - titleDim,
-                                        1f - titleDim,
-                                        1f - titleDim,
+                                        1f - title.dim,
+                                        1f - title.dim,
+                                        1f - title.dim,
                                         1f
                                     )
                                 }
@@ -152,15 +135,27 @@ fun HomeTopBar(
                 contentScale = ContentScale.Fit
             )
         } else {
-            Text(if (isCustomTitle) customAppTitle else stringResource(titleResId!!))
+            Text(appTitle)
         }
     }, actions = {
-        IconButton(
+        if (preview?.musicEnabled ?: MusicConfig.isMusicEnabled) {
+            val isPlaying by MusicManager.isPlaying.collectAsStateWithLifecycle()
+            FolkIconButton(onClick = { MusicManager.toggle() }) {
+                Icon(
+                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = stringResource(
+                        if (isPlaying) R.string.home_more_menu_music_pause else R.string.home_more_menu_music_play
+                    ),
+                )
+            }
+        }
+
+        FolkIconButton(
             onClick = onInstallClick,
             modifier = Modifier.navOrigin(captureBitmap = true),
         ) {
             Icon(
-                imageVector = Icons.Outlined.AutoFixHigh,
+                imageVector = Icons.Filled.AutoFixHigh,
                 contentDescription = stringResource(id = R.string.mode_select_page_title)
             )
         }
@@ -174,103 +169,54 @@ fun HomeTopBar(
             val edlConfirmText = stringResource(id = R.string.reboot_edl_confirm)
             var pendingRebootReason by remember { mutableStateOf<String?>(null) }
             val rebootConfirmDialog = rememberConfirmDialog(onConfirm = {
-                pendingRebootReason?.let { reboot(it) }
+                pendingRebootReason?.let { reason ->
+                    pendingRebootReason = null
+                    guardScope.launch {
+                        if (AppAuthGate.require(SecurityTarget.REBOOT)) reboot(reason)
+                    }
+                }
             })
 
-            Box {
-                IconButton(onClick = { showDropdownReboot = true }) {
-                    Icon(
-                        imageVector = Icons.Outlined.PowerSettingsNew,
-                        contentDescription = stringResource(id = R.string.reboot)
-                    )
-                }
-                WallpaperAwareDropdownMenu(
-                    expanded = showDropdownReboot,
-                    onDismissRequest = { showDropdownReboot = false }
-                ) {
-                    getRebootOptions().forEach { option ->
-                        WallpaperAwareDropdownMenuItem(
-                            text = { Text(stringResource(option.titleRes)) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = option.icon,
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                showDropdownReboot = false
-                                when (option.reason) {
-                                    "download" -> {
-                                        pendingRebootReason = "download"
-                                        rebootConfirmDialog.showConfirm(
-                                            title = downloadTitle, content = downloadConfirmText
-                                        )
-                                    }
-                                    "edl" -> {
-                                        pendingRebootReason = "edl"
-                                        rebootConfirmDialog.showConfirm(
-                                            title = edlTitle, content = edlConfirmText
-                                        )
-                                    }
-                                    else -> reboot(option.reason)
+            FolkIconMenu(
+                icon = { open ->
+                    FolkIconButton(onClick = open) {
+                        Icon(
+                            imageVector = Icons.Filled.PowerSettingsNew,
+                            contentDescription = stringResource(id = R.string.reboot)
+                        )
+                    }
+                },
+            ) { dismiss ->
+                getRebootOptions().forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(option.titleRes)) },
+                        leadingIcon = {
+                            Icon(imageVector = option.icon, contentDescription = null)
+                        },
+                        onClick = {
+                            dismiss()
+                            when (option.reason) {
+                                "download" -> {
+                                    pendingRebootReason = "download"
+                                    rebootConfirmDialog.showConfirm(
+                                        title = downloadTitle, content = downloadConfirmText
+                                    )
+                                }
+                                "edl" -> {
+                                    pendingRebootReason = "edl"
+                                    rebootConfirmDialog.showConfirm(
+                                        title = edlTitle, content = edlConfirmText
+                                    )
+                                }
+                                else -> guardScope.launch {
+                                    if (AppAuthGate.require(SecurityTarget.REBOOT)) reboot(option.reason)
                                 }
                             }
-                        )
-                    }
+                        },
+                    )
                 }
             }
         }
 
-        Box {
-            IconButton(onClick = { showDropdownMoreOptions = true }) {
-                Icon(
-                    imageVector = Icons.Outlined.MoreVert,
-                    contentDescription = stringResource(id = R.string.settings)
-                )
-                WallpaperAwareDropdownMenu(
-                    expanded = showDropdownMoreOptions,
-                    onDismissRequest = { showDropdownMoreOptions = false }
-                ) {
-                    if (MusicConfig.isMusicEnabled) {
-                        val isPlaying by MusicManager.isPlaying.collectAsStateWithLifecycle()
-                        WallpaperAwareDropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(
-                                        if (isPlaying) R.string.home_more_menu_music_pause
-                                        else R.string.home_more_menu_music_play
-                                    )
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
-                                    contentDescription = null,
-                                )
-                            },
-                            onClick = {
-                                showDropdownMoreOptions = false
-                                MusicManager.toggle()
-                            }
-                        )
-                    }
-                    WallpaperAwareDropdownMenuItem(
-                        text = { Text(stringResource(R.string.home_more_menu_feedback_or_suggestion)) },
-                        onClick = {
-                            showDropdownMoreOptions = false
-                            uriHandler.openUri("https://github.com/LyraVoid/FolkPatch/issues/new/choose")
-                        }
-                    )
-                    WallpaperAwareDropdownMenuItem(
-                        text = { Text(stringResource(R.string.home_more_menu_about)) },
-                        onClick = {
-                            navigator.navigate(AboutScreenDestination)
-                            showDropdownMoreOptions = false
-                        }
-                    )
-                }
-            }
-        }
     })
 }
-

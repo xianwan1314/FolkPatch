@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.misc
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Intent
 import android.content.ActivityNotFoundException
@@ -20,7 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.automirrored.filled.Article
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -28,10 +32,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,18 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.core.content.edit
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.AboutScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.AppearanceSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.BackupSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.BehaviorSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.FunctionSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.GeneralSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ModuleSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.MultimediaSettingsScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SecuritySettingsScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -73,15 +64,19 @@ import me.bmax.apatch.BuildConfig
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SegmentedNavigationItem
 import me.bmax.apatch.ui.component.folk.FolkScaffold
+import me.bmax.apatch.ui.component.folk.FolkSettingsDimens
 import me.bmax.apatch.ui.component.SegmentedColumn
 import me.bmax.apatch.ui.component.folk.folkGroupColor
+import me.bmax.apatch.ui.component.folk.FolkIconButton
 import me.bmax.apatch.ui.component.folk.folkPressScale
 import me.bmax.apatch.ui.component.folk.navOrigin
+import me.bmax.apatch.ui.component.folk.rememberNavOriginClick
 import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.component.rememberSystemCropLauncher
 import me.bmax.apatch.ui.component.SearchAppBar
 import me.bmax.apatch.ui.screen.home.getDeviceInfo
 import me.bmax.apatch.ui.screen.settings.ResolvedEntry
+import me.bmax.apatch.util.rememberStringPref
 import me.bmax.apatch.ui.screen.settings.SettingCategory
 import me.bmax.apatch.ui.screen.settings.SettingsRegistry
 import me.bmax.apatch.ui.screen.settings.SettingsSearchResults
@@ -89,14 +84,16 @@ import me.bmax.apatch.ui.screen.settings.SettingsSearchShortcut
 import me.bmax.apatch.ui.screen.settings.SettingsSearchShortcuts
 import me.bmax.apatch.util.ui.showToast
 import me.bmax.apatch.util.BiometricUtils
+import me.bmax.apatch.ui.screen.settings.LocalSettingsAvailability
+import me.bmax.apatch.ui.screen.settings.isSearchableSetting
+import me.bmax.apatch.ui.theme.BackupConfig
+import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.MusicConfig
 import me.bmax.apatch.util.SafeUriResolver
 import me.bmax.apatch.util.getBugreportFile
 import me.bmax.apatch.util.ui.NavigationBarsSpacer
 import java.io.File
 import java.io.FileOutputStream
-import com.ramcosta.composedestinations.generated.destinations.PluginScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.FaqScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.WallpaperGalleryScreenDestination
 import androidx.compose.ui.semantics.Role
 import me.bmax.apatch.ui.theme.tokens.FolkShape
 
@@ -132,33 +129,31 @@ private data class SecondaryEntry(
     val onClick: () -> Unit,
 )
 
-private fun openSettingEntry(navigator: DestinationsNavigator, entry: ResolvedEntry) {
+private fun openSettingEntry(navigator: Navigator, entry: ResolvedEntry, hubActions: Map<String, () -> Unit>) {
     val key = entry.entry.key
     when (entry.entry.category) {
-        SettingCategory.GENERAL -> navigator.navigate(GeneralSettingsScreenDestination(key))
-        SettingCategory.APPEARANCE -> navigator.navigate(AppearanceSettingsScreenDestination(key))
-        SettingCategory.BEHAVIOR -> navigator.navigate(BehaviorSettingsScreenDestination(key))
-        SettingCategory.SECURITY -> navigator.navigate(SecuritySettingsScreenDestination(key))
-        SettingCategory.BACKUP -> navigator.navigate(BackupSettingsScreenDestination(key))
-        SettingCategory.MODULE -> navigator.navigate(ModuleSettingsScreenDestination(key))
-        SettingCategory.MULTIMEDIA -> navigator.navigate(MultimediaSettingsScreenDestination(key))
-        SettingCategory.FUNCTION -> navigator.navigate(FunctionSettingsScreenDestination(key))
+        SettingCategory.HUB -> hubActions[key]?.invoke() ?: Unit
+        SettingCategory.GENERAL -> navigator.navigate(Route.GeneralSettings(key))
+        SettingCategory.APPEARANCE -> navigator.navigate(Route.Appearance(key, SettingsRegistry.appearanceSection(key)))
+        SettingCategory.BEHAVIOR -> navigator.navigate(Route.BehaviorSettings(key))
+        SettingCategory.SECURITY -> navigator.navigate(Route.Security(key))
+        SettingCategory.BACKUP -> navigator.navigate(Route.BackupSettings(key))
+        SettingCategory.AUTHENTICATION -> navigator.navigate(Route.Security(key, authentication = true))
+        SettingCategory.MULTIMEDIA -> navigator.navigate(Route.MultimediaSettings(key))
+        SettingCategory.FUNCTION -> navigator.navigate(Route.FunctionSettings(key))
     }
 }
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-fun SettingScreen(navigator: DestinationsNavigator) {
-    val state by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
-    val aPatchReady =
-        (state == APApplication.State.ANDROIDPATCH_INSTALLING || state == APApplication.State.ANDROIDPATCH_INSTALLED || state == APApplication.State.ANDROIDPATCH_NEED_UPDATE)
+fun SettingScreen(navigator: Navigator) {
+    val availability = LocalSettingsAvailability.current
 
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val scope = rememberCoroutineScope()
     val loadingDialog = rememberLoadingDialog()
-    val canAuthenticate = remember { BiometricUtils.isBiometricAvailable(context) }
+    val canAuthenticate = true
     var searchText by rememberSaveable { mutableStateOf("") }
     val resolvedEntries = remember(context.resources) {
         SettingsRegistry.resolveAll(context.resources)
@@ -212,6 +207,26 @@ fun SettingScreen(navigator: DestinationsNavigator) {
     }
 
     val disclaimerDialogState = remember { mutableStateOf(false) }
+    val hubActions: Map<String, () -> Unit> = mapOf(
+        "utility_wallpaper" to { navigator.navigate(Route.WallpaperGallery) },
+        "utility_feedback" to { uriHandler.openUri(FEEDBACK_URL) },
+        "utility_disclaimer" to { disclaimerDialogState.value = true },
+        "utility_about" to { navigator.navigate(Route.About) },
+        "utility_faq" to { navigator.navigate(Route.Faq) },
+        "general_send_log" to {
+            scope.launch {
+                val bugreport = loadingDialog.withLoading { withContext(Dispatchers.IO) { getBugreportFile(context) } }
+                val uri = FileProvider.getUriForFile(context, "${BuildConfig.APPLICATION_ID}.fileprovider", bugreport)
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    type = "application/gzip"
+                    clipData = android.content.ClipData.newRawUri(null, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.send_log)))
+            }
+        },
+    )
 
     // The icon grid holds our secondary entries - the settings categories. The
     // bottom bar already covers Home / KPModule / SuperUser / APModule / Settings,
@@ -220,69 +235,69 @@ fun SettingScreen(navigator: DestinationsNavigator) {
         add(
             SecondaryEntry(
                 category = SettingCategory.GENERAL,
-                icon = Icons.Outlined.Settings,
+                icon = Icons.Filled.Settings,
                 label = stringResource(R.string.settings_category_general),
-                onClick = { navigator.navigate(GeneralSettingsScreenDestination(null)) },
+                onClick = { navigator.navigate(Route.GeneralSettings(null)) },
             )
         )
         add(
             SecondaryEntry(
                 category = SettingCategory.APPEARANCE,
-                icon = Icons.Outlined.Brush,
+                icon = Icons.Filled.Brush,
                 label = stringResource(R.string.settings_category_appearance),
-                onClick = { navigator.navigate(AppearanceSettingsScreenDestination(null)) },
+                onClick = { navigator.navigate(Route.Appearance(null)) },
             )
         )
         add(
             SecondaryEntry(
                 category = SettingCategory.BEHAVIOR,
-                icon = Icons.Outlined.TouchApp,
+                icon = Icons.Filled.TouchApp,
                 label = stringResource(R.string.settings_category_behavior),
-                onClick = { navigator.navigate(BehaviorSettingsScreenDestination(null)) },
+                onClick = { navigator.navigate(Route.BehaviorSettings(null)) },
             )
         )
-        add(
+        if (availability.functionsReady) add(
             SecondaryEntry(
                 category = SettingCategory.FUNCTION,
-                icon = Icons.Outlined.Handyman,
+                icon = Icons.Filled.Handyman,
                 label = stringResource(R.string.settings_category_function),
-                onClick = { navigator.navigate(FunctionSettingsScreenDestination(null)) },
+                onClick = { navigator.navigate(Route.FunctionSettings(null)) },
             )
         )
-        if (canAuthenticate) {
+        if (availability.kernelReady) {
             add(
                 SecondaryEntry(
                     category = SettingCategory.SECURITY,
-                    icon = Icons.Outlined.Lock,
+                    icon = Icons.Filled.Security,
                     label = stringResource(R.string.settings_category_security),
-                    onClick = { navigator.navigate(SecuritySettingsScreenDestination(null)) },
+                    onClick = { navigator.navigate(Route.Security(null)) },
                 )
             )
         }
-        if (aPatchReady) {
+        run {
             add(
                 SecondaryEntry(
-                    category = SettingCategory.BACKUP,
-                    icon = Icons.Outlined.CloudUpload,
-                    label = stringResource(R.string.settings_category_backup),
-                    onClick = { navigator.navigate(BackupSettingsScreenDestination(null)) },
-                )
-            )
-            add(
-                SecondaryEntry(
-                    category = SettingCategory.MODULE,
-                    icon = Icons.Outlined.Extension,
-                    label = stringResource(R.string.settings_category_module),
-                    onClick = { navigator.navigate(ModuleSettingsScreenDestination(null)) },
+                    category = SettingCategory.AUTHENTICATION,
+                    icon = Icons.Filled.Fingerprint,
+                    label = stringResource(R.string.settings_section_security_auth),
+                    onClick = { navigator.navigate(Route.Security(authentication = true)) },
                 )
             )
         }
         add(
             SecondaryEntry(
                 category = SettingCategory.MULTIMEDIA,
-                icon = Icons.Outlined.LibraryMusic,
+                icon = Icons.Filled.MusicNote,
                 label = stringResource(R.string.settings_category_multimedia),
-                onClick = { navigator.navigate(MultimediaSettingsScreenDestination(null)) },
+                onClick = { navigator.navigate(Route.MultimediaSettings(null)) },
+            )
+        )
+        add(
+            SecondaryEntry(
+                category = SettingCategory.BACKUP,
+                icon = Icons.Filled.Backup,
+                label = stringResource(R.string.settings_category_backup),
+                onClick = { navigator.navigate(Route.BackupSettings(null)) },
             )
         )
     }
@@ -294,30 +309,50 @@ fun SettingScreen(navigator: DestinationsNavigator) {
             onOpen = entry.onClick,
         )
     }
-    val visibleCategories = secondaryEntries.mapTo(mutableSetOf()) { it.category }
+    val visibleCategories = secondaryEntries.mapTo(mutableSetOf(SettingCategory.HUB)) { it.category }
+    val appTitle by rememberStringPref("app_title", "folkpatch")
+    val navMode by rememberStringPref("nav_mode", "floating")
+    val homeLayout by rememberStringPref("home_layout_style", APApplication.HOME_LAYOUT_STYLE_DEFAULT)
+    val statsTopLayout by rememberStringPref("stats_top_layout", "list")
+    val searchableEntries = resolvedEntries.filter { result ->
+        isSearchableSetting(
+            entry = result.entry,
+            availability = availability,
+            canAuthenticate = canAuthenticate,
+            cloudBackup = BackupConfig.isBackupEnabled,
+            musicEnabled = MusicConfig.isMusicEnabled,
+            customTitle = appTitle == "custom",
+            predictiveBackSupported = android.os.Build.VERSION.SDK_INT >= 34,
+            floatingNavigation = navMode == "floating",
+            navigationGlass = BackgroundConfig.isNavBarGlassEnabled,
+            moduleBanners = BackgroundConfig.isBannerEnabled,
+            customModuleBanners = BackgroundConfig.isFolkBannerEnabled,
+            homeLayout = homeLayout,
+            statsTopLayout = statsTopLayout,
+            listBadgeHidden = BackgroundConfig.isListWorkingCardModeHidden,
+            gridBadgeHidden = BackgroundConfig.isGridWorkingCardModeHidden,
+            customBackground = BackgroundConfig.isCustomBackgroundEnabled,
+            videoBackground = BackgroundConfig.isVideoBackgroundEnabled,
+        )
+    }
 
     FolkScaffold(
         topBar = {
             SearchAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.settings),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                },
+                navigationIcon = { me.bmax.apatch.ui.navigation.PreviewBackSlot() },
+                title = { me.bmax.apatch.ui.component.TopLevelPageTitle(R.string.settings) },
                 searchText = searchText,
                 onSearchTextChange = { searchText = it },
                 searchPlaceholder = stringResource(R.string.settings_search_title),
                 actions = {
-                    IconButton(
-                        onClick = dropUnlessResumed { navigator.navigate(PluginScreenDestination) },
+                    if (availability.functionsReady) IconButton(
+                        onClick = dropUnlessResumed { navigator.navigate(Route.Plugin) },
                         modifier = Modifier.navOrigin(captureBitmap = true),
                     ) {
-                        Icon(Icons.Outlined.Extension, contentDescription = stringResource(R.string.plugin_title))
+                        Icon(Icons.Filled.Extension, contentDescription = stringResource(R.string.plugin_title))
                     }
-                    IconButton(onClick = { showDevDialog = true }) {
-                        Icon(Icons.Outlined.Info, contentDescription = stringResource(R.string.about))
+                    FolkIconButton(onClick = { showDevDialog = true }) {
+                        Icon(Icons.Filled.Info, contentDescription = stringResource(R.string.about))
                     }
                 },
                 defaultContent = { bottomPadding, closeSearch ->
@@ -333,10 +368,10 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                 searchContent = { bottomPadding, closeSearch ->
                     SettingsSearchResults(
                         query = searchText,
-                        entries = resolvedEntries,
+                        entries = searchableEntries,
                         categories = visibleCategories,
                         onSelect = { entry ->
-                            openSettingEntry(navigator, entry)
+                            openSettingEntry(navigator, entry, hubActions)
                             closeSearch()
                         },
                         contentPadding = PaddingValues(bottom = bottomPadding),
@@ -363,71 +398,51 @@ fun SettingScreen(navigator: DestinationsNavigator) {
             }
 
             item(key = "secondary_entries") {
-                Spacer(Modifier.height(FolkDimens.Size20))
                 SettingsIconGrid(entries = secondaryEntries)
             }
 
             item(key = "utility_rows") {
-                Spacer(Modifier.height(FolkDimens.Size16))
                 SegmentedColumn(shape = FolkShape.Corner12) {
                     item(key = "utility_wallpaper") {
                         SegmentedNavigationItem(
-                            icon = Icons.Outlined.Wallpaper,
+                            icon = Icons.Filled.Collections,
                             title = stringResource(R.string.settings_wallpaper_gallery),
-                            onClick = { navigator.navigate(WallpaperGalleryScreenDestination) },
-                        )
-                    }
-                    item(key = "utility_faq") {
-                        SegmentedNavigationItem(
-                            icon = Icons.Outlined.Quiz,
-                            title = stringResource(R.string.settings_faq),
-                            onClick = { navigator.navigate(FaqScreenDestination) },
+                            onClick = hubActions.getValue("utility_wallpaper"),
                         )
                     }
                     item(key = "utility_feedback") {
                         SegmentedNavigationItem(
-                            icon = Icons.Outlined.BugReport,
+                            icon = Icons.Filled.BugReport,
                             title = stringResource(R.string.settings_bug_feedback),
-                            onClick = { uriHandler.openUri(FEEDBACK_URL) },
+                            onClick = hubActions.getValue("utility_feedback"),
                         )
                     }
                     item(key = "utility_disclaimer") {
                         SegmentedNavigationItem(
-                            icon = Icons.Outlined.Policy,
+                            icon = Icons.Filled.Policy,
                             title = stringResource(R.string.settings_disclaimer),
-                            onClick = { disclaimerDialogState.value = true },
+                            onClick = hubActions.getValue("utility_disclaimer"),
                         )
                     }
                     item(key = "utility_send_log") {
                         SegmentedNavigationItem(
-                            icon = Icons.Outlined.Description,
+                            icon = Icons.AutoMirrored.Filled.Article,
                             title = stringResource(R.string.send_log),
-                            onClick = {
-                                scope.launch {
-                                    val bugreport = loadingDialog.withLoading { getBugreportFile(context) }
-                                    val uri = FileProvider.getUriForFile(
-                                        context,
-                                        "${BuildConfig.APPLICATION_ID}.fileprovider",
-                                        bugreport,
-                                    )
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        putExtra(Intent.EXTRA_STREAM, uri)
-                                        type = "application/gzip"
-                                        clipData = android.content.ClipData.newRawUri(null, uri)
-                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                    }
-                                    context.startActivity(
-                                        Intent.createChooser(shareIntent, context.getString(R.string.send_log))
-                                    )
-                                }
-                            },
+                            onClick = hubActions.getValue("general_send_log"),
                         )
                     }
                     item(key = "utility_about") {
                         SegmentedNavigationItem(
-                            icon = Icons.Outlined.Info,
+                            icon = Icons.Filled.Info,
                             title = stringResource(R.string.about),
-                            onClick = { navigator.navigate(AboutScreenDestination) },
+                            onClick = hubActions.getValue("utility_about"),
+                        )
+                    }
+                    item(key = "utility_faq") {
+                        SegmentedNavigationItem(
+                            icon = Icons.Filled.Quiz,
+                            title = stringResource(R.string.settings_faq),
+                            onClick = hubActions.getValue("utility_faq"),
                         )
                     }
                 }
@@ -454,7 +469,7 @@ fun SettingScreen(navigator: DestinationsNavigator) {
             title = { Text(stringResource(R.string.profile_crop_avatar)) },
             text = { Text(stringResource(R.string.settings_crop_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropChoice = false
                     pendingAvatarUri = null
                     try {
@@ -468,7 +483,7 @@ fun SettingScreen(navigator: DestinationsNavigator) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropChoice = false
                     pendingAvatarUri = null
                     applyAvatar(pendingCrop)
@@ -566,7 +581,11 @@ private fun SettingsIconGrid(entries: List<SecondaryEntry>) {
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = FolkDimens.Size16),
+            .padding(
+                start = FolkDimens.Size16,
+                end = FolkDimens.Size16,
+                bottom = FolkSettingsDimens.GroupSpacing,
+            ),
         shape = FolkShape.Corner12,
         color = folkGroupColor(),
         tonalElevation = FolkDimens.Size0,
@@ -596,21 +615,18 @@ private fun GridEntry(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
+    val (anchor, open) = rememberNavOriginClick(FolkDimens.Size12, folkGroupColor(), entry.onClick)
     Column(
         modifier = modifier
             .clip(FolkShape.Corner12)
-            .navOrigin(
-                cornerRadius = FolkDimens.Size12,
-                color = folkGroupColor(),
-                interactionSource = interactionSource,
-            )
+            .then(anchor)
             .folkPressScale(interactionSource)
             .clickable(role = Role.Button, 
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    entry.onClick()
+                    open()
                 },
             )
             .padding(vertical = FolkDimens.Size8, horizontal = FolkDimens.Size4),
@@ -633,4 +649,3 @@ private fun GridEntry(
         )
     }
 }
-

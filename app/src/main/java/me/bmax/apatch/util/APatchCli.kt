@@ -22,6 +22,7 @@ import me.bmax.apatch.Natives
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
 import me.bmax.apatch.ui.screen.patches.MODULE_TYPE
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -400,27 +401,32 @@ fun undoUninstallModule(id: String): Boolean {
     return result
 }
 
-fun listPlugins(): String = runCatching {
-    val shell = getRootShell()
-    shell.newJob().add("${APApplication.APD_PATH} plugin list").to(ArrayList(), null).exec().out
-        .joinToString("\n")
-}.getOrElse { e ->
-    Log.e(TAG, "listPlugins failed: ${e.message}")
-    ""
+class PluginCommandException(val code: Int, message: String) : Exception(message)
+
+fun pluginCommand(vararg arguments: String): String {
+    val command = (listOf(APApplication.APD_PATH, "plugin") + arguments).joinToString(" ") {
+        "'" + it.replace("'", "'\"'\"'") + "'"
+    }
+    val result = rootShellForResult(command)
+    if (!result.isSuccess) {
+        throw PluginCommandException(
+            result.code,
+            result.err.joinToString("\n").trim().ifBlank { "Plugin command failed (${result.code})" },
+        )
+    }
+    return result.out.joinToString("\n")
 }
 
+fun listPlugins(): String = pluginCommand("list")
+
 fun setPluginState(id: String, enable: Boolean): Boolean {
-    val cmd = if (enable) "plugin enable $id" else "plugin disable $id"
-    val result = execApd(cmd, true)
-    Log.i(TAG, "$cmd result: $result")
-    return result
+    pluginCommand(if (enable) "enable" else "disable", id)
+    return true
 }
 
 fun runPluginCallback(id: String, function: String): Boolean {
-    val cmd = "plugin run $id $function"
-    val result = execApd(cmd, true)
-    Log.i(TAG, "run plugin $id $function result: $result")
-    return result
+    pluginCommand("run", id, function)
+    return true
 }
 
 /**
@@ -428,70 +434,51 @@ fun runPluginCallback(id: String, function: String): Boolean {
  * Returns a pair of (success, output).
  */
 fun runPluginCallbackWithOutput(id: String, function: String): Pair<Boolean, String> {
-    val cmd = "${APApplication.APD_PATH} plugin run $id $function"
-    return runCatching {
-        val result = rootShellForResult(cmd)
-        val output = result.out.joinToString("\n").trim()
-        val success = result.isSuccess
-        Log.i(TAG, "run plugin $id $function success=$success output_len=${output.length}")
-        success to output
-    }.getOrElse { e ->
-        Log.e(TAG, "runPluginCallbackWithOutput failed: ${e.message}")
-        false to ""
-    }
+    return true to pluginCommand("run", id, function)
 }
 
 fun installPlugin(zipPath: String): Boolean {
-    val cmd = "plugin install $zipPath"
-    val result = execApd(cmd, true)
-    Log.i(TAG, "install plugin $zipPath result: $result")
-    return result
+    pluginCommand("install", zipPath)
+    return true
 }
 
 fun uninstallPlugin(id: String): Boolean {
-    val cmd = "plugin uninstall $id"
-    val result = execApd(cmd, true)
-    Log.i(TAG, "uninstall plugin $id result: $result")
-    return result
+    pluginCommand("uninstall", id)
+    return true
 }
 
 fun getPluginConfig(id: String, key: String): String {
-    val cmd = "${APApplication.APD_PATH} plugin config --id $id get $key"
-    return runCatching {
-        rootShellForResult(cmd).out.joinToString("\n").trim()
-    }.getOrElse { e ->
-        Log.e(TAG, "getPluginConfig failed: ${e.message}")
-        ""
-    }
+    return pluginCommand("config", "--id", id, "get", key).trimEnd('\n')
 }
 
 fun setPluginConfig(id: String, key: String, value: String): Boolean {
-    // Escape single quotes for safe shell passing.
-    val escaped = value.replace("'", "'\\''")
-    val cmd = "plugin config --id $id set $key '$escaped'"
-    val result = execApd(cmd, true)
-    Log.i(TAG, "setPluginConfig $id $key result: $result")
-    return result
+    pluginCommand("config", "--id", id, "set", key, value)
+    return true
+}
+
+fun deletePluginConfig(id: String, key: String) {
+    pluginCommand("config", "--id", id, "delete", key)
+}
+
+fun listPluginConfig(id: String): Map<String, String> {
+    val values = org.json.JSONObject(pluginCommand("config", "--id", id, "list", "--json"))
+    return values.keys().asSequence().associateWith { values.optString(it) }
 }
 
 fun runPluginAction(id: String): Boolean = runPluginCallback(id, "action")
 
 fun getPluginLog(id: String): String {
-    val cmd = "${APApplication.APD_PATH} plugin log $id"
-    return runCatching {
-        rootShellForResult(cmd).out.joinToString("\n").trim()
-    }.getOrElse { e ->
-        Log.e(TAG, "getPluginLog failed: ${e.message}")
-        ""
-    }
+    return pluginCommand("log", id)
 }
 
 fun installModule(
-    uri: Uri, type: MODULE_TYPE, onFinish: (Boolean) -> Unit, onStdout: (String) -> Unit, onStderr: (String) -> Unit
+    uri: Uri, type: MODULE_TYPE, onFinish: (Boolean) -> Unit, onStdout: (String) -> Unit, onStderr: (String) -> Unit,
+    requireDirectRead: Boolean = false,
 ): Boolean {
     val permissionMessage = apApp.getString(R.string.file_picker_permission_desc)
     val inputStream = try {
-        SafeUriResolver.openInputStream(apApp, uri)
+        if (requireDirectRead) apApp.contentResolver.openInputStream(uri) ?: error(permissionMessage)
+        else SafeUriResolver.openInputStream(apApp, uri)
     } catch (e: Exception) {
         Log.e(TAG, "Failed to open input stream", e)
         Handler(Looper.getMainLooper()).post {
@@ -505,44 +492,6 @@ fun installModule(
         val file = File(apApp.cacheDir, "module_$type.zip")
         file.outputStream().use { output ->
             input.copyTo(output)
-        }
-
-        // Auto Backup Logic
-        val fileName = getFileNameFromUri(apApp, uri)
-        val backupSubDir = if (type == MODULE_TYPE.APM) "APM" else "KPM"
-        
-        // Create a temp copy for backup to prevent race condition (ENOENT) when file is deleted after install
-        val backupTempFile = File(apApp.cacheDir, "backup_${System.currentTimeMillis()}_${file.name}")
-        try {
-            file.copyTo(backupTempFile, overwrite = true)
-            
-            // Launch backup asynchronously without blocking the main thread
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    val result = ModuleBackupUtils.autoBackupModule(apApp, backupTempFile, fileName, backupSubDir)
-                    withContext(Dispatchers.Main) {
-                        if (result != null && !result.startsWith("Duplicate")) {
-                            onStdout("Auto backup failed: $result\n")
-                        } else if (result != null && result.startsWith("Duplicate")) {
-                            // onStdout("Auto backup skipped: Duplicate found\n")
-                        } else {
-                            onStdout("Auto backup success\n")
-                        }
-                    }
-                } catch (e: Exception) {
-                    withContext(Dispatchers.Main) {
-                        onStdout("Auto backup error: ${e.message}\n")
-                    }
-                } finally {
-                    // Clean up the temporary backup file
-                    if (backupTempFile.exists()) {
-                        backupTempFile.delete()
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to create temp backup file", e)
-            onStdout("Auto backup failed: Could not create temp file\n")
         }
 
         val stdoutCallback: CallbackList<String?> = object : CallbackList<String?>() {
@@ -687,13 +636,6 @@ fun extractJailbreakKo(): File? {
  * and runs `late-load` (loads the module, applies Magisk policy, marks jailbreak).
  */
 fun installJailbreak(): Boolean {
-    // Do not load the jailbreak module if the KernelPatch supercall interface is
-    // already available: either a real KernelPatch is installed, or the jailbreak
-    // module is already loaded. Loading it again would conflict / stack a duplicate.
-    if (Natives.nativeReady(APApplication.superKey)) {
-        Log.i(TAG, "installJailbreak skipped: KernelPatch interface already ready")
-        return false
-    }
     val ko = extractJailbreakKo() ?: return false
     if (!ko.exists() || ko.length() == 0L) {
         Log.e(TAG, "extracted jailbreak ko is missing or empty")
@@ -712,56 +654,17 @@ fun installJailbreak(): Boolean {
 
 /** Whether the SELinux mode is permissive (getenforce), the prerequisite for jailbreak. */
 fun isSELinuxPermissive(): Boolean {
-    return try {
-        val shell = Shell.Builder.create().build("sh")
+    Shell.Builder.create().build("sh").use { shell ->
         val out = ArrayList<String>()
         val result = shell.newJob().add("getenforce").to(out, ArrayList()).exec()
-        shell.close()
-        result.isSuccess &&
+        return result.isSuccess &&
             out.firstOrNull()?.trim()?.equals("Permissive", ignoreCase = true) == true
-    } catch (e: Exception) {
-        Log.e(TAG, "Failed to check SELinux status", e)
-        false
     }
 }
 
-/** Whether jailbreak mode is active in the current boot. */
+/** Whether jailbreak mode is active (the ko has been loaded and a marker written). */
 fun isJailbreakMode(): Boolean {
-    val hasMarker = runCatching { SuFile(APApplication.JAILBREAK_FILE).exists() }.getOrDefault(false)
-    if (!hasMarker) return false
-
-    // The marker persists across full reboots, while a late-loaded module does not.
-    // A boot-patched KernelPatch can therefore coexist with a stale marker after the
-    // user flashes boot.img from fastboot. Only treat the marker as active when the
-    // runtime module is still loaded in this boot.
-    val runtimeModuleLoaded = File("/sys/module/kernelpatch").exists()
-    if (!runtimeModuleLoaded && Natives.nativeReady(APApplication.superKey)) {
-        clearJailbreakMarker()
-        Log.i(TAG, "removed stale jailbreak marker after boot-patched KernelPatch was detected")
-    }
-    return runtimeModuleLoaded
-}
-
-/**
- * Whether patching/installing is blocked by jailbreak mode.
- * The persistent marker is validated against the runtime module so a stale marker left
- * after flashing a patched boot image cannot block patching.
- */
-fun isJailbreakPatchBlocked(): Boolean {
-    return isJailbreakMode()
-}
-
-/**
- * True when a real KernelPatch is installed to boot (the supercall interface is ready
- * and there is no jailbreak marker). Used to avoid offering jailbreak on a patched device.
- */
-fun isRealKernelPatchInstalled(): Boolean {
-    return !isJailbreakMode() && Natives.nativeReady(APApplication.superKey)
-}
-
-/** Remove the jailbreak marker file, e.g. after a real KernelPatch installation succeeds. */
-fun clearJailbreakMarker(): Boolean {
-    return rootShellForResult("rm -f ${APApplication.JAILBREAK_FILE}").isSuccess
+    return runCatching { SuFile(APApplication.JAILBREAK_FILE).exists() }.getOrDefault(false)
 }
 
 fun hasMagisk(): Boolean {
@@ -782,19 +685,6 @@ fun setGlobalNamespaceEnabled(value: String) {
     getRootShell().newJob().add("echo $value > ${APApplication.GLOBAL_NAMESPACE_FILE}")
         .submit { result ->
             Log.i(TAG, "setGlobalNamespaceEnabled result: ${result.isSuccess} [${result.out}]")
-        }
-}
-
-fun isMagicMountEnabled(): Boolean {
-    val magicMount = SuFile(APApplication.MAGIC_MOUNT_FILE)
-    magicMount.shell = getRootShell()
-    return magicMount.exists()
-}
-
-fun setMagicMountEnabled(enable: Boolean) {
-    getRootShell().newJob().add("${if (enable) "touch" else "rm -rf"} ${APApplication.MAGIC_MOUNT_FILE}")
-        .submit { result ->
-            Log.i(TAG, "setMagicMountEnabled result: ${result.isSuccess} [${result.out}]")
         }
 }
 
@@ -848,38 +738,14 @@ private fun writeFeatureText(current: String, legacy: String, content: String): 
 }
 
 fun isHideServiceEnabled(): Boolean {
-    return featureFileExists(
-        APApplication.HIDE_SERVICE_FILE,
-        APApplication.LEGACY_HIDE_SERVICE_FILE,
-    )
+    val result = rootShellForResult("${APApplication.APD_PATH} boot-hide status")
+    return result.isSuccess && runCatching {
+        org.json.JSONObject(result.out.joinToString("\n")).getBoolean("configured")
+    }.getOrDefault(false)
 }
 
-fun setHideServiceEnabled(enable: Boolean) {
-    val shell = getRootShell()
-    if (enable) {
-        migrateFeatureFile(
-            APApplication.HIDE_SERVICE_FILE,
-            APApplication.LEGACY_HIDE_SERVICE_FILE,
-        )
-    } else {
-        removeFeatureFile(
-            APApplication.HIDE_SERVICE_FILE,
-            APApplication.LEGACY_HIDE_SERVICE_FILE,
-        )
-    }
-    if (enable) {
-        shell.newJob().add("touch '${APApplication.HIDE_SERVICE_FILE}'")
-        .submit { result ->
-            Log.i(TAG, "setHideServiceEnabled result: ${result.isSuccess} [${result.out}]")
-        }
-    }
-    // 如果启用，异步执行一次 Hide 二进制（避免阻塞 UI 线程）
-    if (enable) {
-        CoroutineScope(Dispatchers.IO).launch {
-            executeHideBinary()
-        }
-    }
-}
+fun setHideServiceEnabled(enable: Boolean): Boolean =
+    execApd("boot-hide ${if (enable) "enable" else "disable"}")
 
 fun isUtsSpoofEnabled(): Boolean {
     return featureFileExists(
@@ -1076,98 +942,6 @@ fun readNetIsolateUids(): String {
     )
 }
 
-fun executeHideBinary(): Boolean {
-    val shell = getRootShell()
-    val context = apApp.applicationContext
-
-    shell.newJob().add("mkdir -p '${File(APApplication.HIDE_BINARY_PATH).parent}'").exec()
-
-    // 从 assets 复制 fpd 二进制文件到可执行目录
-    try {
-        val fpdAsset = context.assets.open("Service/fpd")
-        val tempFile = File(context.cacheDir, "fpd_temp")
-        tempFile.outputStream().use { output ->
-            fpdAsset.copyTo(output)
-        }
-        fpdAsset.close()
-
-        // 复制到目标目录并设置权限，然后执行
-        val cmds = arrayOf(
-            "cp ${tempFile.absolutePath} ${APApplication.HIDE_BINARY_PATH}",
-            "chmod 755 ${APApplication.HIDE_BINARY_PATH}",
-            "restorecon ${APApplication.HIDE_BINARY_PATH}",
-            "rm -f ${APApplication.LEGACY_FPD_PATH}",
-            "rmdir /data/adb/fp/bin /data/adb/fp 2>/dev/null || true",
-            "${APApplication.HIDE_BINARY_PATH} -hide"
-        )
-
-        val result = shell.newJob().add(*cmds).exec()
-        tempFile.delete()
-
-        Log.i(TAG, "executeHideBinary result: ${result.isSuccess} [${result.out}]")
-        return result.isSuccess
-    } catch (e: Exception) {
-        Log.e(TAG, "executeHideBinary failed: ${e.message}", e)
-        return false
-    }
-}
-
-fun isUmountServiceEnabled(): Boolean {
-    val umountService = SuFile(APApplication.UMOUNT_SERVICE_FILE)
-    umountService.shell = getRootShell()
-    return umountService.exists()
-}
-
-fun setUmountServiceEnabled(enabled: Boolean): Boolean {
-    val shell = getRootShell()
-    val result = if (enabled) {
-        shell.newJob().add("touch ${APApplication.UMOUNT_SERVICE_FILE}").exec().isSuccess
-    } else {
-        shell.newJob().add("rm -rf ${APApplication.UMOUNT_SERVICE_FILE}").exec().isSuccess
-    }
-
-    // 如果启用，立即执行一次 Umount 二进制复制
-    if (enabled) {
-        executeUmountBinary()
-    }
-
-    return result
-}
-
-fun executeUmountBinary(): Boolean {
-    val shell = getRootShell()
-    val context = apApp.applicationContext
-
-    shell.newJob().add("mkdir -p '${File(APApplication.UMOUNT_BINARY_PATH).parent}'").exec()
-
-    try {
-        val fpdAsset = context.assets.open("Service/fpd")
-        val tempFile = File(context.cacheDir, "fpd_temp")
-        tempFile.outputStream().use { output ->
-            fpdAsset.copyTo(output)
-        }
-        fpdAsset.close()
-
-        val cmds = arrayOf(
-            "cp ${tempFile.absolutePath} ${APApplication.UMOUNT_BINARY_PATH}",
-            "chmod 755 ${APApplication.UMOUNT_BINARY_PATH}",
-            "restorecon ${APApplication.UMOUNT_BINARY_PATH}",
-            "rm -f ${APApplication.LEGACY_FPD_PATH}",
-            "rmdir /data/adb/fp/bin /data/adb/fp 2>/dev/null || true",
-            "${APApplication.UMOUNT_BINARY_PATH} -umount"
-        )
-
-        val result = shell.newJob().add(*cmds).exec()
-        tempFile.delete()
-
-        Log.i(TAG, "executeUmountBinary result: ${result.isSuccess} [${result.out}]")
-        return result.isSuccess
-    } catch (e: Exception) {
-        Log.e(TAG, "executeUmountBinary failed: ${e.message}", e)
-        return false
-    }
-}
-
 /**
  * Get current SELinux mode
  * @return "Enforcing" | "Permissive" | "Unknown"
@@ -1209,23 +983,20 @@ fun getFileNameFromUri(context: Context, uri: Uri): String? {
 }
 
 fun getZygiskImplement(): String {
-    val zygiskModuleIds = listOf(
-        "zygisksu",
-        "zygisknext",
-        "rezygisk",
-        "neozygisk",
-        "shirokozygisk",
-        "onyxzygisk"
-    )
+    // Unified source: ask apd which providers are active and whether the built-in engine
+    // provides an implementation. Module names still come from module.prop for display.
+    val status = runCatching { me.bmax.apatch.zygisk.ZygiskCli.status() }.getOrNull()
+    val external = status?.externalProviders?.toSet()
+    val ids = if (status != null) external.orEmpty() else me.bmax.apatch.zygisk.ZygiskProviders.ids.toSet()
 
-    for (moduleId in zygiskModuleIds) {
+    for (moduleId in ids) {
         val shell = getRootShell()
-        
+
         // 检查是否存在
         if (!ShellUtils.fastCmdResult(shell, "test -d /data/adb/modules/$moduleId")) continue
 
         // 忽略禁用/即将删除
-        if (ShellUtils.fastCmdResult(shell, "test -f /data/adb/modules/$moduleId/disable") || 
+        if (ShellUtils.fastCmdResult(shell, "test -f /data/adb/modules/$moduleId/disable") ||
             ShellUtils.fastCmdResult(shell, "test -f /data/adb/modules/$moduleId/remove")) continue
 
         // 读取prop
@@ -1247,6 +1018,11 @@ fun getZygiskImplement(): String {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to parse module.prop for $moduleId", e)
         }
+    }
+
+    if (status?.providesImplementation() == true) {
+        Log.i(TAG, "Zygisk implement: FolkZygisk")
+        return "FolkZygisk"
     }
 
     Log.i(TAG, "Zygisk implement: None")
@@ -1274,12 +1050,19 @@ fun getMetaModuleImplement(): String {
 }
 
 fun getMountImplement(): String {
-    if (isMagicMountEnabled()) {
-        return "Folk Mount API"
+    val result = rootShellForResult("${APApplication.APD_PATH} mount status --json")
+    if (!result.isSuccess) {
+        return "None"
     }
-    val metaModule = getMetaModuleImplement()
-    if (metaModule != "None") {
-        return metaModule
+    val status = runCatching {
+        JSONObject(result.out.joinToString("\n"))
+    }.getOrNull() ?: return "None"
+    val provider = status.optString("boot_provider").ifBlank {
+        status.optString("next_provider")
     }
-    return "None"
+    return when (provider) {
+        "builtin" -> "Folk Mount API"
+        "metamodule" -> getMetaModuleImplement()
+        else -> "None"
+    }
 }

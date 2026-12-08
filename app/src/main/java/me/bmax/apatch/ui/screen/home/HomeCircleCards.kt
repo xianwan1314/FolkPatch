@@ -1,5 +1,10 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkFilledTonalButton
+
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.os.Build
 import android.system.Os
@@ -8,26 +13,38 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.DeveloperBoard
+import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.SdStorage
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.Cached
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.InstallMobile
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
 import me.bmax.apatch.R
@@ -35,13 +52,10 @@ import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getSELinuxStatus
 import me.bmax.apatch.util.Version.getManagerVersion
 import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.listWorkingCardModeHidden
 import me.bmax.apatch.ui.component.copyableInfo
 import me.bmax.apatch.ui.component.TonalCard
-import androidx.compose.material3.surfaceColorAtElevation
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import me.bmax.apatch.core.ui.R as CoreR
-import me.bmax.apatch.ui.theme.tokens.FolkShape
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
 import me.bmax.apatch.ui.theme.tokens.FolkType
 
@@ -49,19 +63,19 @@ import me.bmax.apatch.ui.theme.tokens.FolkType
 fun StatusCardCircle(
     kpState: APApplication.State,
     apState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     showUninstallDialog: MutableState<Boolean>,
     modifier: Modifier = Modifier,
 ) {
     val isWorking = kpState == APApplication.State.KERNELPATCH_INSTALLED
     val isUpdate = kpState == APApplication.State.KERNELPATCH_NEED_UPDATE || kpState == APApplication.State.KERNELPATCH_NEED_REBOOT
-    val classicEmojiEnabled = BackgroundConfig.isListWorkingCardModeHidden
+    val classicEmojiEnabled = listWorkingCardModeHidden()
 
     val jailbreakState = LocalHomeJailbreakState.current
     val isJailbreak = jailbreakState.isActive
     val isPermissive = jailbreakState.isPermissive
 
-    val isWallpaperMode = BackgroundConfig.isCustomBackgroundEnabled
+    val isWallpaperMode = LocalFolkWallpaperTokens.current != null
     // 壁纸模式下状态卡统一用中性 surface/onSurface；强调容器降 alpha 后其 on 色
     // 会失去配对的对比度，不再在壁纸上使用。
     val finalContainerColor = if (isWallpaperMode) {
@@ -87,7 +101,7 @@ fun StatusCardCircle(
                         showUninstallDialog.value = true
                     }
                 }
-                else -> navigator.navigate(com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination)
+                else -> navigator.navigate(Route.InstallMode)
             }
         },
     ) {
@@ -99,7 +113,7 @@ fun StatusCardCircle(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isJailbreak) {
-                Icon(Icons.Outlined.LockOpen, stringResource(R.string.settings_jailbreak_mode))
+                Icon(Icons.Rounded.LockOpen, stringResource(R.string.settings_jailbreak_mode))
                 Column(Modifier.padding(start = FolkDimens.Size20).weight(1f)) {
                     Text(
                         text = stringResource(R.string.settings_jailbreak_mode),
@@ -113,7 +127,7 @@ fun StatusCardCircle(
                     )
                 }
             } else if (isWorking) {
-                Icon(Icons.Outlined.CheckCircle, stringResource(R.string.home_working))
+                Icon(Icons.Rounded.CheckCircle, stringResource(R.string.home_working))
                 val isFull = apState == APApplication.State.ANDROIDPATCH_INSTALLED
                 val modeTextTitle = if (isFull) "Kpm" else "Half"
                 val modeTextCaps = if (isFull) "KPM" else "HALF"
@@ -141,7 +155,7 @@ fun StatusCardCircle(
                 }
             } else {
                 // Not installed or error
-                val icon = if (isUpdate) Icons.Outlined.SystemUpdate else Icons.Outlined.Warning
+                val icon = if (isUpdate) Icons.Rounded.SystemUpdate else Icons.Rounded.Warning
                 val title = if (isUpdate) stringResource(R.string.home_kp_need_update) else stringResource(R.string.home_not_installed)
 
                 Icon(icon, title)
@@ -159,7 +173,7 @@ fun StatusCardCircle(
                 }
             }
             if (isJailbreak || kpState == APApplication.State.UNKNOWN_STATE && isPermissive) {
-                IconButton(
+                FolkIconButton(
                     onClick = jailbreakState::performPrimaryAction,
                     enabled = !jailbreakState.isTriggering,
                 ) {
@@ -167,7 +181,7 @@ fun StatusCardCircle(
                         CircularProgressIndicator(Modifier.size(FolkDimens.Size22), strokeWidth = FolkDimens.Size2)
                     } else {
                         Icon(
-                            imageVector = if (isJailbreak) Icons.Outlined.RestartAlt else Icons.Outlined.LockOpen,
+                            imageVector = if (isJailbreak) Icons.Rounded.RestartAlt else Icons.Rounded.LockOpen,
                             contentDescription = stringResource(if (isJailbreak) R.string.reboot_soft else R.string.jailbreak),
                         )
                     }
@@ -188,42 +202,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                 .padding(horizontal = FolkDimens.Size20, vertical = FolkDimens.Size24)
         ) {
             val uname = Os.uname()
-            val prefs = APApplication.sharedPreferences
-
-            var hideSuPath by remember { mutableStateOf(prefs.getBoolean("hide_su_path", false)) }
-            var hideKpatchVersion by remember { mutableStateOf(prefs.getBoolean("hide_kpatch_version", false)) }
-            var hideFingerprint by remember { mutableStateOf(prefs.getBoolean("hide_fingerprint", false)) }
-            var hideZygisk by remember { mutableStateOf(prefs.getBoolean("hide_zygisk", false)) }
-            var hideMount by remember { mutableStateOf(prefs.getBoolean("hide_mount", false)) }
-            
-
-            DisposableEffect(Unit) {
-                val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { sharedPreferences, key ->
-                    when (key) {
-                        "hide_su_path" -> hideSuPath = sharedPreferences.getBoolean("hide_su_path", false)
-                        "hide_kpatch_version" -> hideKpatchVersion = sharedPreferences.getBoolean("hide_kpatch_version", false)
-                        "hide_fingerprint" -> hideFingerprint = sharedPreferences.getBoolean("hide_fingerprint", false)
-                        "hide_zygisk" -> hideZygisk = sharedPreferences.getBoolean("hide_zygisk", false)
-                        "hide_mount" -> hideMount = sharedPreferences.getBoolean("hide_mount", false)
-                    }
-                }
-                prefs.registerOnSharedPreferenceChangeListener(listener)
-                onDispose {
-                    prefs.unregisterOnSharedPreferenceChangeListener(listener)
-                }
-            }
-
-            var zygiskImplement by remember { mutableStateOf("None") }
-            var mountImplement by remember { mutableStateOf("None") }
-            LaunchedEffect(Unit) {
-                withContext(Dispatchers.IO) {
-                    try {
-                        zygiskImplement = me.bmax.apatch.util.getZygiskImplement()
-                        mountImplement = me.bmax.apatch.util.getMountImplement()
-                    } catch (_: Exception) {
-                    }
-                }
-            }
+            val info = rememberHomeInfo()
 
             @Composable
             fun InfoCardItem(
@@ -244,7 +223,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                         Text(
                             text = content,
                             style = FolkType.Machine,
-                            color = MaterialTheme.colorScheme.outline,
+                            color = homeSupportingColor(MaterialTheme.colorScheme.outline),
                         )
                     }
                 }
@@ -259,31 +238,31 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
                         imageVector = icon,
                         contentDescription = null,
                         modifier = Modifier.size(FolkDimens.Size20),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = homeSupportingColor()
                     )
                 }
             )
 
             val managerVersion = getManagerVersion()
             InfoCardItem(
-                icon = Icons.Outlined.Apps,
+                icon = Icons.Filled.Apps,
                 label = stringResource(R.string.home_manager_version),
                 content = managerVersion.first
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
-            if (kpState != APApplication.State.UNKNOWN_STATE && !hideKpatchVersion) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && !info.hideKpatchVersion) {
                 InfoCardItem(
-                    icon = Icons.Outlined.Extension,
+                    icon = Icons.Filled.Extension,
                     label = stringResource(R.string.home_kpatch_version),
                     content = Version.installedKPVString()
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && !hideSuPath) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && !info.hideSuPath) {
                 InfoCardItem(
-                    icon = Icons.Outlined.Code,
+                    icon = Icons.Filled.Code,
                     label = stringResource(R.string.home_su_path),
                     content = Natives.suPath()
                 )
@@ -292,7 +271,7 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
 
             if (apState != APApplication.State.UNKNOWN_STATE && apState != APApplication.State.ANDROIDPATCH_NOT_INSTALLED) {
                 InfoCardItem(
-                    icon = Icons.Outlined.Android,
+                    icon = Icons.Filled.Android,
                     label = stringResource(R.string.home_apatch_version),
                     content = managerVersion.second.toString()
                 )
@@ -300,55 +279,55 @@ fun InfoCardCircle(kpState: APApplication.State, apState: APApplication.State) {
             }
 
             InfoCardItem(
-                icon = Icons.Outlined.PhoneAndroid,
+                icon = Icons.Filled.Smartphone,
                 label = stringResource(R.string.home_device_info),
                 content = getDeviceInfo()
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
             InfoCardItem(
-                icon = Icons.Outlined.DeveloperBoard,
+                icon = Icons.Filled.DeveloperBoard,
                 label = stringResource(R.string.home_kernel),
                 content = uname.release
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
             InfoCardItem(
-                icon = Icons.Outlined.Info,
+                icon = Icons.Filled.Info,
                 label = stringResource(R.string.home_system_version),
                 content = getSystemVersion()
             )
 
             Spacer(Modifier.height(FolkDimens.Size16))
-            if (!hideFingerprint) {
+            if (!info.hideFingerprint) {
                 InfoCardItem(
-                    icon = Icons.Outlined.Fingerprint,
+                    icon = Icons.Filled.Fingerprint,
                     label = stringResource(R.string.home_fingerprint),
                     content = Build.FINGERPRINT
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && zygiskImplement != "None" && !hideZygisk) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && info.zygiskImplement != "None" && !info.hideZygisk) {
                 InfoCardItem(
-                    icon = Icons.Outlined.Layers,
+                    icon = Icons.Filled.Layers,
                     label = stringResource(R.string.home_zygisk_implement),
-                    content = zygiskImplement
+                    content = info.zygiskImplement
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
-            if (kpState != APApplication.State.UNKNOWN_STATE && mountImplement != "None" && !hideMount) {
+            if (kpState != APApplication.State.UNKNOWN_STATE && info.mountImplement != "None" && !info.hideMount) {
                 InfoCardItem(
-                    icon = Icons.Outlined.SdStorage,
+                    icon = Icons.Filled.SdStorage,
                     label = stringResource(R.string.home_mount_implement),
-                    content = mountImplement
+                    content = info.mountImplement
                 )
                 Spacer(Modifier.height(FolkDimens.Size16))
             }
 
             InfoCardItem(
-                icon = Icons.Outlined.Shield,
+                icon = Icons.Filled.Security,
                 label = stringResource(R.string.home_selinux_status),
                 content = getSELinuxStatus()
             )
@@ -402,24 +381,24 @@ fun AStatusCardCircle(apState: APApplication.State) {
             ) {
                 when (apState) {
                     APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> {
-                        Icon(Icons.Outlined.Block, stringResource(R.string.home_not_installed))
+                        Icon(Icons.Rounded.Block, stringResource(R.string.home_not_installed))
                     }
 
                     APApplication.State.ANDROIDPATCH_INSTALLING -> {
-                        Icon(Icons.Outlined.InstallMobile, stringResource(R.string.home_installing))
+                        Icon(Icons.Rounded.InstallMobile, stringResource(R.string.home_installing))
                     }
 
                     APApplication.State.ANDROIDPATCH_INSTALLED -> {
-                        Icon(Icons.Outlined.CheckCircle, stringResource(R.string.home_working))
+                        Icon(Icons.Rounded.CheckCircle, stringResource(R.string.home_working))
                     }
 
                     APApplication.State.ANDROIDPATCH_NEED_UPDATE -> {
-                        Icon(Icons.Outlined.SystemUpdate, stringResource(R.string.home_kp_need_update))
+                        Icon(Icons.Rounded.SystemUpdate, stringResource(R.string.home_kp_need_update))
                     }
 
                     else -> {
                         Icon(
-                            Icons.AutoMirrored.Outlined.HelpOutline,
+                            Icons.AutoMirrored.Filled.HelpOutline,
                             stringResource(R.string.home_install_unknown)
                         )
                     }
@@ -467,7 +446,7 @@ fun AStatusCardCircle(apState: APApplication.State) {
                     }
                 }
                 if (apState != APApplication.State.UNKNOWN_STATE) {
-                    FilledTonalButton(onClick = {
+                    FolkFilledTonalButton(onClick = {
                         when (apState) {
                             APApplication.State.ANDROIDPATCH_NOT_INSTALLED -> {
                                 APApplication.installApatch()
@@ -491,7 +470,7 @@ fun AStatusCardCircle(apState: APApplication.State) {
                             }
 
                             APApplication.State.ANDROIDPATCH_UNINSTALLING -> {
-                                Icon(Icons.Outlined.Cached, contentDescription = stringResource(CoreR.string.core_state_busy))
+                                Icon(Icons.Rounded.Cached, contentDescription = stringResource(CoreR.string.core_state_busy))
                             }
 
                             APApplication.State.ANDROIDPATCH_NEED_UPDATE -> {
@@ -524,7 +503,7 @@ fun LearnMoreCardCircle() {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Outlined.Info,
+                imageVector = Icons.Filled.Info,
                 contentDescription = stringResource(R.string.home_learn_apatch),
                 modifier = Modifier.size(FolkDimens.Size20),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,

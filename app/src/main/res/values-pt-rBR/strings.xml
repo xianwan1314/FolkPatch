@@ -84,8 +84,6 @@
     <string name="settings_global_namespace_mode">Modo Namespace Global</string>
     <string name="settings_global_namespace_mode_summary">Todas as sessões root usam o namespace de montagem global</string>
     <string name="settings_clear_super_key_dialog">Você realmente deseja prosseguir?</string>
-    <string name="settings_sucompat">Compatibilidade su legada</string>
-    <string name="settings_sucompat_summary">Ativar compatibilidade su (para quando su não funciona)</string>
     <string name="settings_selinux_hide">Ocultar modificação do SELinux (Teste)</string>
     <string name="settings_selinux_hide_summary">Oculta as alterações do SELinux para não serem detectadas por processos do usuário (este recurso pode ser instável). O modo de segurança pode desativar este recurso.</string>
     <string name="settings_selinux_hide_warning_title">Aviso</string>
@@ -101,10 +99,6 @@
 
     <string name="su_exclude_all_title">Excluir Tudo</string>
     <string name="su_exclude_all_confirm">Tem certeza de que deseja excluir todos os apps não-root?</string>
-    <string name="su_batch_exclude_title">Exclusão em Lote</string>
-    <string name="su_batch_exclude_content">Excluir injeção para todos os apps não-ROOT; por favor, selecione uma ação</string>
-    <string name="su_exclude_btn">Excluir</string>
-    <string name="su_exclude_reverse_btn">Reverter</string>
 
     <!-- SuperUser App Action Dialog -->
     <string name="su_app_action_title">Ação do Aplicativo</string>
@@ -118,6 +112,7 @@
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">Registro de autorização</string>
     <string name="su_audit_log_empty">Nenhum registro de autorização</string>
+    <string name="su_audit_log_search_hint">Pesquisar registro</string>
     <string name="su_audit_log_clear">Limpar registro</string>
     <string name="su_audit_log_clear_confirm">Limpar todos os registros de autorização?</string>
     <string name="su_audit_action_grant">Concedido</string>
@@ -145,7 +140,6 @@
     <string name="support_or_donate">Apoiar / Doar</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Limpar SuperKey</string>
     <string name="patch_set_superkey">Definir SuperKey</string>
     <string name="home_patch_set_key_desc">Única credencial para o KernelPatch</string>
     <string name="home_patch_next_step">Próximo passo</string>
@@ -414,21 +408,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLocal: /sdcard/Pictures/Banners</string>
     <!-- Marketplace de API -->
     <string name="apm_api_marketplace_title">Marketplace de API</string>
-    <string name="apm_api_preview">Visualizar</string>
     <string name="apm_api_apply">Aplicar</string>
-    <string name="apm_api_preview_title">Visualização de API</string>
     <string name="apm_api_preview_failed">Falha ao carregar visualização</string>
     <string name="apm_api_url_label">URL da API:</string>
     <string name="apm_api_apply_success">Fonte de API aplicada com sucesso</string>
     <string name="apm_api_verifying">Verificando…</string>
     <string name="apm_api_retry">Tentar novamente</string>
     <string name="apm_api_empty">Nenhuma fonte de API disponível</string>
+    <string name="apm_api_load_failed">Falha ao carregar as fontes de API</string>
     <string name="settings_banner_custom_opacity">Opacidade do banner</string>
     <string name="settings_banner_custom_opacity_summary">Usar opacidade personalizada para banners em vez de seguir o modo de papel de parede</string>
     <string name="settings_banner_opacity">Transparência do banner</string>
 
-    <string name="settings_donot_store_superkey">Não armazenar SuperKey localmente</string>
-    <string name="settings_donot_store_superkey_summary">Autenticar a SuperKey toda vez que o gerenciador iniciar</string>
 
     <string name="mode_select_page_title">Instalar</string>
     <string name="mode_select_page_patch_and_install">Aplicar Patch e Instalar</string>
@@ -477,7 +468,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="plugin_empty">Nenhum plugin instalado</string>
     <string name="plugin_empty_hint">Coloque um main.lua em /data/adb/plugins/&lt;id&gt;/ para adicionar um.</string>
     <string name="plugin_load_failed">Falha ao carregar plugins</string>
-    <string name="plugin_manage_summary">Gerenciar plugins Lua leves</string>
     <string name="plugin_install">Instalar plugin</string>
     <string name="plugin_install_success">Plugin instalado</string>
     <string name="plugin_install_failed">Falha na instalação do plugin</string>
@@ -496,11 +486,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="plugin_config_saved">Configuração salva</string>
     <string name="plugin_log_title">Saída da Execução</string>
     <string name="plugin_log_empty">Ainda sem registro de execução</string>
-    <string name="plugin_log_page_title">Registros de Plugins</string>
-    <string name="plugin_log_all_empty">Nenhum plugin gerou registros ainda</string>
-    <string name="plugin_log_clear">Limpar registros</string>
-    <string name="plugin_log_cleared">Registros limpos</string>
-    <string name="plugin_log_export">Exportar registros</string>
 
     <string name="home_dialog_uninstall_title">Desinstalar</string>
     
@@ -629,6 +614,7 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <!-- About Screen Strings -->
     <string name="about_app_version">Versão do App: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">Documentação</string>
     <string name="about_telegram_channel">Canal do Telegram</string>
 
     <string name="settings_app_dpi">DPI do App</string>
@@ -637,62 +623,9 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="dpi_confirm_message">Alterar DPI do app de %1$s para %2$s?</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">Ativar o sistema de montagem de módulos integrado</string>
-    <string name="settings_new_app_profile_enabled">Autorização automática de novos apps</string>
-    <string name="settings_new_app_profile_enabled_summary">Ao ativar, os aplicativos recém-instalados aplicarão automaticamente o modo de autorização selecionado abaixo</string>
-    <string name="settings_new_app_profile_mode">Modo de autorização padrão</string>
-    <string name="settings_new_app_profile_normal">SEM ROOT</string>
-    <string name="settings_new_app_profile_root">ROOT</string>
-    <string name="settings_new_app_profile_exclude">Excluir</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">Ocultar o status de desbloqueio do bootloader em certa medida</string>
 
-    <string name="settings_shizuku_service">Serviço Shizuku</string>
-    <string name="settings_shizuku_service_summary">Fornece acesso à API de nível ADB para aplicativos compatíveis com Shizuku (serviço integrado, sem apps de terceiros)</string>
-    <string name="settings_shizuku_service_running">O servidor Shizuku está em execução</string>
-    <string name="settings_shizuku_started">Serviço Shizuku iniciado</string>
-    <string name="settings_shizuku_start_failed">Falha ao iniciar o serviço Shizuku</string>
-    <string name="settings_shizuku_stopped">Serviço Shizuku interrompido</string>
-    <string name="settings_shizuku_stop_failed">Falha ao interromper o serviço Shizuku</string>
-    <string name="shizuku_permission_title">Permitir que %1$s use o Shizuku?</string>
-    <string name="shizuku_permission_message">O aplicativo poderá chamar APIs do sistema com privilégios de root através do Shizuku.</string>
-    <string name="shizuku_permission_allow">Permitir</string>
-    <string name="shizuku_permission_allow_once">Apenas uma vez</string>
-    <string name="shizuku_permission_deny">Negar</string>
-    <string name="shizuku_permission_allow_summary">Conceder acesso permanente</string>
-    <string name="shizuku_permission_allow_once_summary">Permitir apenas desta vez</string>
-    <string name="shizuku_permission_deny_summary">Negar acesso</string>
-    <string name="shizuku_permission_binder_timeout">Não foi possível conectar ao serviço Shizuku. Reinicie o serviço e tente novamente.</string>
-    <string name="shizuku_management_title">Autorização do Shizuku</string>
-    <string name="shizuku_management_empty">Nenhum aplicativo compatível com Shizuku encontrado</string>
-    <string name="shizuku_management_unavailable">O serviço do Shizuku não está em execução</string>
-    <string name="shizuku_management_load_failed">Falha ao carregar os aplicativos autorizados</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">Permitido</string>
-    <string name="shizuku_management_denied">Não permitido</string>
-    <string name="shizuku_management_update_failed">Falha ao atualizar a autorização</string>
-    <string name="shizuku_management_root_access">Acesso root</string>
-    <string name="shizuku_management_allowed_title">Acesso ao Shizuku</string>
-    <string name="shizuku_management_root_access_desc">Executa comandos como root. Desative para executar como shell (UID 2000), que não pode ler dados protegidos.</string>
-    <string name="shizuku_management_badge_allowed">PERMITIDO</string>
-    <string name="shizuku_management_badge_denied">NEGADO</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Logs do Shizuku</string>
-    <string name="shizuku_log_empty">Sem logs</string>
-    <string name="shizuku_log_refresh">Atualizar</string>
-    <string name="shizuku_log_clear">Limpar logs</string>
-    <string name="shizuku_log_cleared">Logs limpos</string>
-    <string name="shizuku_log_export">Exportar logs</string>
-    <string name="shizuku_log_copy">Copiar</string>
-    <string name="shizuku_log_copied">Copiado para a área de transferência</string>
-    <string name="shizuku_log_source_server">Log do servidor</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">Detalhado</string>
-    <string name="shizuku_log_level_debug">Depuração</string>
-    <string name="shizuku_log_level_info">Informação</string>
-    <string name="shizuku_log_level_warn">Aviso</string>
-    <string name="shizuku_log_level_error">Erro</string>
-    <string name="shizuku_log_search_hint">Pesquisar logs</string>
 <string name="settings_app_title">Título do App</string>
     <string name="app_title_custom">Personalizado</string>
     <string name="settings_custom_app_title">Definir nome do app</string>
@@ -782,21 +715,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="apm_copy_list_success">Lista de módulos copiada</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">Instalação em Lote de Módulos do Sistema</string>
-    <string name="apm_bulk_install_list_title">Lista de Módulos</string>
-    <string name="apm_bulk_install_add">Adicionar Módulos</string>
-    <string name="apm_bulk_install_empty">Nenhum módulo adicionado</string>
-    <string name="apm_bulk_install_action">Instalar em Lote</string>
-    <string name="apm_bulk_install_log_title">Log da Instalação em Lote</string>
-    <string name="apm_bulk_install_log_start">Iniciando instalação em lote...</string>
-    <string name="apm_bulk_install_log_installing">Instalando %1$s</string>
-    <string name="apm_batch_install_full_process">Processo de instalação em lote completo</string>
-    <string name="apm_batch_install_full_process_summary">A instalação em lote de módulos do sistema é realizada usando o processo completo</string>
-    <string name="next_module">Próximo módulo</string>
-    <string name="apm_bulk_install_log_installed">Módulo %s instalado.</string>
-    <string name="apm_bulk_install_log_done">Todas as operações concluídas.</string>
-    <string name="apm_bulk_install_first_use_text">Este recurso permite instalar vários módulos de uma vez. É um método rápido adequado para módulos que não envolvem operações de tecla durante a instalação. Para módulos que exigem interações com as teclas de volume, ative o modo de instalação completa nas configurações.</string>
-    <string name="apm_bulk_install_remove">Remover</string>
     <string name="apm_first_use_title">Bem-vindo aos Módulos de Sistema</string>
     <string name="apm_first_use_text">Bem-vindo aos Módulos de Sistema. Aqui são usados módulos compatíveis com o ecossistema Magisk. Clique no botão no canto inferior direito para instalar módulos. Você também pode usar o instalador no topo para instalação em lote. Um recurso para backup de todos os módulos com um clique também é fornecido, mas note que esta solução pode não ser adequada para todos os módulos, então faça seus próprios backups.</string>
 
@@ -991,17 +909,15 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="profile_crop_avatar">Recortar avatar</string>
     <string name="profile_restore_default">Restaurar padrão</string>
     <string name="settings_section_general_basics">Idioma e atualizações</string>
-    <string name="settings_section_general_interface">Interface e animação</string>
     <string name="settings_section_general_root">Comportamento do Root</string>
-    <string name="settings_section_general_mount">Sistema e montagem</string>
     <string name="settings_section_general_identity">Identidade do app</string>
     <string name="settings_section_general_maintenance">Manutenção</string>
     <string name="settings_section_behavior_display">Tela inicial</string>
+    <string name="settings_section_behavior_navigation">Navegação</string>
     <string name="settings_section_behavior_actions">Ações e instalação</string>
     <string name="settings_section_function_hide">Ocultar e isolar</string>
     <string name="settings_section_function_root">Recursos do Root</string>
     <string name="settings_section_function_mount">Montar e desmontar</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">Autenticação</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">Backup local</string>
@@ -1151,10 +1067,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="save">Salvar</string>
     <string name="test">Testar</string>
     <string name="webdav_path_label">Caminho (ex. /Backup)</string>
-    <string name="webdav_view_logs">Ver logs</string>
-    <string name="webdav_backup_logs_title">Logs de Backup</string>
-    <string name="webdav_no_logs">Sem logs</string>
-    <string name="webdav_clear_logs">Limpar</string>
     <string name="settings_enable_local_backup">Ativar backup local</string>
     <string name="settings_enable_local_backup_summary">Backup de módulos para armazenamento local (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Fechar</string>
@@ -1201,7 +1113,7 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="script_library_path">Caminho: %s</string>
     <string name="script_library_confirm_delete">Confirmar exclusão do script?</string>
     <string name="script_library_delete_success">Script excluído com sucesso</string>
-    <string name="script_library_delete_failed">Falha ao excluir script</string>
+    <string name="script_library_delete_failed">Falha ao excluir script: %1$s</string>
     <string name="script_library_add_success">Script adicionado com sucesso</string>
     <string name="script_library_add_failed">Falha ao adicionar script: %s</string>
     <string name="script_library_load_failed">Falha ao carregar biblioteca de scripts</string>
@@ -1225,7 +1137,11 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">Configurar pontos de montagem para desmontar automaticamente na inicialização</string>
-    <string name="umount_config_title">Configuração do Umount</string>
+    <string name="umount_config_title">Caminhos de desmontagem</string>
+    <string name="umount_path_add">Adicionar caminho</string>
+    <string name="umount_path_label">Caminho do ponto de montagem</string>
+    <string name="umount_path_empty">Nenhum caminho personalizado</string>
+    <string name="umount_path_remove_title">Remover este caminho?</string>
     <string name="umount_config_enabled">Ativar Umount</string>
     <string name="umount_config_enabled_summary">Desmontar automaticamente pontos de montagem especificados na inicialização</string>
     <string name="umount_config_paths_label">Caminhos dos pontos de montagem (um por linha)</string>
@@ -1270,8 +1186,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="theme_download_finalizing">Finalizando...</string>
     <string name="settings_predictive_back">Gesto de voltar preditivo</string>
     <string name="settings_predictive_back_summary">Ativar animação do gesto de voltar preditivo do Android 14+</string>
-    <string name="settings_expressive_motion">Movimento expressivo</string>
-    <string name="settings_expressive_motion_summary">Usar as curvas de movimento do Material 3 Expressive</string>
 
     <string name="home_device_status_battery_charging">Carregando</string>
     <string name="home_device_status_cpu_temp">Temp. CPU</string>
@@ -1341,9 +1255,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="settings_no_results">Nenhum resultado</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Clássico</string>
-    <string name="color_generation_custom">Personalizado</string>
-    <string name="color_generation_label">Modo de cor</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1404,7 +1315,6 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="settings_startup_sound_save_failed">Falha ao salvar o som de inicialização</string>
     <string name="script_library_downloaded_to">Baixado em: %s</string>
     <string name="script_library_download_failed">Falha no download: %s</string>
-    <string name="settings_new_app_profile_update_failed">Falha ao atualizar o perfil de novo app: %s</string>
     <string name="settings_info_copy">Toque longo para copiar informações</string>
     <string name="settings_info_copy_summary">Toque e segure um item do painel de informações da tela inicial para copiar seu conteúdo</string>
     <string name="home_info_copied">%1$s copiado</string>
@@ -1452,4 +1362,109 @@ Aqui estão algumas possíveis razões para a falha de autenticação—verifiqu
     <string name="wallpaper_preview">Prévia</string>
     <string name="wallpaper_set_background">Definir como plano de fundo</string>
     <string name="wallpaper_background_set">Plano de fundo atualizado</string>
+    <string name="sort_asc">Crescente</string>
+    <string name="sort_desc">Decrescente</string>
+    <string name="guide_about_entry_title">Mostrar novamente o guia de boas-vindas</string>
+    <string name="guide_about_entry_summary">Reproduzir a introdução da primeira inicialização</string>
+    <string name="mode_select_page_ota_url">Extrair e aplicar patch a partir de uma URL OTA</string>
+    <string name="mode_select_page_ota_url_summary">Baixe a imagem de boot de um zip OTA e aplique o patch diretamente</string>
+    <string name="patch_ota_dialog_title">Extrair e aplicar patch da URL OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Insira uma URL http:// ou https:// válida</string>
+    <string name="security_biometric_summary">Verifique com uma biometria forte cadastrada neste dispositivo.</string>
+    <string name="security_biometric_title">Verificação por impressão digital</string>
+    <string name="security_biometric_unavailable">A verificação biométrica forte não está disponível ou está bloqueada. Tente novamente mais tarde ou cadastre uma impressão digital nas configurações do dispositivo.</string>
+    <string name="security_credential_confirm_title">Repita a nova credencial</string>
+    <string name="security_credential_new_title">Digite a nova credencial</string>
+    <string name="security_credential_next">Avançar</string>
+    <string name="security_credential_remove_confirm">Remover</string>
+    <string name="security_credential_remove_title">Verifique para remover</string>
+    <string name="security_credential_save">Salvar</string>
+    <string name="security_credential_verify_title">Verifique a credencial atual</string>
+    <string name="settings_section_security_credentials">Credenciais</string>
+    <string name="settings_section_security_targets">Ações protegidas</string>
+    <string name="security_default_method">Método de autenticação padrão</string>
+    <string name="security_default_method_summary">Usado para cada alvo de proteção ativado abaixo.</string>
+    <string name="security_method_biometric">Impressão digital</string>
+    <string name="security_method_change_failed">Não alterado. Defina primeiro a credencial correspondente.</string>
+    <string name="security_method_none">Nenhum</string>
+    <string name="security_method_pattern">Padrão</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">Tente novamente em %1$d segundos.</string>
+    <string name="security_password_unavailable">O estado da senha mudou. Feche esta caixa de diálogo e tente novamente.</string>
+    <string name="security_pattern_absent">Não definido.</string>
+    <string name="security_pattern_change">Alterar padrão</string>
+    <string name="security_pattern_clear">Remover padrão</string>
+    <string name="security_pattern_configured">Configurado. O padrão conecta pelo menos 4 pontos.</string>
+    <string name="security_pattern_set">Definir padrão</string>
+    <string name="security_pattern_subtitle">Conecte pelo menos 4 pontos</string>
+    <string name="security_pin_absent">Não definido.</string>
+    <string name="security_pin_change">Alterar PIN</string>
+    <string name="security_pin_clear">Remover PIN</string>
+    <string name="security_pin_configured">Configurado. O PIN tem 4 ou 6 dígitos.</string>
+    <string name="security_pin_set">Definir PIN</string>
+    <string name="security_pin_subtitle">Digite o PIN de 4 ou 6 dígitos</string>
+    <string name="security_storage_error">Não foi possível ler ou salvar os dados de autenticação. Nenhuma alteração é permitida.</string>
+    <string name="security_target_app_start">Abertura de apps</string>
+    <string name="security_target_module_disable">Desativação de módulos</string>
+    <string name="security_target_module_flash">Gravar uma partição</string>
+    <string name="security_target_module_install">Instalação de módulos</string>
+    <string name="security_target_module_uninstall">Remoção de módulos</string>
+    <string name="security_target_protected_summary">Verifica com o método padrão.</string>
+    <string name="security_target_reboot">Reiniciar</string>
+    <string name="security_target_unprotected_summary">Sem verificação.</string>
+    <string name="security_unlock_action">Verificar</string>
+    <string name="security_unlock_failed">A verificação não foi bem-sucedida. Tente novamente para desbloquear.</string>
+    <string name="security_unlock_title">Verifique sua identidade</string>
+    <string name="security_use_credential">Usar PIN ou padrão</string>
+    <string name="backup_section_targets">Destinos</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Conteúdo</string>
+    <string name="backup_local_enabled">Backup local</string>
+    <string name="backup_local_summary">Gravar em Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">Backup WebDAV</string>
+    <string name="backup_open_folder">Abrir pasta de backup</string>
+    <string name="backup_before_flash">Backup antes de flashar</string>
+    <string name="backup_before_flash_summary">Instantâneo das partições e módulos que o flash substitui</string>
+    <string name="backup_allowlist">Lista de permissões</string>
+    <string name="backup_partitions">Partições</string>
+    <string name="backup_no_partitions">Este dispositivo não expõe partições de boot</string>
+    <string name="backup_partition_boot_summary">Kernel e ramdisk; necessários para recuperar de um loop de boot</string>
+    <string name="backup_partition_init_boot_summary">Ramdisk genérico em dispositivos com init_boot separado</string>
+    <string name="backup_partition_vendor_boot_summary">Ramdisk do fabricante; restaurado por alguns dispositivos</string>
+    <string name="backup_now">Fazer backup agora</string>
+    <string name="backup_running">Fazendo backup…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Nome de usuário</string>
+    <string name="backup_webdav_password">Senha</string>
+    <string name="backup_webdav_password_set">Uma senha está salva</string>
+    <string name="backup_webdav_path">Caminho</string>
+    <string name="backup_webdav_test">Testar conexão</string>
+    <string name="backup_webdav_testing">Testando…</string>
+    <string name="backup_webdav_test_success">Conexão bem-sucedida</string>
+    <string name="backup_webdav_test_failed">Falha na conexão</string>
+    <string name="backup_open_list">Lista de backups</string>
+    <string name="backup_list_empty">Ainda não há backups</string>
+    <string name="backup_list_loading">Procurando backups…</string>
+    <string name="backup_kind_module">Módulos</string>
+    <string name="backup_kind_allowlist">Lista de permissões</string>
+    <string name="backup_kind_boot">Imagens de boot</string>
+    <string name="backup_target_local">Local</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Nenhum destino ativado</string>
+    <string name="backup_restored">%s restaurado</string>
+    <string name="backup_deleted">%s excluído</string>
+    <string name="backup_delete_title">Excluir este backup?</string>
+    <string name="backup_result">Gravados %1$d, ignorados %2$d, falharam %3$d</string>
+    <string name="backup_modules">Módulos</string>
+    <string name="backup_modules_summary">Arquivados antes de flashar a partir dos instaladores escolhidos</string>
+    <string name="backup_webdav_browse">Explorar servidor</string>
+    <string name="backup_partition_boot">Imagem de boot</string>
+    <string name="backup_partition_init_boot">Imagem init_boot</string>
+    <string name="backup_partition_vendor_boot">Imagem de boot do fabricante</string>
+    <string name="backup_action_restore">Restaurar</string>
+    <string name="backup_restore_image_title">Restaurar a imagem de inicialização?</string>
+    <string name="backup_restore_image_message">Restaurar %1$s substituirá a partição de inicialização correspondente.</string>
+    <string name="folk_banner_custom_info_update_failed">Não foi possível atualizar as informações do módulo</string>
 </resources>

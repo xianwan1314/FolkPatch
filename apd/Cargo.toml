@@ -6,7 +6,7 @@ edition = "2024"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-mlua = { version = "=0.11.5", features = ["lua54","vendored"] }
+mlua = { version = "=0.12.0", features = ["lua55","vendored"] }
 anyhow = "1"
 csv = "1.4.0"
 clap = { version = "4.6.6", features = ["derive"] }
@@ -37,6 +37,8 @@ getopts = "0.2"
 notify = "8.2"
 signal-hook = "0.4"
 regex-lite = "0.1.9"
+tempfile = "3"
+sha256 = "1"
 # for insmod (ELF parsing + symbol relocation, no version check)
 # only the ELF formats matter; PE/Mach-O/archive parsers are dead weight
 goblin = { version = "0.10.7", default-features = false, features = ["std", "elf32", "elf64", "endian_fd"] }

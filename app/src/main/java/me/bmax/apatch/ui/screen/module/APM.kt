@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.screen.patches.MODULE_TYPE
 
@@ -11,7 +13,6 @@ import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.CircleShape
@@ -20,18 +21,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.foundation.layout.offset
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonMenu
-import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -59,16 +55,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.folk.FolkScaffold
@@ -78,37 +70,30 @@ import me.bmax.apatch.ui.viewmodel.APModuleViewModel
 import me.bmax.apatch.util.hasMagisk
 import me.bmax.apatch.util.ui.LocalSnackbarHost
 
-import com.ramcosta.composedestinations.generated.destinations.ApmBulkInstallScreenDestination
-import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import me.bmax.apatch.util.apmCustomModuleInfoStorage
-import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.ui.navigation.LocalBottomBarVisible
 import me.bmax.apatch.ui.navigation.LocalIsFloatingNavMode
 import me.bmax.apatch.ui.navigation.fabNavBottomClearance
 import androidx.compose.ui.platform.LocalConfiguration
 
-import me.bmax.apatch.util.BiometricUtils
 import me.bmax.apatch.ui.theme.tokens.FolkShape
 import me.bmax.apatch.ui.LocalLayoutVariant
 import me.bmax.apatch.ui.LayoutVariant
 import me.bmax.apatch.ui.component.rememberSearchAppBarScrollBehavior
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun APModuleScreen(navigator: DestinationsNavigator) {
+fun APModuleScreen(navigator: Navigator) {
+    val preview = me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot.current != null
     val snackBarHost = LocalSnackbarHost.current
     val context = LocalContext.current
 
     // First use dialog state
     val prefs = remember { APApplication.sharedPreferences }
     var showFirstTimeDialog by remember { 
-        mutableStateOf(!prefs.getBoolean("apm_first_use_shown", false)) 
+        mutableStateOf(!preview && !prefs.getBoolean("apm_first_use_shown", false))
     }
     var dontShowAgain by remember { mutableStateOf(false) }
-    var showModuleSortSheet by remember { mutableStateOf(false) }
 
     var showMoreModuleInfo by remember { mutableStateOf(prefs.getBoolean("show_more_module_info", true)) }
     var foldSystemModule by remember { mutableStateOf(prefs.getBoolean("fold_system_module", true)) }
@@ -116,10 +101,9 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
     var splicedCardGroup by remember { mutableStateOf(prefs.getBoolean("spliced_card_group", true)) }
 
     val viewModel = viewModel<APModuleViewModel>()
-    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
-    val topAppBarScrollBehavior =
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(topAppBarScrollBehavior)
+    val m3eLayout = !preview && LocalLayoutVariant.current == LayoutVariant.M3E
+    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(topAppBarScrollBehavior).takeIf { m3eLayout }
 
     DisposableEffect(Unit) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { sharedPrefs, key ->
@@ -142,19 +126,6 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
     val state by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
     val scope = rememberCoroutineScope()
 
-    suspend fun checkStrongBiometric(): Boolean {
-        val prefs = APApplication.sharedPreferences
-        if (prefs.getBoolean("strong_biometric", false) && prefs.getBoolean("biometric_login", false)) {
-            val activity = context as? androidx.fragment.app.FragmentActivity
-            return if (activity != null) {
-                BiometricUtils.authenticate(activity)
-            } else {
-                true
-            }
-        }
-        return true
-    }
-
     if (state != APApplication.State.ANDROIDPATCH_INSTALLED && state != APApplication.State.ANDROIDPATCH_NEED_UPDATE) {
         Column(
             modifier = Modifier
@@ -173,23 +144,23 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         return
     }
 
-    LaunchedEffect(Unit) {
+    if (!preview) LaunchedEffect(Unit) {
         if (viewModel.moduleList.isEmpty() || viewModel.isNeedRefresh) {
             viewModel.fetchModuleList()
         }
     }
 
-    var pendingInstallUri by remember { mutableStateOf<Uri?>(null) }
+    var pendingInstallUris by remember { mutableStateOf<List<Uri>>(emptyList()) }
     val installConfirmDialog = rememberConfirmDialog(
         onConfirm = {
-            pendingInstallUri?.let { uri ->
-                navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+            if (pendingInstallUris.isNotEmpty()) {
+                navigator.navigateToInstall(pendingInstallUris, MODULE_TYPE.APM)
                 viewModel.markNeedRefresh()
             }
-            pendingInstallUri = null
+            pendingInstallUris = emptyList()
         },
         onDismiss = {
-            pendingInstallUri = null
+            pendingInstallUris = emptyList()
         }
     )
 
@@ -197,7 +168,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         contract = ActivityResultContracts.StartActivityForResult()
     ) { viewModel.fetchModuleList() }
     val hasMagisk by produceState(initialValue = false) {
-        value = withContext(Dispatchers.IO) { hasMagisk() }
+        if (!preview) value = withContext(Dispatchers.IO) { hasMagisk() }
     }
     val hideInstallButton = hasMagisk
 
@@ -217,10 +188,11 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    LaunchedEffect(viewModel.moduleList) {
-        if (viewModel.moduleList.isNotEmpty()) {
+    val installedModuleIds = viewModel.moduleList.map { it.id }.toSet()
+    if (!preview) LaunchedEffect(installedModuleIds) {
+        if (installedModuleIds.isNotEmpty()) {
             withContext(Dispatchers.IO) {
-                apmCustomModuleInfoStorage.prune(viewModel.moduleList.map { it.id }.toSet())
+                apmCustomModuleInfoStorage.prune(installedModuleIds)
             }
         }
     }
@@ -232,15 +204,8 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
             viewModel,
             snackBarHost,
             searchQuery,
-            ::checkStrongBiometric,
             onSearchQueryChange = { searchQuery = it },
-            onToggleModuleBanner = {
-                val newValue = !BackgroundConfig.isBannerEnabled
-                BackgroundConfig.setBannerEnabledState(newValue)
-                BackgroundConfig.save(context)
-            },
-            onSortClick = { showModuleSortSheet = true },
-            scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
+            scrollBehavior = searchBarScrollBehavior,
             searchContent = { bottomPadding, _ ->
                 ModuleList(
                     navigator = navigator,
@@ -250,13 +215,12 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                     foldSystemModule = foldSystemModule,
                     simpleListBottomBar = simpleListBottomBar,
                     splicedCardGroup = splicedCardGroup,
-                    checkStrongBiometric = ::checkStrongBiometric,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(bottom = bottomPadding),
                     state = searchModuleListState,
                     onInstallModule = {
-                        navigator.navigate(InstallScreenDestination(it, MODULE_TYPE.APM))
+                        navigator.navigateToInstall(listOf(it), MODULE_TYPE.APM)
                     },
                     onClickModule = { id, name, hasWebUi ->
                         if (hasWebUi) {
@@ -284,13 +248,21 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                     return@rememberLauncherForActivityResult
                 }
                 val data = it.data ?: return@rememberLauncherForActivityResult
-                val uri = data.data ?: return@rememberLauncherForActivityResult
+                // The picker may hand back several zips through a ClipData (EXTRA_ALLOW_MULTIPLE).
+                val uris = buildList {
+                    data.clipData?.let { clip ->
+                        for (index in 0 until clip.itemCount) clip.getItemAt(index)?.uri?.let(::add)
+                    }
+                    if (isEmpty()) data.data?.let(::add)
+                }
+                if (uris.isEmpty()) return@rememberLauncherForActivityResult
+                val uri = uris.first()
 
-                Log.i("ModuleScreen", "select zip result: $uri")
+                Log.i("ModuleScreen", "select zip result: ${uris.size}")
 
                 val prefs = APApplication.sharedPreferences
-                if (prefs.getBoolean("apm_install_confirm_enabled", true)) {
-                    pendingInstallUri = uri
+                if (uris.size == 1 && prefs.getBoolean("apm_install_confirm_enabled", true)) {
+                    pendingInstallUris = uris
                     val fileName = try {
                         var name = uri.path ?: "Module"
                         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
@@ -309,7 +281,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                         markdown = false
                     )
                 } else {
-                    navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+                    navigator.navigateToInstall(uris, MODULE_TYPE.APM)
                     viewModel.markNeedRefresh()
                 }
             }
@@ -324,62 +296,27 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                 label = "fabOffset"
             )
 
-            var fabExpanded by remember { mutableStateOf(false) }
-
             val fabContent: @Composable () -> Unit = {
-                FloatingActionButtonMenu(
-                    expanded = fabExpanded,
-                    button = {
-                        FloatingActionButton(
-                            onClick = { fabExpanded = !fabExpanded },
-                            shape = CircleShape,
-                            contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 1f),
-                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 1f),
-                        ) {
-                            Crossfade(
-                                targetState = fabExpanded,
-                                animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                                label = "fabIconCrossfade"
-                            ) { isExpanded ->
-                                if (isExpanded) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = null,
-                                    )
-                                } else {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.package_import),
-                                        contentDescription = null,
-                                    )
+                FloatingActionButton(
+                    onClick = {
+                        scope.launch {
+                            run {
+                                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                                    type = "application/zip"
+                                    addCategory(Intent.CATEGORY_OPENABLE)
+                                    putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
                                 }
+                                selectZipLauncher.launch(intent)
                             }
                         }
                     },
+                    shape = CircleShape,
+                    contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 1f),
+                    containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 1f),
                 ) {
-                    // 批量刷入 (Bulk Install)
-                    FloatingActionButtonMenuItem(
-                        onClick = dropUnlessResumed {
-                            fabExpanded = false
-                            navigator.navigate(ApmBulkInstallScreenDestination())
-                        },
-                        icon = { Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, contentDescription = null, modifier = Modifier.size(FolkDimens.Size18)) },
-                        text = { Text(text = stringResource(R.string.apm_bulk_install_action), style = MaterialTheme.typography.bodyMedium) },
-                    )
-                    // 安装 (Install)
-                    FloatingActionButtonMenuItem(
-                        onClick = {
-                            fabExpanded = false
-                            scope.launch {
-                                if (checkStrongBiometric()) {
-                                    val intent = Intent(Intent.ACTION_GET_CONTENT)
-                                    intent.type = "application/zip"
-                                    intent.addCategory(Intent.CATEGORY_OPENABLE)
-                                    selectZipLauncher.launch(intent)
-                                }
-                            }
-                        },
-                        icon = { Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(FolkDimens.Size18)) },
-                        text = { Text(text = stringResource(R.string.apm_install), style = MaterialTheme.typography.bodyMedium) },
+                    Icon(
+                        painter = painterResource(id = R.drawable.package_import),
+                        contentDescription = stringResource(R.string.apm_install),
                     )
                 }
             }
@@ -421,18 +358,15 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                     foldSystemModule = foldSystemModule,
                     simpleListBottomBar = simpleListBottomBar,
                     splicedCardGroup = splicedCardGroup,
-                    checkStrongBiometric = ::checkStrongBiometric,
                     modifier = Modifier
                         .padding(innerPadding)
                         .fillMaxSize(),
-                    scrollConnection = if (m3eLayout) {
-                        searchBarScrollBehavior.nestedScrollConnection
-                    } else {
-                        null
-                    },
+                    scrollConnection = searchBarScrollBehavior?.nestedScrollConnection,
+                    reorderEnabled = !preview && viewModel.customOrderEnabled && searchQuery.isEmpty(),
+                    scrollToTopOnSort = true,
                     state = moduleListState,
                     onInstallModule = {
-                        navigator.navigate(InstallScreenDestination(it, MODULE_TYPE.APM))
+                        navigator.navigateToInstall(listOf(it), MODULE_TYPE.APM)
                     },
                     onClickModule = { id, name, hasWebUi ->
                         if (hasWebUi) {
@@ -451,22 +385,9 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         }
     }
 
-    ModuleSortSheet(
-        show = showModuleSortSheet,
-        groups = viewModel.sortGroups,
-        enabledFirst = viewModel.sortEnabledFirst,
-        customOrder = viewModel.customOrder,
-        modules = viewModel.moduleList,
-        onDismiss = { showModuleSortSheet = false },
-        onGroupChange = viewModel::setSortGroup,
-        onEnabledFirstChange = viewModel::updateSortEnabledFirst,
-        onCustomOrderChange = viewModel::setCustomModuleOrder,
-        onResetCustomOrder = viewModel::resetCustomModuleOrder,
-    )
-
     // First Use Dialog
     if (showFirstTimeDialog) {
-        ExpressiveDialog(
+        FolkDialogSurface(
             onDismissRequest = {
                 if (dontShowAgain) {
                     prefs.edit().putBoolean("apm_first_use_shown", true).apply()
@@ -512,7 +433,7 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
                 ) {
-                    Button(onClick = {
+                    FolkButton(onClick = {
                         if (dontShowAgain) {
                             prefs.edit().putBoolean("apm_first_use_shown", true).apply()
                         }
@@ -525,4 +446,3 @@ fun APModuleScreen(navigator: DestinationsNavigator) {
         }
     }
 }
-

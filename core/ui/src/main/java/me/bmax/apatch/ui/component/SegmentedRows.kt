@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.component
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -18,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -30,6 +34,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.bmax.apatch.ui.component.folk.FolkSettingsDimens
 import me.bmax.apatch.ui.component.folk.folkSupportingColor
@@ -38,7 +43,7 @@ import me.bmax.apatch.ui.component.folk.folkPressScale
 import me.bmax.apatch.ui.component.folk.folkPreferenceTitleStyle
 import me.bmax.apatch.ui.component.folk.folkPreferenceSummaryStyle
 import me.bmax.apatch.ui.component.folk.folkPreferenceValueStyle
-import me.bmax.apatch.ui.component.folk.navOrigin
+import me.bmax.apatch.ui.component.folk.rememberNavOriginClick
 import me.bmax.apatch.ui.component.folk.folkGroupColor
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 
@@ -47,12 +52,15 @@ fun SegmentedPreferenceItem(
     title: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     iconTint: Color = folkIconColor(enabled),
     summary: String? = null,
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
+    titleMaxLines: Int = Int.MAX_VALUE,
+    summaryMaxLines: Int = Int.MAX_VALUE,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -78,10 +86,13 @@ fun SegmentedPreferenceItem(
         title = title,
         modifier = modifier.then(clickModifier),
         icon = icon,
+        leading = leading,
         enabled = enabled,
         iconTint = iconTint,
         summary = summary,
         selected = selected,
+        titleMaxLines = titleMaxLines,
+        summaryMaxLines = summaryMaxLines,
         trailing = trailing,
     )
 }
@@ -177,13 +188,14 @@ fun SegmentedNavigationItem(
     summary: String? = null,
     enabled: Boolean = true,
 ) {
+    val (anchor, open) = rememberNavOriginClick(color = folkGroupColor(), onClick = onClick)
     SegmentedPreferenceItem(
         title = title,
-        modifier = modifier.navOrigin(cornerRadius = FolkDimens.Size20, color = folkGroupColor()),
+        modifier = modifier.then(anchor),
         icon = icon,
         summary = summary,
         enabled = enabled,
-        onClick = onClick,
+        onClick = open,
         trailing = { SegmentedChevron(enabled) },
     )
 }
@@ -260,6 +272,39 @@ fun SegmentedSelectableItem(
 }
 
 @Composable
+fun SegmentedRadioItem(
+    title: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    summary: String? = null,
+    enabled: Boolean = true,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val haptics = LocalHapticFeedback.current
+    SegmentedRowContent(
+        title = title,
+        modifier = modifier
+            .folkPressScale(interactionSource, enabled)
+            .selectable(
+                selected = selected,
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
+            ),
+        summary = summary,
+        selected = selected,
+        enabled = enabled,
+        leading = { RadioButton(selected = selected, onClick = null, enabled = enabled) },
+    )
+}
+
+@Composable
 fun SegmentedChevron(enabled: Boolean = true) {
     Icon(
         imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -272,14 +317,19 @@ fun SegmentedChevron(enabled: Boolean = true) {
 }
 
 @Composable
-private fun SegmentedRowContent(
+internal fun SegmentedRowContent(
     title: String,
     modifier: Modifier,
     icon: ImageVector? = null,
+    leading: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     iconTint: Color = folkIconColor(enabled),
     summary: String? = null,
     selected: Boolean = false,
+    titleMaxLines: Int = Int.MAX_VALUE,
+    summaryMaxLines: Int = Int.MAX_VALUE,
+    content: (@Composable () -> Unit)? = null,
+    support: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val titleColor = when {
@@ -305,7 +355,10 @@ private fun SegmentedRowContent(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(FolkSettingsDimens.IconSpacing))
+        } else if (icon != null) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -314,21 +367,16 @@ private fun SegmentedRowContent(
             )
             Spacer(Modifier.width(FolkSettingsDimens.IconSpacing))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = folkPreferenceTitleStyle(),
-                color = titleColor,
-            )
-            if (summary != null) {
-                Spacer(Modifier.height(FolkSettingsDimens.TitleSummarySpacing))
-                Text(
-                    text = summary,
-                    style = folkPreferenceSummaryStyle(),
-                    color = summaryColor,
-                )
-            }
-        }
+        SegmentedRowText(
+            title = title,
+            titleColor = titleColor,
+            summaryColor = summaryColor,
+            summary = summary,
+            titleMaxLines = titleMaxLines,
+            summaryMaxLines = summaryMaxLines,
+            content = content,
+            support = support,
+        )
         if (trailing != null) {
             Spacer(Modifier.width(FolkSettingsDimens.TrailingSpacing))
             Box(contentAlignment = Alignment.Center) { trailing() }

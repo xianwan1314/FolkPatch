@@ -1,5 +1,10 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.os.Build
@@ -17,19 +22,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material3.Icon
+import me.bmax.apatch.ui.theme.tokens.FolkType
 import androidx.compose.material.icons.outlined.RadioButtonChecked
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -38,6 +46,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import me.bmax.apatch.ui.theme.refreshTheme
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,11 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.dropUnlessResumed
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.PatchesDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.APApplication
@@ -65,6 +70,7 @@ import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.component.folk.FolkScaffold
 import me.bmax.apatch.ui.component.WelcomeGuideDialog
 import me.bmax.apatch.ui.viewmodel.PatchesViewModel
+import me.bmax.apatch.util.isJailbreakMode
 import me.bmax.apatch.util.migrateStockBootBackup
 import me.bmax.apatch.util.ui.APDialogBlurBehindUtils
 import me.bmax.apatch.util.ui.HomeBottomSpacer
@@ -86,17 +92,17 @@ private enum class ApatchUninstallOption(
     ),
 }
 
-@Destination<RootGraph>(start = true, wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun HomeScreen(navigator: DestinationsNavigator) {
+fun HomeScreen(navigator: Navigator) {
     var showPatchFloatAction by remember { mutableStateOf(true) }
+    val preview = LocalThemePreviewSnapshot.current
 
     val kpState by APApplication.kpStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
     val apState by APApplication.apStateLiveData.observeAsState(APApplication.State.UNKNOWN_STATE)
 
     // Pick up a stock boot backup left behind by a manually flashed PATCH_ONLY
     // install; see migrateStockBootBackup.
-    LaunchedEffect(Unit) {
+    if (preview == null) LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) { migrateStockBootBackup() }
     }
 
@@ -116,17 +122,22 @@ fun HomeScreen(navigator: DestinationsNavigator) {
 
     // 迁移旧版SignUI: 合并至ListUI + "信息区图标"开关
     if (homeLayout == "sign") {
-        APApplication.sharedPreferences.edit()
-            .putString("home_layout_style", "default")
-            .putBoolean("list_info_show_icons", true)
-            .apply()
+        if (preview == null) {
+            APApplication.sharedPreferences.edit()
+                .putString("home_layout_style", "default")
+                .putBoolean("list_info_show_icons", true)
+                .apply()
+        }
         homeLayout = "default"
         showListInfoIcons = true
     }
 
     // 首次启动欢迎引导
     var showWelcomeGuide by remember {
-        mutableStateOf(!APApplication.sharedPreferences.getBoolean("welcome_guide_shown", false))
+        mutableStateOf(
+            preview == null &&
+                !APApplication.sharedPreferences.getBoolean("welcome_guide_shown", false),
+        )
     }
     if (showWelcomeGuide) {
         WelcomeGuideDialog(
@@ -145,12 +156,12 @@ fun HomeScreen(navigator: DestinationsNavigator) {
         addBottomClearance = false,
         topBar = {
             HomeTopBar(onInstallClick = dropUnlessResumed {
-                navigator.navigate(InstallModeSelectScreenDestination)
-            }, navigator, kpState)
+                navigator.navigate(Route.InstallMode)
+            }, kpState)
         },
     ) { innerPadding ->
         ProvideHomeJailbreakState {
-            when (homeLayout) {
+            when (preview?.homeLayout ?: homeLayout) {
                 "kernelsu" -> HomeScreenV2(innerPadding, navigator, kpState, apState)
                 "focus" -> HomeScreenV3(innerPadding, navigator, kpState, apState)
                 "circle" -> HomeScreenCircle(innerPadding, navigator, kpState, apState)
@@ -165,7 +176,7 @@ fun HomeScreen(navigator: DestinationsNavigator) {
 @Composable
 fun HomeScreenV1(
     innerPadding: PaddingValues,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     kpState: APApplication.State,
     apState: APApplication.State,
     showInfoIcons: Boolean = false
@@ -193,11 +204,21 @@ fun HomeScreenV1(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: DestinationsNavigator) {
+fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: Navigator) {
     if (!showDialog.value) return
 
-    val options = remember { listOf(ApatchUninstallOption.PATCH_ONLY, ApatchUninstallOption.FULL) }
     var selectedOption by remember { mutableStateOf<ApatchUninstallOption?>(null) }
+    // Jailbreak keeps root outside AndroidPatch, so only the manager half can be removed.
+    var isJailbreak by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        isJailbreak = withContext(Dispatchers.IO) { isJailbreakMode() }
+        if (isJailbreak && selectedOption == ApatchUninstallOption.FULL) selectedOption = null
+    }
+    val options = if (isJailbreak) {
+        listOf(ApatchUninstallOption.PATCH_ONLY)
+    } else {
+        listOf(ApatchUninstallOption.PATCH_ONLY, ApatchUninstallOption.FULL)
+    }
 
     MaterialTheme(
         colorScheme = MaterialTheme.colorScheme.copy(
@@ -282,7 +303,7 @@ fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: DestinationsNa
                 }
             },
             confirmButton = {
-                Button(
+                FolkButton(
                     onClick = {
                         when (selectedOption) {
                             ApatchUninstallOption.PATCH_ONLY -> {
@@ -293,7 +314,7 @@ fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: DestinationsNa
                             ApatchUninstallOption.FULL -> {
                                 showDialog.value = false
                                 APApplication.uninstallApatch()
-                                navigator.navigate(PatchesDestination(PatchesViewModel.PatchMode.UNPATCH))
+                                navigator.navigate(Route.Patches(PatchesViewModel.PatchMode.UNPATCH))
                             }
 
                             null -> Unit
@@ -306,7 +327,7 @@ fun UninstallDialog(showDialog: MutableState<Boolean>, navigator: DestinationsNa
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showDialog.value = false }) {
+                FolkTextButton(onClick = { showDialog.value = false }) {
                     Text(text = stringResource(android.R.string.cancel))
                 }
             },
@@ -343,18 +364,35 @@ fun LearnMoreCard() {
                 .clickable {
                     uriHandler.openUri("https://fp.mysqil.com/")
                 }
-                .padding(FolkDimens.Size24), verticalAlignment = Alignment.CenterVertically) {
-            Column {
+                .padding(horizontal = FolkDimens.Size24, vertical = FolkDimens.Size20),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Info,
+                contentDescription = stringResource(R.string.home_learn_apatch),
+                modifier = Modifier.size(FolkDimens.Size20),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(FolkDimens.Size16))
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.home_learn_apatch),
-                    style = MaterialTheme.typography.titleSmall
+                    style = FolkType.Summary,
                 )
                 Spacer(Modifier.height(FolkDimens.Size4))
                 Text(
                     text = stringResource(R.string.home_click_to_learn_apatch),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = FolkType.Caption,
+                    color = homeSupportingColor(MaterialTheme.colorScheme.outline),
                 )
             }
+            Spacer(Modifier.width(FolkDimens.Size12))
+            Icon(
+                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                modifier = Modifier.size(FolkDimens.Size20),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

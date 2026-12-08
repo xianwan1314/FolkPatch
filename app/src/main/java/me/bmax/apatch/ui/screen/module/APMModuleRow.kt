@@ -10,7 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import androidx.compose.ui.Modifier
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,7 +27,7 @@ import me.bmax.apatch.util.toggleModule
  */
 @Composable
 fun ModuleRow(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     viewModel: APModuleViewModel,
     module: APModuleViewModel.ModuleInfo,
     showMoreModuleInfo: Boolean,
@@ -37,7 +38,6 @@ fun ModuleRow(
     onExpandToggle: () -> Unit,
     snackBarHost: SnackbarHostState,
     context: Context,
-    checkStrongBiometric: suspend () -> Boolean,
     loadingDialog: LoadingDialogHandle,
     failedEnable: String,
     failedDisable: String,
@@ -47,6 +47,7 @@ fun ModuleRow(
     onModuleUninstall: suspend (APModuleViewModel.ModuleInfo) -> Unit,
     onModuleUndoUninstall: suspend (APModuleViewModel.ModuleInfo) -> Unit,
     onClickModule: (id: String, name: String, hasWebUi: Boolean) -> Unit,
+    dragHandleModifier: Modifier? = null,
 ) {
     var isChecked by rememberSaveable(module) { mutableStateOf(module.enabled) }
     val scope = rememberCoroutineScope()
@@ -64,14 +65,23 @@ fun ModuleRow(
         expanded = expanded,
         onExpandToggle = onExpandToggle,
         onUninstall = {
-            scope.launch { onModuleUninstall(module) }
+            scope.launch {
+                if (!me.bmax.apatch.ui.component.security.AppAuthGate.require(
+                        me.bmax.apatch.data.security.SecurityTarget.MODULE_UNINSTALL
+                    )
+                ) return@launch
+                onModuleUninstall(module)
+            }
         },
         onUndoUninstall = {
             scope.launch { onModuleUndoUninstall(module) }
         },
         onCheckChanged = { checked ->
             scope.launch {
-                if (!checkStrongBiometric()) return@launch
+                if (isChecked && !me.bmax.apatch.ui.component.security.AppAuthGate.require(
+                        me.bmax.apatch.data.security.SecurityTarget.MODULE_DISABLE
+                    )
+                ) return@launch
                 val success = loadingDialog.withLoading {
                     withContext(Dispatchers.IO) {
                         toggleModule(module.id, !isChecked)
@@ -111,5 +121,7 @@ fun ModuleRow(
         },
         onClick = { clickedModule ->
             onClickModule(clickedModule.id, clickedModule.name, clickedModule.hasWebUi)
-        })
+        },
+        dragHandleModifier = dragHandleModifier,
+    )
 }

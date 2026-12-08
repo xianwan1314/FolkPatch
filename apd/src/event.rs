@@ -46,7 +46,6 @@ fn migrate_legacy_feature_paths() {
         (defs::LEGACY_HIDE_SERVICE_FILE, defs::HIDE_SERVICE_FILE),
         (defs::LEGACY_UMOUNT_SERVICE_FILE, defs::UMOUNT_SERVICE_FILE),
         (defs::LEGACY_UMOUNT_PATH_FILE, defs::UMOUNT_PATH_FILE),
-        (defs::LEGACY_FPD_PATH, defs::HIDE_BINARY_PATH),
         (
             defs::LEGACY_UTS_SPOOF_ENABLE_FILE,
             defs::UTS_SPOOF_ENABLE_FILE,
@@ -95,18 +94,11 @@ fn migrate_legacy_feature_paths() {
     }
     let _ = fs::remove_dir(defs::LEGACY_PATHHIDE_DIR);
     let _ = fs::remove_dir(defs::LEGACY_NETISOLATE_DIR);
+    for path in [defs::RETIRED_FPD_PATH, defs::LEGACY_FPD_PATH] {
+        let _ = fs::remove_file(path);
+    }
     let _ = fs::remove_dir("/data/adb/fp/bin");
     let _ = fs::remove_dir("/data/adb/fp");
-}
-
-fn fpd_path() -> &'static str {
-    if Path::new(defs::HIDE_BINARY_PATH).exists() {
-        defs::HIDE_BINARY_PATH
-    } else if Path::new(defs::LEGACY_FPD_PATH).exists() {
-        defs::LEGACY_FPD_PATH
-    } else {
-        defs::HIDE_BINARY_PATH
-    }
 }
 
 fn uts_is_active() -> bool {
@@ -133,23 +125,6 @@ fn uts_is_active() -> bool {
         && (version.is_empty() || current_version == version)
 }
 
-fn property_policy_unresolved(
-    current: impl IntoIterator<Item = Option<String>>,
-    expected: impl IntoIterator<Item = &'static str>,
-) -> bool {
-    let mut supported = 0usize;
-    let mut mismatched = 0usize;
-    for (current, expected) in current.into_iter().zip(expected) {
-        if let Some(current) = current {
-            supported += 1;
-            if current != expected {
-                mismatched += 1;
-            }
-        }
-    }
-    supported > 0 && mismatched > 0
-}
-
 fn runtime_policy_unresolved(superkey: &Option<String>) -> usize {
     let mut unresolved = 0;
 
@@ -166,20 +141,12 @@ fn runtime_policy_unresolved(superkey: &Option<String>) -> usize {
     if Path::new(defs::UTS_SPOOF_ENABLE_FILE).exists() && !uts_is_active() {
         unresolved += 1;
     }
-    if Path::new(defs::HIDE_SERVICE_FILE).exists() {
-        let expected = [
-            ("ro.boot.vbmeta.device_state", "locked"),
-            ("ro.boot.verifiedbootstate", "green"),
-            ("ro.boot.flash.locked", "1"),
-            ("ro.boot.veritymode", "enforcing"),
-        ];
-        let current = expected.iter().map(|(key, _)| crate::utils::getprop(key));
-        let expected_values = expected.iter().map(|(_, value)| *value);
-        if !Path::new(fpd_path()).exists() || property_policy_unresolved(current, expected_values) {
-            unresolved += 1;
-        }
+    if crate::boot_hide::configured() && !crate::boot_hide::active() {
+        unresolved += 1;
     }
-    if Path::new(defs::UMOUNT_SERVICE_FILE).exists() && !Path::new(fpd_path()).exists() {
+    if crate::mount_cleanup::configured()
+        && crate::mount_cleanup::last_result().is_some_and(|result| !result.is_empty())
+    {
         unresolved += 1;
     }
     unresolved
@@ -209,13 +176,13 @@ pub fn runtime_policy_status(superkey: &Option<String>) -> serde_json::Value {
             "active": uts_is_active(),
         },
         "hide": {
-            "configured": Path::new(defs::HIDE_SERVICE_FILE).exists(),
-            "binary": Path::new(fpd_path()).exists(),
+            "configured": crate::boot_hide::configured(),
+            "active": crate::boot_hide::active(),
         },
         "umount": {
-            "configured": Path::new(defs::UMOUNT_SERVICE_FILE).exists(),
-            "binary": Path::new(fpd_path()).exists(),
+            "configured": crate::mount_cleanup::configured(),
             "paths": Path::new(defs::UMOUNT_PATH_FILE).exists(),
+            "last_error": crate::mount_cleanup::last_result(),
         },
         "unresolved": runtime_policy_unresolved(superkey),
     })
@@ -312,79 +279,6 @@ fn disable_all_modules_safe() {
     }
 }
 
-fn exec_fpd_hide() {
-    let fpd = fpd_path();
-    if !Path::new(defs::HIDE_SERVICE_FILE).exists() {
-        return;
-    }
-    info!("runtime property policy applying");
-    if !Path::new(fpd).exists() {
-        warn!("fpd binary not found, please install it manually");
-        return;
-    }
-    let result = Command::new(fpd).arg("-hide").status();
-    match result {
-        Ok(status) => {
-            if status.success() {
-                info!("runtime property policy applied");
-            } else {
-                warn!(
-                    "runtime property policy exited with status: {:?}",
-                    status.code()
-                );
-            }
-        }
-        Err(e) => {
-            warn!("runtime property policy failed: {}", e);
-        }
-    }
-}
-
-fn exec_fpd_umount() {
-    let fpd = fpd_path();
-    if !Path::new(defs::UMOUNT_SERVICE_FILE).exists() {
-        return;
-    }
-    info!("runtime mount policy applying");
-    if !Path::new(fpd).exists() {
-        warn!("fpd binary not found, please install it manually");
-        return;
-    }
-    let mut command = Command::new(fpd);
-    command
-        .arg("-umount")
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
-    if let Err(error) = utils::command_in_mnt_ns(&mut command, 1) {
-        warn!("runtime mount namespace unavailable: {error}");
-        return;
-    }
-    let result = command.output();
-    match result {
-        Ok(output) => {
-            let stdout = String::from_utf8_lossy(&output.stdout);
-            let stderr = String::from_utf8_lossy(&output.stderr);
-            if output.status.success() {
-                info!("runtime mount policy applied");
-            } else {
-                warn!(
-                    "runtime mount policy exited with status: {:?}",
-                    output.status.code()
-                );
-            }
-            if !stdout.trim().is_empty() {
-                let _ = stdout;
-            }
-            if !stderr.trim().is_empty() {
-                let _ = stderr;
-            }
-        }
-        Err(e) => {
-            warn!("runtime mount policy failed: {}", e);
-        }
-    }
-}
-
 pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     info!("post-fs-data");
     migrate_legacy_feature_paths();
@@ -396,7 +290,6 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     }
 
     init_load_su_path(&superkey);
-    supercall::apply_sucompat(&superkey);
 
     let mut sepol = get_policy_main(&["magiskpolicy".to_string(), "--live".to_string()])?;
     sepol.magisk_rules();
@@ -478,17 +371,30 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
     if module::load_sepolicy_rule().is_err() {
         warn!("load sepolicy.rule failed");
     }
-    let magic_mount_enabled = Path::new(defs::MAGIC_MOUNT_FILE).exists();
-    if magic_mount_enabled {
-        info!("Folk Mount API enabled; deferring mount to post-mount");
-    } else {
-        info!("Magic Mount disabled");
-        if let Err(e) = metamodule::exec_mount_script(module_dir) {
-            warn!("execute metamodule mount failed: {e}");
+    let mount_provider = match crate::folk_mount::resolve_provider() {
+        Ok(provider) => provider,
+        Err(e) => {
+            warn!("Folk Mount mode unreadable, using the built-in engine: {e:#}");
+            crate::folk_mount::Provider::Builtin
         }
+    };
+    let mut metamodule_error = None;
+    match mount_provider {
+        crate::folk_mount::Provider::Metamodule => {
+            if let Err(e) = metamodule::exec_mount_script(module_dir) {
+                warn!("execute metamodule mount failed: {e}");
+                metamodule_error = Some(format!("{e:#}"));
+            }
+        }
+        crate::folk_mount::Provider::Builtin => {
+            info!("Folk Mount: built-in engine deferred to post-mount");
+        }
+        crate::folk_mount::Provider::None => info!("Folk Mount: mounting is off"),
     }
 
-    exec_fpd_hide();
+    if let Err(error) = crate::boot_hide::apply(superkey.clone()) {
+        warn!("Boot property policy failed: {error:#}");
+    }
 
     // exec modules post-fs-data scripts
     // TODO: Add timeout
@@ -511,9 +417,43 @@ pub fn on_post_data_fs(superkey: Option<String>) -> Result<()> {
 
     run_stage("post-mount", superkey.clone(), true);
 
-    if magic_mount_enabled && let Err(e) = crate::magic_mount::magic_mount(defs::AP_OVERLAY_SOURCE)
-    {
-        log::error!("Folk Mount failed: {e}");
+    match mount_provider {
+        crate::folk_mount::Provider::Builtin => {
+            match crate::magic_mount::magic_mount(defs::AP_OVERLAY_SOURCE) {
+                Ok(true) => crate::folk_mount::record_provider(mount_provider, "mounted", None),
+                Ok(false) => crate::folk_mount::record_provider(mount_provider, "noop", None),
+                Err(e) => {
+                    log::error!("Folk Mount failed: {e:#}");
+                    crate::folk_mount::record_provider(
+                        mount_provider,
+                        "failed",
+                        Some(format!("{e:#}")),
+                    );
+                }
+            }
+        }
+        crate::folk_mount::Provider::Metamodule => {
+            if let Some(error) = metamodule_error {
+                crate::folk_mount::record_provider(mount_provider, "failed", Some(error));
+            } else {
+                crate::folk_mount::record_provider(mount_provider, "mounted", None);
+            }
+        }
+        crate::folk_mount::Provider::None => {
+            crate::folk_mount::record_provider(mount_provider, "disabled", None);
+        }
+    }
+
+    // Modules are mounted here, so their libraries are visible to the monitor and daemons it
+    // starts. Startup failures are reported by the guard and never abort post-fs-data.
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::post_fs_data(superkey.clone()) {
+        warn!("FolkZygisk startup failed: {e:#}");
+    }
+
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::sui::post_fs_data(crate::utils::is_safe_mode(superkey.clone())) {
+        warn!("Sui startup failed: {e:#}");
     }
 
     report_kernel(superkey, "post-fs-data", "after");
@@ -559,7 +499,6 @@ fn run_stage(stage: &str, superkey: Option<String>, block: bool) {
 pub fn on_services(superkey: Option<String>) -> Result<()> {
     info!("services");
     migrate_legacy_feature_paths();
-    supercall::apply_sucompat(&superkey);
 
     if Path::new(defs::UTS_SPOOF_RETRY_FILE).exists() {
         info!("Retrying deferred UTS spoof apply from services stage");
@@ -567,6 +506,16 @@ pub fn on_services(superkey: Option<String>) -> Result<()> {
     }
 
     run_stage("service", superkey, false);
+
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::services() {
+        warn!("FolkZygisk service health check failed: {e:#}");
+    }
+
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::sui::services() {
+        warn!("Sui service health check failed: {e:#}");
+    }
 
     Ok(())
 }
@@ -589,7 +538,6 @@ fn run_uid_monitor() {
 pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
     info!("boot-completed");
     migrate_legacy_feature_paths();
-    supercall::apply_sucompat(&superkey);
 
     // Clear UTS spoof boot safety flag — boot completed successfully
     if Path::new(defs::UTS_SPOOF_BOOT_PENDING).exists() {
@@ -609,7 +557,17 @@ pub fn on_boot_completed(superkey: Option<String>) -> Result<()> {
         supercall::apply_uts_spoof(&superkey);
     }
 
-    exec_fpd_umount();
+    if !utils::is_safe_mode(superkey.clone())
+        && let Err(error) = crate::mount_cleanup::apply_at_boot()
+    {
+        warn!("Boot mount cleanup failed: {error:#}");
+    }
+
+    // Only a validated injection receipt clears the startup guard; boot completion alone does not.
+    #[cfg(target_os = "android")]
+    if let Err(error) = crate::zygisk::boot_completed() {
+        warn!("FolkZygisk boot receipt failed: {error:#}");
+    }
 
     run_uid_monitor();
     let unresolved = runtime_policy_unresolved(&superkey);
@@ -629,8 +587,6 @@ pub fn on_manager_boot_completed(superkey: Option<String>) -> Result<()> {
         info!("Manager boot fallback invoked without explicit authentication key");
         Some("su".to_string())
     });
-
-    supercall::apply_sucompat(&superkey);
 
     if Path::new(defs::UTS_SPOOF_BOOT_PENDING).exists() {
         let _ = std::fs::remove_file(defs::UTS_SPOOF_BOOT_PENDING);
@@ -658,12 +614,9 @@ pub fn on_manager_boot_completed(superkey: Option<String>) -> Result<()> {
         supercall::apply_netisolate(&superkey);
     }
 
-    if Path::new(defs::HIDE_SERVICE_FILE).exists() {
-        exec_fpd_hide();
-    }
-
-    if Path::new(defs::UMOUNT_SERVICE_FILE).exists() {
-        exec_fpd_umount();
+    if !utils::is_safe_mode(superkey.clone()) {
+        crate::boot_hide::apply(superkey.clone())?;
+        crate::mount_cleanup::apply_at_boot()?;
     }
 
     let unresolved = runtime_policy_unresolved(&superkey);
@@ -781,10 +734,24 @@ pub fn soft_reboot(superkey: Option<String>) -> Result<()> {
         warn!("reset boot completed failed: {e}");
     }
 
+    // A failed monitor can stay alive without tracing and keeps the runtime lock; end it at the
+    // cycle boundary so the next post-fs-data can make a fresh attempt.
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::zygisk::prepare_soft_reboot() {
+        warn!("Could not stop failed FolkZygisk monitor before soft reboot: {e:#}");
+    }
+
     info!("stop");
     let status = Command::new("stop").status().context("stop failed")?;
     if !status.success() {
         warn!("stop exited with status: {status}");
+    }
+
+    // The framework restart starts a new userspace cycle; post-fs-data below must be allowed
+    // to attempt startup again within the same kernel boot.
+    #[cfg(target_os = "android")]
+    if let Err(e) = crate::startup_epoch::advance_soft_reboot() {
+        warn!("Could not advance the userspace startup epoch: {e:#}");
     }
 
     info!("post-fs-data");
@@ -802,39 +769,26 @@ pub fn soft_reboot(superkey: Option<String>) -> Result<()> {
     }
 
     info!("services");
-    on_services(superkey)?;
+    on_services(superkey.clone())?;
+
+    // A real boot fires boot-completed once the framework is up; do the same.
+    wait_boot_completed(Duration::from_secs(120));
+    run_stage("boot-completed", superkey, false);
+    run_uid_monitor();
 
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn unsupported_properties_do_not_mask_supported_mismatches() {
-        let expected = ["locked", "green", "1", "enforcing"];
-
-        assert!(!property_policy_unresolved(
-            [None, None, None, None],
-            expected
-        ));
-        assert!(!property_policy_unresolved(
-            [
-                Some("locked".into()),
-                Some("green".into()),
-                Some("1".into()),
-                Some("enforcing".into()),
-            ],
-            expected
-        ));
-        assert!(property_policy_unresolved(
-            [Some("unlocked".into()), None, None, None,],
-            expected
-        ));
-        assert!(property_policy_unresolved(
-            [Some("locked".into()), Some("orange".into()), None, None,],
-            expected
-        ));
+/// Block until `sys.boot_completed` is `1`, or `timeout` elapses.
+fn wait_boot_completed(timeout: Duration) {
+    let step = Duration::from_secs(1);
+    let mut waited = Duration::ZERO;
+    while utils::getprop("sys.boot_completed").as_deref() != Some("1") {
+        if waited >= timeout {
+            warn!("sys.boot_completed not set after {timeout:?}, run boot-completed anyway");
+            return;
+        }
+        thread::sleep(step);
+        waited += step;
     }
 }

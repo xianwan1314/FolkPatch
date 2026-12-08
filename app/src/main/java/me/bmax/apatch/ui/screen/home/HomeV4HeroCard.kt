@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.ActivityNotFoundException
@@ -7,7 +10,6 @@ import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,18 +21,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.LockOpen
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,8 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +57,8 @@ import coil.compose.rememberAsyncImagePainter
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.dashboardSurface
+import me.bmax.apatch.ui.theme.listWorkingCardModeHidden
 import me.bmax.apatch.ui.theme.BackgroundManager
 import me.bmax.apatch.ui.component.BackgroundOptionsDialog
 import me.bmax.apatch.ui.component.rememberConfirmDialog
@@ -72,7 +74,7 @@ import me.bmax.apatch.ui.component.folk.navOrigin
 fun HeroStatusCard(
     kpState: APApplication.State,
     apState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     showUninstallDialog: MutableState<Boolean>,
 ) {
     val context = LocalContext.current
@@ -86,17 +88,12 @@ fun HeroStatusCard(
     val isJailbreak = jailbreakState.isActive
     val isPermissive = jailbreakState.isPermissive
 
-    val wallpaperEnabled = BackgroundConfig.isDashboardCardBackgroundEnabled
-    val wallpaperUri = BackgroundConfig.dashboardCardBgUri
-    val hasWallpaper = wallpaperEnabled && !wallpaperUri.isNullOrEmpty()
-    val prefs = APApplication.sharedPreferences
-    val isDarkTheme = if (prefs.getBoolean("night_mode_follow_sys", false)) {
-        isSystemInDarkTheme()
-    } else {
-        prefs.getBoolean("night_mode_enabled", true)
-    }
-    val wallpaperDim = BackgroundConfig.getEffectiveDashboardCardBgDim(isDarkTheme)
-    val wallpaperOpacity = BackgroundConfig.getEffectiveDashboardCardBgOpacity(isDarkTheme)
+    val surface = dashboardSurface()
+    val wallpaperEnabled = surface.enabled
+    val wallpaperUri = surface.uri
+    val hasWallpaper = !wallpaperUri.isNullOrEmpty()
+    val wallpaperDim = surface.dim
+    val wallpaperOpacity = surface.opacity
     var showBackgroundOptions by remember { mutableStateOf(false) }
     val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
         uri?.let {
@@ -129,7 +126,7 @@ fun HeroStatusCard(
         ?: MaterialTheme.colorScheme.onSurface
     val supportingColor = if (overImage) contentColor.copy(alpha = 0.8f) else wallpaper?.group?.supportingColor
         ?: MaterialTheme.colorScheme.onSurfaceVariant
-    val classicEmojiEnabled = BackgroundConfig.isListWorkingCardModeHidden
+    val classicEmojiEnabled = listWorkingCardModeHidden()
     val isFull = apState == APApplication.State.ANDROIDPATCH_INSTALLED
     val modeText = BackgroundConfig.getCustomBadgeText() ?: if (isFull) "Kpm" else "Half"
     val stateText = if (isWorking && !classicEmojiEnabled) {
@@ -168,7 +165,7 @@ fun HeroStatusCard(
                         onClick = {
                             if (!isWorking && !isJailbreak) {
                                 if (isUnknown && isPermissive) jailbreakState.performPrimaryAction()
-                                else navigator.navigate(InstallModeSelectScreenDestination)
+                                else navigator.navigate(Route.InstallMode)
                             }
                         },
                         onLongClick = if (wallpaperEnabled) ({ showBackgroundOptions = true }) else null,
@@ -198,11 +195,11 @@ fun HeroStatusCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = when {
-                            isJailbreak -> Icons.Outlined.LockOpen
-                            isWorking -> Icons.Outlined.CheckCircle
-                            isUpdate -> Icons.Outlined.SystemUpdate
-                            isUnknown -> Icons.Outlined.Warning
-                            else -> Icons.Outlined.Block
+                            isJailbreak -> Icons.Rounded.LockOpen
+                            isWorking -> Icons.Rounded.CheckCircle
+                            isUpdate -> Icons.Rounded.SystemUpdate
+                            isUnknown -> Icons.Rounded.Warning
+                            else -> Icons.Rounded.Block
                         },
                         contentDescription = statusTitle,
                         modifier = Modifier.size(FolkDimens.Size36),
@@ -215,13 +212,13 @@ fun HeroStatusCard(
                         Text(summary, style = me.bmax.apatch.ui.theme.tokens.FolkType.Summary, color = supportingColor, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     if (isJailbreak) {
-                        IconButton(onClick = jailbreakState::performPrimaryAction, enabled = !jailbreakState.isTriggering) {
+                        FolkIconButton(onClick = jailbreakState::performPrimaryAction, enabled = !jailbreakState.isTriggering) {
                             if (jailbreakState.isTriggering) CircularProgressIndicator(Modifier.size(FolkDimens.Size22), strokeWidth = FolkDimens.Size2)
-                            else Icon(Icons.Outlined.RestartAlt, stringResource(R.string.reboot_soft), tint = contentColor)
+                            else Icon(Icons.Rounded.RestartAlt, stringResource(R.string.reboot_soft), tint = contentColor)
                         }
                     } else if (isWorking) {
-                        IconButton(onClick = { showUninstallDialog.value = true }) {
-                            Icon(Icons.Outlined.Delete, stringResource(R.string.home_ap_cando_uninstall), tint = contentColor)
+                        FolkIconButton(onClick = { showUninstallDialog.value = true }) {
+                            Icon(Icons.Filled.Delete, stringResource(R.string.home_ap_cando_uninstall), tint = contentColor)
                         }
                     }
                 }
@@ -229,8 +226,8 @@ fun HeroStatusCard(
                     Text(stateText, style = me.bmax.apatch.ui.theme.tokens.FolkType.Caption, color = supportingColor)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size16)) {
-                    DashboardHeroFact(stringResource(R.string.home_kpatch_version), if (isWorking) Version.installedKPVString() else "—", supportingColor, Modifier.weight(1f))
-                    DashboardHeroFact(stringResource(R.string.home_kernel), android.system.Os.uname().release, supportingColor, Modifier.weight(1f))
+                    DashboardHeroFact(stringResource(R.string.home_hero_version), if (isWorking) Version.installedKPVString() else "—", supportingColor, Modifier.weight(1f))
+                    DashboardHeroFact(stringResource(R.string.home_hero_kernel), android.system.Os.uname().release, supportingColor, Modifier.weight(1f))
                     DashboardHeroFact(stringResource(R.string.home_selinux_status), getSELinuxStatus(), supportingColor, Modifier.weight(1f))
                 }
             }

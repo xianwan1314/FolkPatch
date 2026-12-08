@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.superuser
 
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.compose.foundation.layout.Column
@@ -8,13 +10,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.theme.tokens.FolkShape
 import me.bmax.apatch.ui.component.folk.folkOverlayColor
+import me.bmax.apatch.ui.component.folk.folkOverlayContentColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,41 +57,41 @@ fun SelectionTopBar(
             Text(stringResource(R.string.su_multi_select_count, selectedCount))
         },
         navigationIcon = {
-            IconButton(onClick = onClose) {
+            FolkIconButton(onClick = onClose) {
                 Icon(
-                    imageVector = Icons.Outlined.Close,
+                    imageVector = Icons.Filled.Close,
                     contentDescription = stringResource(android.R.string.cancel),
                 )
             }
         },
         actions = {
-            IconButton(
+            FolkIconButton(
                 onClick = onGrantRoot,
                 enabled = selectedCount > 0,
                 colors = actionColors,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Shield,
+                    imageVector = Icons.Filled.Shield,
                     contentDescription = stringResource(R.string.su_multi_select_grant_root),
                 )
             }
-            IconButton(
+            FolkIconButton(
                 onClick = onRevokeRoot,
                 enabled = selectedCount > 0,
                 colors = actionColors,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Security,
+                    imageVector = Icons.Filled.Security,
                     contentDescription = stringResource(R.string.su_multi_select_revoke_root),
                 )
             }
-            IconButton(
+            FolkIconButton(
                 onClick = onExclude,
                 enabled = selectedCount > 0,
                 colors = actionColors,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Block,
+                    imageVector = Icons.Filled.Block,
                     contentDescription = stringResource(R.string.su_multi_select_exclude),
                 )
             }
@@ -144,6 +146,7 @@ fun SuperUserOptionsSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = folkOverlayColor(),
+            contentColor = folkOverlayContentColor(),
     ) {
         Column(
             modifier = Modifier

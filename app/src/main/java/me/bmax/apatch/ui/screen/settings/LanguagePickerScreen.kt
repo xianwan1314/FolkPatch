@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,28 +34,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.folk.FolkScaffold
 import me.bmax.apatch.ui.component.folk.FolkTitleStyle
 import me.bmax.apatch.ui.component.folk.folkInsetColor
 import me.bmax.apatch.ui.component.splicedLazyColumnGroup
-import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.util.ui.NavigationBarsSpacer
-import java.util.Locale
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LanguagePickerScreen(navigator: DestinationsNavigator) {
+fun LanguagePickerScreen(navigator: Navigator) {
     val languages = stringArrayResource(id = R.array.languages)
     val languagesValues = stringArrayResource(id = R.array.languages_values)
     val currentLocale = AppCompatDelegate.getApplicationLocales()[0]?.toLanguageTag()
-    val flat = BackgroundConfig.isCustomBackgroundEnabled || BackgroundConfig.settingsBackgroundUri != null
     val languageList = remember { languages.toList() }
 
     // Track the most recent tap so the new selection is reflected instantly;

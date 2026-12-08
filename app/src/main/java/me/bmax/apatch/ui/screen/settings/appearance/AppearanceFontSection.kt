@@ -3,8 +3,8 @@ package me.bmax.apatch.ui.screen.settings.appearance
 import android.content.ActivityNotFoundException
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -24,7 +24,6 @@ import me.bmax.apatch.util.ui.showToast
 
 @Composable
 fun AppearanceFontSection(
-    flat: Boolean,
     highlightKey: String?,
     fontMode: FontMode,
     onFontModeChange: (FontMode) -> Unit,
@@ -34,7 +33,7 @@ fun AppearanceFontSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    SegmentedColumn(title = stringResource(R.string.settings_appearance_font), flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(highlightKey = highlightKey) {
         item(key = "appearance_font_mode_app") {
             FontModePreference(
                 title = stringResource(R.string.settings_font_mode_app),
@@ -59,10 +58,10 @@ fun AppearanceFontSection(
             )
         }
 
-        if (fontMode == FontMode.CUSTOM) {
+        group(visible = { fontMode == FontMode.CUSTOM }) {
             item(key = "appearance_select_font") {
                 SegmentedValueItem(
-                    icon = Icons.Outlined.FontDownload,
+                    icon = Icons.Filled.FontDownload,
                     title = stringResource(id = R.string.settings_select_font_file),
                     onClick = {
                         try {
@@ -74,7 +73,7 @@ fun AppearanceFontSection(
                 )
             }
 
-            if (FontConfig.customFontFilename != null) {
+            group(visible = { FontConfig.customFontFilename != null }) {
                 item(key = "appearance_clear_font") {
                     val clearFontDialog = rememberConfirmDialog(
                         onConfirm = {
@@ -88,7 +87,7 @@ fun AppearanceFontSection(
                     val clearFontTitle = stringResource(id = R.string.settings_clear_font)
                     val clearFontConfirm = context.getString(R.string.settings_clear_font_confirm)
                     SegmentedValueItem(
-                        icon = Icons.Outlined.Delete,
+                        icon = Icons.Filled.Delete,
                         title = clearFontTitle,
                         onClick = {
                             clearFontDialog.showConfirm(

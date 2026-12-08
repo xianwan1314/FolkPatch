@@ -21,6 +21,9 @@ import me.bmax.apatch.util.MusicManager
 import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getRootShell
 import me.bmax.apatch.util.rootShellForResult
+import me.bmax.apatch.data.security.SecurityRepository
+import me.bmax.apatch.data.security.SecurityRepositoryImpl
+import me.bmax.apatch.ui.component.security.BiometricAuthenticator
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import java.io.File
@@ -44,6 +47,13 @@ const val TAG = "APatch"
 
 class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoaderFactory {
     lateinit var okhttpClient: OkHttpClient
+
+    val securityRepository: SecurityRepository by lazy {
+        SecurityRepositoryImpl(
+            getSharedPreferences(SecurityRepositoryImpl.PREFS_NAME, MODE_PRIVATE),
+            biometricSupported = { BiometricAuthenticator.isSupported(this) },
+        )
+    }
 
     init {
         Thread.setDefaultUncaughtExceptionHandler(this)
@@ -101,13 +111,7 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
         const val SAFEMODE_FILE = "/dev/.safemode"
         private const val NEED_REBOOT_FILE = "/dev/.need_reboot"
         const val GLOBAL_NAMESPACE_FILE = "/data/adb/.global_namespace_enable"
-        const val SUCOMPAT_FILE = "/data/adb/ap/sucompat"
         const val SELINUX_HIDE_FILE = APATCH_FOLDER + "selinux_hide"
-        const val MAGIC_MOUNT_FILE = "/data/adb/.magic_mount_enable"
-        const val HIDE_SERVICE_FILE = APATCH_FOLDER + "hide_service"
-        const val HIDE_BINARY_PATH = APATCH_BIN_FOLDER + "fpd"
-        const val UMOUNT_SERVICE_FILE = APATCH_FOLDER + "umount_service"
-        const val UMOUNT_BINARY_PATH = APATCH_BIN_FOLDER + "fpd"
         const val UTS_SPOOF_ENABLE_FILE = APATCH_FOLDER + "uts_enable"
         const val UTS_SPOOF_CONFIG_FILE = APATCH_FOLDER + "uts_config"
         const val PATHHIDE_DIR = APATCH_FOLDER + "pathhide/"
@@ -122,9 +126,6 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
 
         // Compatibility paths used by earlier FolkPatch builds. They are migrated
         // on demand and removed only after the new path is safely populated.
-        const val LEGACY_HIDE_SERVICE_FILE = "/data/adb/.hide_service_enable"
-        const val LEGACY_FPD_PATH = "/data/adb/fp/bin/fpd"
-        const val LEGACY_UMOUNT_SERVICE_FILE = "/data/adb/.umount_service_enable"
         const val LEGACY_UTS_SPOOF_ENABLE_FILE = "/data/adb/.uts_spoof_enable"
         const val LEGACY_UTS_SPOOF_CONFIG_FILE = "/data/adb/.uts_spoof_config"
         const val LEGACY_PATHHIDE_DIR = "/data/adb/fp/pathhide/"
@@ -156,8 +157,6 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
         const val SP_NAME = "config"
         const val PREF_BLOCK_KERNELPATCH_UPDATE = "block_kernelpatch_update"
         const val PREF_BLOCK_ANDROIDPATCH_UPDATE = "block_androidpatch_update"
-        const val PREF_AUTO_EXCLUDE_NEW_APPS = "auto_exclude_new_apps"
-        const val PREF_NEW_APP_PROFILE_ENABLED = "new_app_profile_enabled"
         const val PREF_UTS_SPOOF_ENABLED = "uts_spoof_enabled"
         const val PREF_UTS_SPOOF_RELEASE = "uts_spoof_release"
         const val PREF_UTS_SPOOF_VERSION = "uts_spoof_version"
@@ -398,8 +397,10 @@ class APApplication : Application(), Thread.UncaughtExceptionHandler, ImageLoade
             return
         }
         apApp = this
+        me.bmax.apatch.sui.SuiPermissionHost.attach(this)
         sharedPreferences = getSharedPreferences(SP_NAME, Context.MODE_PRIVATE)
         me.bmax.apatch.ui.theme.removeLegacyContrastPreference(sharedPreferences)
+        me.bmax.apatch.ui.theme.migrateClassicGenerationMode(sharedPreferences)
         me.bmax.apatch.ui.component.SwitchIconState.showIcon =
             sharedPreferences.getBoolean("show_switch_icon", true)
 

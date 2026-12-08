@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Context
 import android.content.SharedPreferences
@@ -24,8 +26,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.Button
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
+import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,13 +38,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
-import me.bmax.apatch.ui.component.TwoColumnGrid
 import me.bmax.apatch.ui.component.splicedLazyColumnGroup
 import me.bmax.apatch.ui.component.WarningCard
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,14 +52,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -78,25 +84,30 @@ import me.bmax.apatch.ui.navigation.fabNavBottomClearance
 import androidx.compose.ui.platform.LocalConfiguration
 import me.bmax.apatch.ui.component.folk.FolkStateView
 import androidx.compose.material.icons.outlined.Extension
+import sh.calvin.reorderable.ReorderableCollectionItemScope
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
+import sh.calvin.reorderable.rememberReorderableLazyStaggeredGridState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModuleList(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     viewModel: APModuleViewModel,
     modules: List<APModuleViewModel.ModuleInfo>,
     showMoreModuleInfo: Boolean,
     foldSystemModule: Boolean,
     simpleListBottomBar: Boolean,
     splicedCardGroup: Boolean,
-    checkStrongBiometric: suspend () -> Boolean,
     modifier: Modifier = Modifier,
     scrollConnection: NestedScrollConnection? = null,
     state: LazyListState,
     onInstallModule: (Uri) -> Unit,
     onClickModule: (id: String, name: String, hasWebUi: Boolean) -> Unit,
     snackBarHost: SnackbarHostState,
-    context: Context
+    context: Context,
+    reorderEnabled: Boolean = false,
+    scrollToTopOnSort: Boolean = false,
 ) {
     var expandedModuleId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -194,7 +205,6 @@ fun ModuleList(
     }
 
     suspend fun onModuleUninstall(module: APModuleViewModel.ModuleInfo) {
-        if (!checkStrongBiometric()) return
         val confirmResult = confirmDialog.awaitConfirm(
             moduleStr,
             content = moduleUninstallConfirm.format(module.name),
@@ -225,7 +235,6 @@ fun ModuleList(
     }
 
     suspend fun onModuleUndoUninstall(module: APModuleViewModel.ModuleInfo) {
-        if (!checkStrongBiometric()) return
 
         val success = loadingDialog.withLoading {
             withContext(Dispatchers.IO) {
@@ -246,6 +255,75 @@ fun ModuleList(
         )
     }
 
+    val itemCard: @Composable (APModuleViewModel.ModuleInfo, Modifier?) -> Unit = { module, handle ->
+        ModuleRow(
+            navigator = navigator,
+            viewModel = viewModel,
+            module = module,
+            showMoreModuleInfo = showMoreModuleInfo,
+            foldSystemModule = foldSystemModule,
+            simpleListBottomBar = simpleListBottomBar,
+            enableModuleShortcutAdd = enableModuleShortcutAdd,
+            expanded = expandedModuleId == module.id,
+            onExpandToggle = {
+                expandedModuleId = if (expandedModuleId == module.id) null else module.id
+            },
+            snackBarHost = snackBarHost,
+            context = context,
+            loadingDialog = loadingDialog,
+            failedEnable = failedEnable,
+            failedDisable = failedDisable,
+            rebootLabel = reboot,
+            rebootToApply = rebootToApply,
+            onModuleUpdate = { m, c, d, f -> onModuleUpdate(m, c, d, f) },
+            onModuleUninstall = { m -> onModuleUninstall(m) },
+            onModuleUndoUninstall = { m -> onModuleUndoUninstall(m) },
+            onClickModule = onClickModule,
+            dragHandleModifier = handle,
+        )
+    }
+    val haptic = LocalHapticFeedback.current
+    fun ReorderableCollectionItemScope.dragHandle(): Modifier? = if (reorderEnabled) {
+        Modifier.draggableHandle(
+            onDragStarted = { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
+            onDragStopped = viewModel::commitCustomOrder,
+        )
+    } else {
+        null
+    }
+
+    val isWideScreen = LocalConfiguration.current.screenWidthDp >= 600
+    val gridState = rememberLazyStaggeredGridState()
+    val sortKey = listOf(viewModel.sortGroups, viewModel.sortEnabledFirst, viewModel.sortNameOrder)
+    var previousSortKey by remember { mutableStateOf(sortKey) }
+    LaunchedEffect(sortKey) {
+        if (previousSortKey != sortKey) {
+            previousSortKey = sortKey
+            if (scrollToTopOnSort && !reorderEnabled) {
+                if (isWideScreen) gridState.animateScrollToItem(0)
+                else state.animateScrollToItem(0)
+            }
+        }
+    }
+    val listReorderState = rememberReorderableLazyListState(state) { from, to ->
+        viewModel.moveModule(from.key, to.key)
+    }
+    val gridReorderState = rememberReorderableLazyStaggeredGridState(gridState) { from, to ->
+        viewModel.moveModule(from.key, to.key)
+    }
+    var wasWide by remember { mutableStateOf(isWideScreen) }
+    LaunchedEffect(isWideScreen) {
+        if (wasWide != isWideScreen) {
+            wasWide = isWideScreen
+            if (reorderEnabled) viewModel.commitCustomOrder()
+            if (isWideScreen) {
+                gridState.scrollToItem(state.firstVisibleItemIndex)
+            } else {
+                state.scrollToItem(gridState.firstVisibleItemIndex)
+            }
+        }
+    }
+
     val pullToRefreshState = rememberPullToRefreshState()
     PullToRefreshBox(
         modifier = modifier,
@@ -254,11 +332,10 @@ fun ModuleList(
         state = pullToRefreshState,
         indicator = { PullToRefreshDefaults.LoadingIndicator(state = pullToRefreshState, isRefreshing = viewModel.isRefreshing, modifier = Modifier.align(Alignment.TopCenter)) }
     ) {
-        val configuration = LocalConfiguration.current
-        val isWideScreen = configuration.screenWidthDp >= 600
-
         if (isWideScreen) {
-            TwoColumnGrid(
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Fixed(2),
+                state = gridState,
                 modifier = Modifier
                     .fillMaxSize()
                     .then(
@@ -268,10 +345,8 @@ fun ModuleList(
                             Modifier
                         }
                     ),
-                items = if (modules.isEmpty()) emptyList() else modules,
-                key = { module -> module.id },
-                verticalSpacing = FolkDimens.Size16,
-                horizontalSpacing = FolkDimens.Size16,
+                verticalItemSpacing = FolkDimens.Size16,
+                horizontalArrangement = Arrangement.spacedBy(FolkDimens.Size16),
                 contentPadding = run {
                     val bottomClearance = fabNavBottomClearance()
                     remember(bottomClearance) {
@@ -283,8 +358,9 @@ fun ModuleList(
                         )
                     }
                 },
-                beforeItems = {
-                    if (showMountWarning) {
+            ) {
+                if (showMountWarning) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
                         AnimatedVisibility(
                             visible = true,
                             enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
@@ -306,7 +382,9 @@ fun ModuleList(
                             )
                         }
                     }
-                    if (modules.isEmpty()) {
+                }
+                if (modules.isEmpty()) {
+                    item(span = StaggeredGridItemSpan.FullLine) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -333,7 +411,7 @@ fun ModuleList(
                                         modifier = Modifier.padding(horizontal = FolkDimens.Size16)
                                     )
                                     Spacer(Modifier.height(FolkDimens.Size12))
-                                    Button(onClick = { viewModel.fetchModuleList() }) {
+                                    FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                         Text(stringResource(R.string.retry))
                                     }
                                 }
@@ -345,35 +423,13 @@ fun ModuleList(
                             }
                         }
                     }
-                },
-                itemContent = { module ->
-                    ModuleRow(
-                        navigator = navigator,
-                        viewModel = viewModel,
-                        module = module,
-                        showMoreModuleInfo = showMoreModuleInfo,
-                        foldSystemModule = foldSystemModule,
-                        simpleListBottomBar = simpleListBottomBar,
-                        enableModuleShortcutAdd = enableModuleShortcutAdd,
-                        expanded = expandedModuleId == module.id,
-                        onExpandToggle = {
-                            expandedModuleId = if (expandedModuleId == module.id) null else module.id
-                        },
-                        snackBarHost = snackBarHost,
-                        context = context,
-                        checkStrongBiometric = checkStrongBiometric,
-                        loadingDialog = loadingDialog,
-                        failedEnable = failedEnable,
-                        failedDisable = failedDisable,
-                        rebootLabel = reboot,
-                        rebootToApply = rebootToApply,
-                        onModuleUpdate = { m, c, d, f -> onModuleUpdate(m, c, d, f) },
-                        onModuleUninstall = { m -> onModuleUninstall(m) },
-                        onModuleUndoUninstall = { m -> onModuleUndoUninstall(m) },
-                        onClickModule = onClickModule,
-                    )
                 }
-            )
+                items(modules, key = { it.id }, contentType = { "ModuleItem" }) { module ->
+                    ReorderableItem(gridReorderState, key = module.id, enabled = reorderEnabled) {
+                        itemCard(module, dragHandle())
+                    }
+                }
+            }
         } else {
             LazyColumn(
                 modifier = Modifier
@@ -391,7 +447,6 @@ fun ModuleList(
                     remember(bottomClearance) {
                         PaddingValues(
                             start = FolkDimens.Size0,
-                            top = FolkDimens.Size16,
                             end = FolkDimens.Size0,
                             bottom = bottomClearance
                         )
@@ -450,7 +505,7 @@ fun ModuleList(
                                         modifier = Modifier.padding(horizontal = FolkDimens.Size16)
                                     )
                                     Spacer(Modifier.height(FolkDimens.Size12))
-                                    Button(onClick = { viewModel.fetchModuleList() }) {
+                                    FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                         Text(stringResource(R.string.retry))
                                     }
                                 }
@@ -475,70 +530,24 @@ fun ModuleList(
                     }
 
                     else -> {
-                        if (splicedCardGroup) {
+                        if (splicedCardGroup && !reorderEnabled) {
                             item { Spacer(Modifier.height(FolkDimens.Size8)) }
                             splicedLazyColumnGroup(
                                 items = modules,
                                 key = { _, module -> module.id },
                                 contentType = { _, _ -> "ModuleItem" },
+                                animatePlacement = true,
                             ) { _, module ->
-                                ModuleRow(
-                                    navigator = navigator,
-                                    viewModel = viewModel,
-                                    module = module,
-                                    showMoreModuleInfo = showMoreModuleInfo,
-                                    foldSystemModule = foldSystemModule,
-                                    simpleListBottomBar = simpleListBottomBar,
-                                    enableModuleShortcutAdd = enableModuleShortcutAdd,
-                                    expanded = expandedModuleId == module.id,
-                                    onExpandToggle = {
-                                        expandedModuleId = if (expandedModuleId == module.id) null else module.id
-                                    },
-                                    snackBarHost = snackBarHost,
-                                    context = context,
-                                    checkStrongBiometric = checkStrongBiometric,
-                                    loadingDialog = loadingDialog,
-                                    failedEnable = failedEnable,
-                                    failedDisable = failedDisable,
-                                    rebootLabel = reboot,
-                                    rebootToApply = rebootToApply,
-                                    onModuleUpdate = { m, c, d, f -> onModuleUpdate(m, c, d, f) },
-                                    onModuleUninstall = { m -> onModuleUninstall(m) },
-                                    onModuleUndoUninstall = { m -> onModuleUndoUninstall(m) },
-                                    onClickModule = onClickModule,
-                                )
+                                itemCard(module, null)
                             }
                             item { Spacer(Modifier.height(FolkDimens.Size8)) } // bottom clearance handled by contentPadding
                         } else {
                             item { Spacer(Modifier.height(FolkDimens.Size8)) }
-                            itemsIndexed(modules, key = { _, module -> module.id }) { _, module ->
-                                Box(modifier = Modifier.padding(horizontal = FolkDimens.Size16, vertical = FolkDimens.Size8)) {
-                                ModuleRow(
-                                    navigator = navigator,
-                                    viewModel = viewModel,
-                                    module = module,
-                                    showMoreModuleInfo = showMoreModuleInfo,
-                                    foldSystemModule = foldSystemModule,
-                                    simpleListBottomBar = simpleListBottomBar,
-                                    enableModuleShortcutAdd = enableModuleShortcutAdd,
-                                    expanded = expandedModuleId == module.id,
-                                    onExpandToggle = {
-                                        expandedModuleId = if (expandedModuleId == module.id) null else module.id
-                                    },
-                                    snackBarHost = snackBarHost,
-                                    context = context,
-                                    checkStrongBiometric = checkStrongBiometric,
-                                    loadingDialog = loadingDialog,
-                                    failedEnable = failedEnable,
-                                    failedDisable = failedDisable,
-                                    rebootLabel = reboot,
-                                    rebootToApply = rebootToApply,
-                                    onModuleUpdate = { m, c, d, f -> onModuleUpdate(m, c, d, f) },
-                                    onModuleUninstall = { m -> onModuleUninstall(m) },
-                                    onModuleUndoUninstall = { m -> onModuleUndoUninstall(m) },
-                                    onClickModule = onClickModule,
-                                )
-
+                            items(modules, key = { it.id }, contentType = { "ModuleItem" }) { module ->
+                                ReorderableItem(listReorderState, key = module.id, enabled = reorderEnabled) {
+                                    Box(Modifier.padding(horizontal = FolkDimens.Size16, vertical = FolkDimens.Size8)) {
+                                        itemCard(module, dragHandle())
+                                    }
                                 }
                             }
                             item { Spacer(Modifier.height(FolkDimens.Size8)) } // bottom clearance handled by contentPadding
@@ -552,6 +561,4 @@ fun ModuleList(
     }
 
 }
-
-
 

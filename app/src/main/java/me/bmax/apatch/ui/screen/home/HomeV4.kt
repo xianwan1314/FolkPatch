@@ -25,17 +25,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.apApp
-import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.util.ui.HomeBottomSpacer
+import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 
 @Composable
 fun HomeScreenV4(
     innerPadding: PaddingValues,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     kpState: APApplication.State,
     apState: APApplication.State
 ) {
@@ -69,11 +70,10 @@ fun HomeScreenV4(
         )
     }
 
-    val isWallpaperMode = BackgroundConfig.isCustomBackgroundEnabled &&
-        (BackgroundConfig.customBackgroundUri != null || BackgroundConfig.isMultiBackgroundEnabled)
+    val isWallpaperMode = LocalFolkWallpaperTokens.current != null
     val hideApatchCard = APApplication.sharedPreferences.getBoolean("hide_apatch_card", false)
     val showCounts = kpStateResolved != APApplication.State.UNKNOWN_STATE || isJailbreak
-    if (showCounts) {
+    if (showCounts && LocalThemePreviewSnapshot.current == null) {
         LaunchedEffect(Unit) { me.bmax.apatch.util.AppData.DataRefreshManager.ensureCountsLoaded() }
     }
     val superuserCount by me.bmax.apatch.util.AppData.DataRefreshManager.superuserCount.collectAsStateWithLifecycle()
@@ -121,11 +121,7 @@ fun HomeScreenV4(
                     count = superuserCount,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        navigator.navigate(me.bmax.apatch.ui.navigation.BottomBarDestination.SuperUser.direction) {
-                            popUpTo(com.ramcosta.composedestinations.generated.NavGraphs.root) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigator.selectTab(me.bmax.apatch.ui.navigation.BottomBarDestination.SuperUser.direction)
                     },
                 )
                 HomeCountCard(
@@ -134,18 +130,14 @@ fun HomeScreenV4(
                     count = moduleCount,
                     modifier = Modifier.weight(1f),
                     onClick = {
-                        navigator.navigate(me.bmax.apatch.ui.navigation.BottomBarDestination.AModule.direction) {
-                            popUpTo(com.ramcosta.composedestinations.generated.NavGraphs.root) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigator.selectTab(me.bmax.apatch.ui.navigation.BottomBarDestination.AModule.direction)
                     },
                 )
             }
         }
         InfoCardCircle(kpStateResolved, apStateResolved)
         HomeV4DeviceStatusCard(isWallpaperMode = isWallpaperMode)
-        StorageInfoCard()
+        StorageInfoCard(isWallpaperMode = isWallpaperMode)
         if (!hideApatchCard) LearnMoreCardV4()
 
         HomeBottomSpacer()

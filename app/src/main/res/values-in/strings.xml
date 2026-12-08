@@ -87,8 +87,6 @@
     <string name="settings_global_namespace_mode">Mode Ruang Nama Global</string>
     <string name="settings_global_namespace_mode_summary">Semua sesi root menggunakan ruang mount global</string>
     <string name="settings_clear_super_key_dialog">Apakah Anda yakin ingin melanjutkan?</string>
-    <string name="settings_sucompat">Kompatibilitas su lama</string>
-    <string name="settings_sucompat_summary">Aktifkan kompatibilitas su lama (untuk saat su tidak berfungsi)</string>
     <string name="settings_selinux_hide">Sembunyikan modifikasi SELinux (Uji Coba)</string>
     <string name="settings_selinux_hide_summary">Menyembunyikan perubahan SELinux agar tidak terdeteksi oleh proses pengguna (fitur ini mungkin tidak stabil). Mode aman dapat menonaktifkan fitur ini.</string>
     <string name="settings_selinux_hide_warning_title">Peringatan</string>
@@ -117,7 +115,6 @@
     <string name="support_or_donate">Dukung / Donasi</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Hapus SuperKey</string>
     <string name="patch_set_superkey">Atur SuperKey</string>
     <string name="home_patch_set_key_desc">Kredensial tunggal untuk KernelPatch</string>
     <string name="home_patch_next_step">Langkah Selanjutnya</string>
@@ -239,10 +236,6 @@
     <string name="su_pkg_root_setting_summary">Mengaktifkan opsi ini untuk memberikan akses superuser ke aplikasi Anda, aplikasi dapat menggunakan perintah SU</string>
     <string name="su_pkg_normal_setting_title">Mode Normal</string>
     <string name="su_pkg_normal_setting_summary">Tidak ada akses root yang diberikan, aplikasi berjalan tanpa hak istimewa superuser.</string>
-    <string name="su_batch_exclude_title">Pengecualian Massal</string>
-    <string name="su_batch_exclude_content">Kecualikan injeksi untuk semua aplikasi non-Root, pilih tindakan</string>
-    <string name="su_exclude_btn">Kecualikan</string>
-    <string name="su_exclude_reverse_btn">Balikkan</string>
 
     <!-- SuperUser App Action Dialog -->
     <string name="su_app_action_title">Tindakan Aplikasi</string>
@@ -256,6 +249,7 @@
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">Log Otorisasi</string>
     <string name="su_audit_log_empty">Belum ada catatan otorisasi</string>
+    <string name="su_audit_log_search_hint">Cari log</string>
     <string name="su_audit_log_clear">Hapus Log</string>
     <string name="su_audit_log_clear_confirm">Hapus semua catatan otorisasi?</string>
     <string name="su_audit_action_grant">Diizinkan</string>
@@ -409,21 +403,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLokal: /sdcard/Pictures/Banners</string>
     <!-- Pasar API -->
     <string name="apm_api_marketplace_title">Pasar API</string>
-    <string name="apm_api_preview">Pratinjau</string>
     <string name="apm_api_apply">Terapkan</string>
-    <string name="apm_api_preview_title">Pratinjau API</string>
     <string name="apm_api_preview_failed">Gagal memuat pratinjau</string>
     <string name="apm_api_url_label">URL API:</string>
     <string name="apm_api_apply_success">Sumber API berhasil diterapkan</string>
     <string name="apm_api_verifying">Memverifikasi…</string>
     <string name="apm_api_retry">Coba lagi</string>
     <string name="apm_api_empty">Tidak ada sumber API yang tersedia</string>
+    <string name="apm_api_load_failed">Gagal memuat sumber API</string>
     <string name="settings_banner_custom_opacity">Opasitas banner</string>
     <string name="settings_banner_custom_opacity_summary">Gunakan opasitas kustom untuk banner alih-alih mengikuti mode latar belakang</string>
     <string name="settings_banner_opacity">Transparansi banner</string>
 
-    <string name="settings_donot_store_superkey">Jangan simpan SuperKey secara lokal</string>
-    <string name="settings_donot_store_superkey_summary">Autentikasi SuperKey setiap kali manajer diluncurkan</string>
 
     <string name="mode_select_page_title">Instalasi</string>
     <string name="mode_select_page_patch_and_install">Patch dan instal</string>
@@ -471,7 +462,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="plugin_empty">Belum ada plugin terpasang</string>
     <string name="plugin_empty_hint">Letakkan main.lua di /data/adb/plugins/&lt;id&gt;/ untuk menambahnya.</string>
     <string name="plugin_load_failed">Gagal memuat plugin</string>
-    <string name="plugin_manage_summary">Kelola plugin Lua ringan</string>
     <string name="plugin_install">Pasang plugin</string>
     <string name="plugin_install_success">Plugin terpasang</string>
     <string name="plugin_install_failed">Pemasangan plugin gagal</string>
@@ -490,11 +480,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="plugin_config_saved">Konfigurasi disimpan</string>
     <string name="plugin_log_title">Keluaran Eksekusi</string>
     <string name="plugin_log_empty">Belum ada log eksekusi</string>
-    <string name="plugin_log_page_title">Log Plugin</string>
-    <string name="plugin_log_all_empty">Belum ada plugin yang menghasilkan log</string>
-    <string name="plugin_log_clear">Bersihkan log</string>
-    <string name="plugin_log_cleared">Log dibersihkan</string>
-    <string name="plugin_log_export">Ekspor log</string>
 
     <string name="home_dialog_uninstall_title">Hapus Instalasi</string>
 
@@ -624,6 +609,7 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
 
     <string name="about_app_version">Versi Aplikasi: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">Dokumentasi</string>
     <string name="about_telegram_channel">Saluran Telegram</string>
 
     <string name="settings_app_dpi">DPI Aplikasi</string>
@@ -632,62 +618,9 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="dpi_confirm_message">Ubah DPI aplikasi dari %1$s ke %2$s?</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">Aktifkan sistem pemasangan modul bawaan</string>
-    <string name="settings_new_app_profile_enabled">Otorisasi Otomatis untuk Aplikasi Baru</string>
-    <string name="settings_new_app_profile_enabled_summary">Saat diaktifkan, aplikasi yang baru diinstal akan otomatis menerapkan mode otorisasi yang dipilih di bawah</string>
-    <string name="settings_new_app_profile_mode">Mode Otorisasi Default</string>
-    <string name="settings_new_app_profile_normal">TANPA ROOT</string>
-    <string name="settings_new_app_profile_root">ROOT</string>
-    <string name="settings_new_app_profile_exclude">Kecualikan</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">Sembunyikan status buka kunci bootloader sampai tingkat tertentu</string>
 
-    <string name="settings_shizuku_service">Layanan Shizuku</string>
-    <string name="settings_shizuku_service_summary">Menyediakan akses API tingkat ADB untuk aplikasi yang mendukung Shizuku (layanan bawaan, tanpa aplikasi pihak ketiga)</string>
-    <string name="settings_shizuku_service_running">Server Shizuku sedang berjalan</string>
-    <string name="settings_shizuku_started">Layanan Shizuku dimulai</string>
-    <string name="settings_shizuku_start_failed">Gagal memulai layanan Shizuku</string>
-    <string name="settings_shizuku_stopped">Layanan Shizuku dihentikan</string>
-    <string name="settings_shizuku_stop_failed">Gagal menghentikan layanan Shizuku</string>
-    <string name="shizuku_permission_title">Izinkan %1$s menggunakan Shizuku?</string>
-    <string name="shizuku_permission_message">Aplikasi akan dapat memanggil API sistem dengan hak root melalui Shizuku.</string>
-    <string name="shizuku_permission_allow">Izinkan</string>
-    <string name="shizuku_permission_allow_once">Sekali saja</string>
-    <string name="shizuku_permission_deny">Tolak</string>
-    <string name="shizuku_permission_allow_summary">Berikan akses permanen</string>
-    <string name="shizuku_permission_allow_once_summary">Izinkan hanya untuk kali ini</string>
-    <string name="shizuku_permission_deny_summary">Tolak akses</string>
-    <string name="shizuku_permission_binder_timeout">Tidak dapat terhubung ke layanan Shizuku, mulai ulang layanan dan coba lagi</string>
-    <string name="shizuku_management_title">Otorisasi Shizuku</string>
-    <string name="shizuku_management_empty">Tidak ditemukan aplikasi yang kompatibel dengan Shizuku</string>
-    <string name="shizuku_management_unavailable">Layanan Shizuku tidak berjalan</string>
-    <string name="shizuku_management_load_failed">Gagal memuat aplikasi yang diotorisasi</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">Diizinkan</string>
-    <string name="shizuku_management_denied">Tidak diizinkan</string>
-    <string name="shizuku_management_update_failed">Gagal memperbarui otorisasi</string>
-    <string name="shizuku_management_root_access">Akses root</string>
-    <string name="shizuku_management_allowed_title">Akses Shizuku</string>
-    <string name="shizuku_management_root_access_desc">Jalankan perintah sebagai root. Matikan untuk berjalan sebagai shell (UID 2000), yang tidak dapat membaca data yang dilindungi.</string>
-    <string name="shizuku_management_badge_allowed">DIIZINKAN</string>
-    <string name="shizuku_management_badge_denied">DITOLAK</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Log Shizuku</string>
-    <string name="shizuku_log_empty">Tidak ada log</string>
-    <string name="shizuku_log_refresh">Segarkan</string>
-    <string name="shizuku_log_clear">Hapus log</string>
-    <string name="shizuku_log_cleared">Log dihapus</string>
-    <string name="shizuku_log_export">Ekspor log</string>
-    <string name="shizuku_log_copy">Salin</string>
-    <string name="shizuku_log_copied">Disalin ke papan klip</string>
-    <string name="shizuku_log_source_server">Log server</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">Verbose</string>
-    <string name="shizuku_log_level_debug">Debug</string>
-    <string name="shizuku_log_level_info">Info</string>
-    <string name="shizuku_log_level_warn">Peringatan</string>
-    <string name="shizuku_log_level_error">Kesalahan</string>
-    <string name="shizuku_log_search_hint">Cari log</string>
 <string name="settings_app_title">Judul Aplikasi</string>
     <string name="app_title_custom">Kustom</string>
     <string name="settings_custom_app_title">Atur nama aplikasi</string>
@@ -760,23 +693,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="settings_grid_working_card_dual_opacity_desc">Otomatis menyesuaikan transparansi kartu untuk tema terang dan gelap</string>
     <string name="settings_grid_working_card_day_opacity">Transparansi kartu mode siang</string>
     <string name="settings_grid_working_card_night_opacity">Transparansi kartu mode malam</string>
-    
-
-    <string name="apm_bulk_install_title">Instalasi Massal Modul Sistem</string>
-    <string name="apm_bulk_install_list_title">Daftar Modul</string>
-    <string name="apm_bulk_install_add">Tambahkan Modul</string>
-    <string name="apm_bulk_install_empty">Tidak ada modul yang ditambahkan</string>
-    <string name="apm_bulk_install_action">Instalasi Massal</string>
-    <string name="apm_bulk_install_log_title">Log Instalasi Massal</string>
-    <string name="apm_bulk_install_log_start">Memulai instalasi massal...</string>
-    <string name="apm_bulk_install_log_installing">Menginstal %1$s</string>
-    <string name="apm_batch_install_full_process">Proses instalasi batch lengkap</string>
-    <string name="apm_batch_install_full_process_summary">Instalasi batch modul sistem dilakukan menggunakan proses lengkap</string>
-    <string name="next_module">Modul berikutnya</string>
-    <string name="apm_bulk_install_log_installed">Modul %s terinstal.</string>
-    <string name="apm_bulk_install_log_done">Semua operasi selesai.</string>
-    <string name="apm_bulk_install_first_use_text">Fitur ini memungkinkan Anda menginstal beberapa modul sekaligus. Ini adalah metode instalasi cepat, cocok untuk modul yang tidak memerlukan operasi tombol selama instalasi. Untuk modul yang memerlukan interaksi tombol volume, silakan aktifkan mode instalasi proses lengkap di pengaturan.</string>
-    <string name="apm_bulk_install_remove">Hapus</string>
     <string name="apm_first_use_title">Selamat datang di Modul Sistem</string>
     <string name="apm_first_use_text">Selamat datang di Modul Sistem, yang menggunakan modul yang kompatibel dengan ekosistem Magisk. Klik tombol di kanan bawah untuk menginstal modul. Anda juga dapat menggunakan penginstal di bagian atas untuk instalasi modul secara massal. Fungsi pencadangan semua modul dengan sekali klik juga disediakan, tetapi perhatikan bahwa solusi ini mungkin tidak cocok untuk semua modul, jadi buatlah cadangan Anda sendiri.</string>
 
@@ -977,17 +893,15 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="profile_crop_avatar">Potong avatar</string>
     <string name="profile_restore_default">Pulihkan default</string>
     <string name="settings_section_general_basics">Bahasa &amp; Pembaruan</string>
-    <string name="settings_section_general_interface">Antarmuka &amp; Animasi</string>
     <string name="settings_section_general_root">Perilaku Root</string>
-    <string name="settings_section_general_mount">Sistem &amp; Mount</string>
     <string name="settings_section_general_identity">Identitas Aplikasi</string>
     <string name="settings_section_general_maintenance">Pemeliharaan</string>
     <string name="settings_section_behavior_display">Tampilan Beranda</string>
+    <string name="settings_section_behavior_navigation">Navigasi</string>
     <string name="settings_section_behavior_actions">Tindakan &amp; Instalasi</string>
     <string name="settings_section_function_hide">Sembunyikan &amp; Isolasi</string>
     <string name="settings_section_function_root">Fitur Root</string>
     <string name="settings_section_function_mount">Mount &amp; Unmount</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">Autentikasi</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">Cadangan Lokal</string>
@@ -1157,10 +1071,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="save">Simpan</string>
     <string name="test">Uji</string>
     <string name="webdav_path_label">Path (mis. /Backup)</string>
-    <string name="webdav_view_logs">Lihat Log</string>
-    <string name="webdav_backup_logs_title">Log Backup</string>
-    <string name="webdav_no_logs">Tidak ada log</string>
-    <string name="webdav_clear_logs">Hapus</string>
     <string name="settings_enable_local_backup">Aktifkan Backup Lokal</string>
     <string name="settings_enable_local_backup_summary">Backup modul ke penyimpanan lokal (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Tutup</string>
@@ -1182,7 +1092,7 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="script_library_path">Path: %s</string>
     <string name="script_library_confirm_delete">Konfirmasi hapus skrip?</string>
     <string name="script_library_delete_success">Skrip dihapus berhasil</string>
-    <string name="script_library_delete_failed">Gagal menghapus skrip</string>
+    <string name="script_library_delete_failed">Gagal menghapus skrip: %1$s</string>
     <string name="script_library_add_success">Skrip ditambahkan berhasil</string>
     <string name="script_library_add_failed">Gagal menambahkan skrip: %s</string>
     <string name="script_library_load_failed">Gagal memuat pustaka skrip</string>
@@ -1206,7 +1116,11 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">Konfigurasi titik mount untuk unmount otomatis saat boot</string>
-    <string name="umount_config_title">Konfigurasi Umount</string>
+    <string name="umount_config_title">Jalur pembersihan mount</string>
+    <string name="umount_path_add">Tambah jalur</string>
+    <string name="umount_path_label">Jalur titik mount</string>
+    <string name="umount_path_empty">Belum ada jalur khusus</string>
+    <string name="umount_path_remove_title">Hapus jalur ini?</string>
     <string name="umount_config_enabled">Aktifkan Umount</string>
     <string name="umount_config_enabled_summary">Unmount otomatis titik mount yang ditentukan saat boot</string>
     <string name="umount_config_paths_label">Jalur Titik Mount (satu per baris)</string>
@@ -1251,8 +1165,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="theme_download_finalizing">Menyelesaikan...</string>
     <string name="settings_predictive_back">Gestur Kembali Prediktif</string>
     <string name="settings_predictive_back_summary">Aktifkan animasi gestur kembali prediktif Android 14+</string>
-    <string name="settings_expressive_motion">Gerakan ekspresif</string>
-    <string name="settings_expressive_motion_summary">Gunakan kurva gerakan Material 3 Expressive</string>
 
     <string name="home_device_status_battery_charging">Mengisi Daya</string>
     <string name="home_device_status_cpu_temp">Suhu CPU</string>
@@ -1322,9 +1234,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="settings_no_results">Tidak ada hasil</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Klasik</string>
-    <string name="color_generation_custom">Kustom</string>
-    <string name="color_generation_label">Mode Warna</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1385,7 +1294,6 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="settings_startup_sound_save_failed">Gagal menyimpan suara pembuka</string>
     <string name="script_library_downloaded_to">Diunduh ke: %s</string>
     <string name="script_library_download_failed">Gagal mengunduh: %s</string>
-    <string name="settings_new_app_profile_update_failed">Gagal memperbarui profil aplikasi baru: %s</string>
     <string name="settings_info_copy">Tekan lama untuk menyalin info</string>
     <string name="settings_info_copy_summary">Tekan lama item di panel info beranda untuk menyalin isinya</string>
     <string name="home_info_copied">%1$s disalin</string>
@@ -1433,4 +1341,109 @@ Berikut adalah beberapa kemungkinan penyebab kegagalan autentikasi—silakan cek
     <string name="wallpaper_preview">Pratinjau</string>
     <string name="wallpaper_set_background">Jadikan latar belakang</string>
     <string name="wallpaper_background_set">Latar belakang diperbarui</string>
+    <string name="sort_asc">Menaik</string>
+    <string name="sort_desc">Menurun</string>
+    <string name="guide_about_entry_title">Tampilkan lagi panduan selamat datang</string>
+    <string name="guide_about_entry_summary">Putar ulang perkenalan saat pertama dibuka</string>
+    <string name="mode_select_page_ota_url">Ekstrak dan patch dari URL OTA</string>
+    <string name="mode_select_page_ota_url_summary">Unduh boot image dari zip OTA lalu patch langsung</string>
+    <string name="patch_ota_dialog_title">Ekstrak dan patch dari URL OTA</string>
+    <string name="patch_ota_url_label">URL OTA</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Masukkan URL http:// atau https:// yang valid</string>
+    <string name="security_biometric_summary">Verifikasi dengan biometrik kuat yang terdaftar di perangkat ini.</string>
+    <string name="security_biometric_title">Verifikasi sidik jari</string>
+    <string name="security_biometric_unavailable">Verifikasi biometrik kuat tidak tersedia atau terkunci. Coba lagi nanti, atau daftarkan sidik jari di setelan perangkat.</string>
+    <string name="security_credential_confirm_title">Ulangi kredensial baru</string>
+    <string name="security_credential_new_title">Masukkan kredensial baru</string>
+    <string name="security_credential_next">Berikutnya</string>
+    <string name="security_credential_remove_confirm">Hapus</string>
+    <string name="security_credential_remove_title">Verifikasi untuk menghapus</string>
+    <string name="security_credential_save">Simpan</string>
+    <string name="security_credential_verify_title">Verifikasi kredensial saat ini</string>
+    <string name="settings_section_security_credentials">Kredensial</string>
+    <string name="settings_section_security_targets">Tindakan yang dilindungi</string>
+    <string name="security_default_method">Metode autentikasi bawaan</string>
+    <string name="security_default_method_summary">Digunakan untuk setiap target perlindungan yang diaktifkan di bawah ini.</string>
+    <string name="security_method_biometric">Sidik jari</string>
+    <string name="security_method_change_failed">Tidak diubah. Tetapkan kredensial yang sesuai terlebih dahulu.</string>
+    <string name="security_method_none">Tidak ada</string>
+    <string name="security_method_pattern">Pola</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">Coba lagi dalam %1$d detik.</string>
+    <string name="security_password_unavailable">Status kata sandi berubah. Tutup dialog ini dan coba lagi.</string>
+    <string name="security_pattern_absent">Belum ditetapkan.</string>
+    <string name="security_pattern_change">Ubah pola</string>
+    <string name="security_pattern_clear">Hapus pola</string>
+    <string name="security_pattern_configured">Sudah dikonfigurasi. Pola menghubungkan minimal 4 titik.</string>
+    <string name="security_pattern_set">Tetapkan pola</string>
+    <string name="security_pattern_subtitle">Hubungkan minimal 4 titik</string>
+    <string name="security_pin_absent">Belum ditetapkan.</string>
+    <string name="security_pin_change">Ubah PIN</string>
+    <string name="security_pin_clear">Hapus PIN</string>
+    <string name="security_pin_configured">Sudah dikonfigurasi. PIN terdiri dari 4 atau 6 digit.</string>
+    <string name="security_pin_set">Tetapkan PIN</string>
+    <string name="security_pin_subtitle">Masukkan PIN 4 atau 6 digit</string>
+    <string name="security_storage_error">Data autentikasi tidak dapat dibaca atau disimpan. Tidak ada perubahan yang diizinkan.</string>
+    <string name="security_target_app_start">Peluncuran aplikasi</string>
+    <string name="security_target_module_disable">Penonaktifan modul</string>
+    <string name="security_target_module_flash">Flash partisi</string>
+    <string name="security_target_module_install">Pemasangan modul</string>
+    <string name="security_target_module_uninstall">Penghapusan modul</string>
+    <string name="security_target_protected_summary">Diverifikasi dengan metode bawaan.</string>
+    <string name="security_target_reboot">Mulai ulang</string>
+    <string name="security_target_unprotected_summary">Tanpa verifikasi.</string>
+    <string name="security_unlock_action">Verifikasi</string>
+    <string name="security_unlock_failed">Verifikasi tidak berhasil. Coba lagi untuk membuka kunci.</string>
+    <string name="security_unlock_title">Verifikasi identitas Anda</string>
+    <string name="security_use_credential">Gunakan PIN atau pola</string>
+    <string name="backup_section_targets">Tujuan</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Konten</string>
+    <string name="backup_local_enabled">Cadangan lokal</string>
+    <string name="backup_local_summary">Tulis ke Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">Cadangan WebDAV</string>
+    <string name="backup_open_folder">Buka folder cadangan</string>
+    <string name="backup_before_flash">Cadangkan sebelum flashing</string>
+    <string name="backup_before_flash_summary">Cuplikan partisi dan modul yang diganti oleh flashing</string>
+    <string name="backup_allowlist">Daftar izin</string>
+    <string name="backup_partitions">Partisi</string>
+    <string name="backup_no_partitions">Perangkat ini tidak menyediakan partisi boot</string>
+    <string name="backup_partition_boot_summary">Kernel dan ramdisk; diperlukan untuk memulihkan boot loop</string>
+    <string name="backup_partition_init_boot_summary">Ramdisk umum pada perangkat dengan init_boot terpisah</string>
+    <string name="backup_partition_vendor_boot_summary">Ramdisk vendor; dipulihkan oleh sebagian perangkat</string>
+    <string name="backup_now">Cadangkan sekarang</string>
+    <string name="backup_running">Mencadangkan…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Nama pengguna</string>
+    <string name="backup_webdav_password">Kata sandi</string>
+    <string name="backup_webdav_password_set">Kata sandi tersimpan</string>
+    <string name="backup_webdav_path">Jalur</string>
+    <string name="backup_webdav_test">Uji koneksi</string>
+    <string name="backup_webdav_testing">Menguji…</string>
+    <string name="backup_webdav_test_success">Koneksi berhasil</string>
+    <string name="backup_webdav_test_failed">Koneksi gagal</string>
+    <string name="backup_open_list">Daftar cadangan</string>
+    <string name="backup_list_empty">Belum ada cadangan</string>
+    <string name="backup_list_loading">Mencari cadangan…</string>
+    <string name="backup_kind_module">Modul</string>
+    <string name="backup_kind_allowlist">Daftar izin</string>
+    <string name="backup_kind_boot">Citra boot</string>
+    <string name="backup_target_local">Lokal</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Tidak ada tujuan aktif</string>
+    <string name="backup_restored">%s dipulihkan</string>
+    <string name="backup_deleted">%s dihapus</string>
+    <string name="backup_delete_title">Hapus cadangan ini?</string>
+    <string name="backup_result">Tertulis %1$d, dilewati %2$d, gagal %3$d</string>
+    <string name="backup_modules">Modul</string>
+    <string name="backup_modules_summary">Diarsipkan sebelum flashing dari pemasang yang Anda pilih</string>
+    <string name="backup_webdav_browse">Jelajahi server</string>
+    <string name="backup_partition_boot">Citra boot</string>
+    <string name="backup_partition_init_boot">Citra init_boot</string>
+    <string name="backup_partition_vendor_boot">Citra boot vendor</string>
+    <string name="backup_action_restore">Pulihkan</string>
+    <string name="backup_restore_image_title">Pulihkan citra boot?</string>
+    <string name="backup_restore_image_message">Memulihkan %1$s akan menimpa partisi boot yang sesuai.</string>
+    <string name="folk_banner_custom_info_update_failed">Tidak dapat memperbarui info modul</string>
 </resources>

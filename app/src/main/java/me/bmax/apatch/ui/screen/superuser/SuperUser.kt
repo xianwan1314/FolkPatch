@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.superuser
 
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,10 +23,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
-import androidx.compose.material.icons.automirrored.outlined.PlaylistAddCheck
-import androidx.compose.material.icons.outlined.Check
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuPopup
@@ -31,16 +33,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,20 +51,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.AppProfileScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.ScriptLibraryScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.SuAuditLogScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
@@ -73,18 +69,20 @@ import me.bmax.apatch.ui.navigation.LocalBottomBarVisible
 import me.bmax.apatch.ui.navigation.LocalIsFloatingNavMode
 import me.bmax.apatch.ui.navigation.fabNavBottomClearance
 import me.bmax.apatch.ui.component.SearchAppBar
+import me.bmax.apatch.ui.component.TopLevelPageTitle
 import me.bmax.apatch.ui.component.rememberSearchAppBarScrollBehavior
-import me.bmax.apatch.ui.component.splicedLazyColumnGroup
 import me.bmax.apatch.ui.LayoutVariant
 import me.bmax.apatch.ui.LocalLayoutVariant
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
+import me.bmax.apatch.ui.navigation.PreviewBackSlot
+import me.bmax.apatch.ui.component.splicedLazyColumnGroup
 import me.bmax.apatch.ui.viewmodel.SuperUserViewModel
 import me.bmax.apatch.util.ui.showToast
 
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun SuperUserScreen(navigator: DestinationsNavigator) {
+fun SuperUserScreen(navigator: Navigator) {
     val prefs = APApplication.sharedPreferences
     val useLegacySuPage = prefs.getBoolean("use_legacy_su_page", false)
 
@@ -93,15 +91,15 @@ fun SuperUserScreen(navigator: DestinationsNavigator) {
 
 @OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuPage: Boolean) {
+private fun SuperUserScreenModern(navigator: Navigator, useLegacySuPage: Boolean) {
     val viewModel = viewModel<SuperUserViewModel>()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
-    val m3eLayout = LocalLayoutVariant.current == LayoutVariant.M3E
-    val topAppBarScrollBehavior =
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(topAppBarScrollBehavior)
+    val preview = LocalThemePreviewSnapshot.current != null
+    val m3eLayout = !preview && LocalLayoutVariant.current == LayoutVariant.M3E
+    val topAppBarScrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
+    val searchBarScrollBehavior = rememberSearchAppBarScrollBehavior(topAppBarScrollBehavior).takeIf { m3eLayout }
 
     val backupLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
@@ -115,25 +113,10 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
         uri?.let { viewModel.restoreAppList(context, it) }
     }
 
-    var showBatchExcludeDialog by remember { mutableStateOf(false) }
     var showAppActionDialog by remember { mutableStateOf(false) }
     var selectedApp by remember { mutableStateOf<SuperUserViewModel.AppInfo?>(null) }
     var showSuperUserMenu by remember { mutableStateOf(false) }
     var showBatchConfirmDialog by remember { mutableStateOf<SuperUserViewModel.BatchAction?>(null) }
-
-    if (showBatchExcludeDialog) {
-        BatchExcludeDialog(
-            onDismiss = { showBatchExcludeDialog = false },
-            onExclude = {
-                viewModel.excludeAll()
-                showBatchExcludeDialog = false
-            },
-            onReverseExclude = {
-                viewModel.reverseExcludeAll()
-                showBatchExcludeDialog = false
-            }
-        )
-    }
 
     if (showAppActionDialog && selectedApp != null) {
         AppActionDialog(
@@ -189,13 +172,13 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
         )
     }
 
-    LaunchedEffect(Unit) {
+    if (!preview) LaunchedEffect(Unit) {
         if (viewModel.appList.isEmpty()) {
             viewModel.fetchAppList()
         }
     }
 
-    BackHandler(enabled = viewModel.isSelectionMode) {
+    BackHandler(enabled = me.bmax.apatch.ui.navigation.LocalActiveTab.current && viewModel.isSelectionMode) {
         viewModel.exitSelectionMode()
     }
 
@@ -233,7 +216,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                         if (viewModel.isSelectionMode) {
                             viewModel.toggleSelection(app.uid)
                         } else {
-                            navigator.navigate(AppProfileScreenDestination(app.packageName, app.uid))
+                            navigator.navigate(Route.AppProfile(app.packageName, app.uid))
                         }
                     },
                     onLongClick = {
@@ -267,23 +250,23 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                     largeTitle = m3eLayout,
                     topSearch = !m3eLayout,
                     collapsibleSearch = m3eLayout,
+                    scrollBehavior = searchBarScrollBehavior,
                     searchPlaceholder = stringResource(R.string.su_search_hint),
-                    scrollBehavior = if (m3eLayout) searchBarScrollBehavior else null,
-                    title = { Text(stringResource(R.string.su_title)) },
+                    title = { if (preview) TopLevelPageTitle(R.string.su_title) else Text(stringResource(R.string.su_title)) },
                     navigationIcon = {
-                        IconButton(
-                            onClick = { navigator.navigate(SuAuditLogScreenDestination) },
-                            modifier = Modifier.navOrigin(captureBitmap = true),
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.Article,
-                                contentDescription = stringResource(R.string.su_audit_log_title),
-                            )
+                        PreviewBackSlot {
+                            FolkIconButton(
+                                onClick = { navigator.navigate(Route.SuAuditLog) },
+                                modifier = Modifier.navOrigin(captureBitmap = true),
+                            ) {
+                                Icon(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.su_audit_log_title))
+                            }
                         }
                     },
                     searchText = viewModel.search,
                     onSearchTextChange = { viewModel.updateSearch(it) },
                     onClearClick = { viewModel.updateSearch("") },
+                    isActive = preview || navigator.current == Route.SuperUser,
                     defaultContent = { bottomPadding, _ ->
                         LazyColumn(
                             state = searchListState,
@@ -300,18 +283,11 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                             content = appItems,
                         )
                     },
-                    leadingActions = {
-                        IconButton(onClick = {
-                            showBatchExcludeDialog = true
-                        }) {
-                            Icon(Icons.AutoMirrored.Outlined.PlaylistAddCheck, contentDescription = stringResource(R.string.su_batch_exclude_title))
-                        }
-                    },
                     dropdownContent = {
                         Box {
-                            IconButton(onClick = { showSuperUserMenu = !showSuperUserMenu }) {
+                            FolkIconButton(onClick = { showSuperUserMenu = !showSuperUserMenu }) {
                                 Icon(
-                                    imageVector = Icons.Outlined.MoreVert,
+                                    imageVector = Icons.Filled.MoreVert,
                                     contentDescription = stringResource(id = R.string.settings)
                                 )
                             }
@@ -334,7 +310,7 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
                                         checked = viewModel.showSystemApps,
                                         checkedLeadingIcon = {
                                             Icon(
-                                                imageVector = Icons.Outlined.Check,
+                                                imageVector = Icons.Filled.Check,
                                                 contentDescription = null,
                                                 modifier = Modifier.size(MenuDefaults.LeadingIconSize),
                                             )
@@ -377,14 +353,14 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
 
                 val fabContent: @Composable () -> Unit = {
                     FloatingActionButton(
-                        onClick = { navigator.navigate(ScriptLibraryScreenDestination) },
+                        onClick = { navigator.navigate(Route.ScriptLibrary) },
                         modifier = Modifier.navOrigin(captureBitmap = true),
                         shape = CircleShape,
                         contentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 1f),
                         containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 1f),
                     ) {
                         Icon(
-                            imageVector = Icons.Outlined.Terminal,
+                            imageVector = Icons.Filled.Terminal,
                             contentDescription = stringResource(R.string.script_library),
                         )
                     }
@@ -423,15 +399,9 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
             indicator = { PullToRefreshDefaults.LoadingIndicator(state = pullToRefreshState, isRefreshing = viewModel.isRefreshing, modifier = Modifier.align(Alignment.TopCenter)) }
         ) {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .then(
-                        if (m3eLayout) {
-                            Modifier.nestedScroll(searchBarScrollBehavior.nestedScrollConnection)
-                        } else {
-                            Modifier
-                        }
-                    ),
+                modifier = Modifier.fillMaxSize().then(
+                    searchBarScrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier,
+                ),
                 contentPadding = run {
                     val bottomClearance = fabNavBottomClearance()
                     remember(bottomClearance) { PaddingValues(bottom = bottomClearance) }
@@ -443,4 +413,3 @@ private fun SuperUserScreenModern(navigator: DestinationsNavigator, useLegacySuP
         }
     }
 }
-

@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.settings
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.outlined.HideSource
 import androidx.compose.material.icons.outlined.PersonPin
 import androidx.compose.material.icons.outlined.WifiOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -32,19 +33,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import android.content.pm.ApplicationInfo
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.component.ExpressiveSwitch
 import androidx.compose.material.icons.outlined.*
-import android.content.Context
 import me.bmax.apatch.ui.component.SegmentedColumnScope
 
 fun SegmentedColumnScope.functionPathHideItem(
-    context: Context,
-    flat: Boolean,
     kPatchReady: Boolean,
     aPatchReady: Boolean,
     isPathHideEnabled: Boolean,
@@ -60,13 +57,14 @@ fun SegmentedColumnScope.functionPathHideItem(
     onUidToggle: (Int) -> Unit,
 ) {
     item(key = "function_path_hide", visible = kPatchReady && aPatchReady) {
+        val context = androidx.compose.ui.platform.LocalContext.current
         val pathHideTitle = stringResource(id = R.string.settings_path_hide)
         val pathHideSummary = stringResource(id = R.string.settings_path_hide_summary)
         val pathsLabel = stringResource(id = R.string.path_hide_paths_label)
         val pathsPlaceholder = stringResource(id = R.string.path_hide_paths_placeholder)
         val pathsHelper = stringResource(id = R.string.path_hide_paths_helper)
 
-        TonalCard(flat = flat) {
+        TonalCard(flat = true) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,7 +126,7 @@ fun SegmentedColumnScope.functionPathHideItem(
 
                         Spacer(modifier = Modifier.height(FolkDimens.Size12))
 
-                        Button(
+                        FolkButton(
                             onClick = onPathHideSave,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -328,8 +326,6 @@ fun SegmentedColumnScope.functionPathHideItem(
 }
 
 fun SegmentedColumnScope.functionNetIsolateItem(
-    context: Context,
-    flat: Boolean,
     kPatchReady: Boolean,
     aPatchReady: Boolean,
     isNetIsolateEnabled: Boolean,
@@ -338,11 +334,12 @@ fun SegmentedColumnScope.functionNetIsolateItem(
     onNiUidToggle: (Int) -> Unit,
 ) {
     item(key = "function_net_isolate", visible = kPatchReady && aPatchReady) {
+        val context = androidx.compose.ui.platform.LocalContext.current
         val niTitle = stringResource(id = R.string.netisolate_title)
         val niSummary = stringResource(id = R.string.netisolate_enable_summary)
         val noAppsText = stringResource(R.string.netisolate_no_uids)
 
-        TonalCard(flat = flat) {
+        TonalCard(flat = true) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

@@ -29,12 +29,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
-import com.ramcosta.composedestinations.generated.NavGraphs
-import com.ramcosta.composedestinations.utils.isRouteOnBackStackAsState
-import com.ramcosta.composedestinations.utils.rememberDestinationsNavigator
-import me.bmax.apatch.ui.theme.BackgroundConfig
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 
 /**
  * The plain docked bottom bar (nav_mode = "bottom"). It uses a Material3
@@ -52,42 +48,32 @@ internal fun PlainBottomNavigationBar(
     enableSuperUserBadge: Boolean,
     enableApmBadge: Boolean,
     enableKernelBadge: Boolean,
-    navController: NavHostController,
+    navigator: Navigator,
     onUserInteraction: (() -> Unit)?
 ) {
     val context = LocalContext.current
-    val navigator = navController.rememberDestinationsNavigator()
     val wallpaper = LocalFolkWallpaperTokens.current
+    val preview = LocalThemePreviewSnapshot.current != null
 
     NavigationBar(
-        tonalElevation = if (BackgroundConfig.isCustomBackgroundEnabled) 0.dp else 8.dp,
+        tonalElevation = if (wallpaper != null) 0.dp else 8.dp,
         containerColor = containerColor
     ) {
         visibleDestinations.forEachIndexed { index, destination ->
             key(destination) {
-                val isCurrentDestOnBackStack by navController.isRouteOnBackStackAsState(destination.direction)
                 val isSelected = index == effectiveSelectedIndex
 
                 NavigationBarItem(
                     selected = isSelected,
                     onClick = {
                         onUserInteraction?.invoke()
-                        if (me.bmax.apatch.ui.theme.SoundEffectConfig.scope == me.bmax.apatch.ui.theme.SoundEffectConfig.SCOPE_BOTTOM_BAR) {
+                        if (!preview && me.bmax.apatch.ui.theme.SoundEffectConfig.scope == me.bmax.apatch.ui.theme.SoundEffectConfig.SCOPE_BOTTOM_BAR) {
                             me.bmax.apatch.util.SoundEffectManager.play(context)
                         }
-                        if (me.bmax.apatch.ui.theme.VibrationConfig.scope == me.bmax.apatch.ui.theme.VibrationConfig.SCOPE_BOTTOM_BAR) {
+                        if (!preview && me.bmax.apatch.ui.theme.VibrationConfig.scope == me.bmax.apatch.ui.theme.VibrationConfig.SCOPE_BOTTOM_BAR) {
                             me.bmax.apatch.util.VibrationManager.vibrate(context)
                         }
-                        if (isCurrentDestOnBackStack) {
-                            navigator.popBackStack(destination.direction, false)
-                        }
-                        navigator.navigate(destination.direction) {
-                            popUpTo(NavGraphs.root) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
+                        navigator.selectTab(destination.direction, reset = true)
                     },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = Color.Transparent

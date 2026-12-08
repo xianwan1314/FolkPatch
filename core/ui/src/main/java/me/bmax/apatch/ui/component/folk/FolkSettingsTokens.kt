@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.bmax.apatch.ui.theme.tokens.FolkShape
 import me.bmax.apatch.ui.theme.tokens.FolkTheme
-import me.bmax.apatch.ui.theme.tokens.FolkType
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
 
 /**
@@ -41,11 +40,12 @@ object FolkSettingsDimens {
      */
     val SectionSpacing = 22.dp
 
-    /** Gap between a section title and its group surface. */
-    val SectionTitleSpacing = 12.dp
+    val GroupSpacing = 13.dp
 
-    /** Extra indent of the section title relative to the screen edge. */
-    val SectionTitleIndent = 8.dp
+    /** Gap between a section title and its group surface. */
+    val SectionTitleSpacing = 8.dp
+
+    val SectionTitleIndent = 16.dp
 
     /**
      * Corner radius of a group surface.
@@ -70,19 +70,10 @@ object FolkSettingsDimens {
     /** Trailing inset of a preference row. Matches the leading inset so the trailing control lines up with the row's edge. */
     val ItemEndPadding = 16.dp
 
-    /**
-     * Vertical padding of a row.
-     *
-     * Constant, not content-dependent: a single-line row is ~56dp
-     * (2x16 + one 20dp line, floored by the row's 56dp minimum) and a two-line
-     * row ~74dp (2x16 + 20 + 18),
-     * i.e. the height difference comes purely from the extra text line. Our
-     * previous 13/17 split made single-line rows too tight and two-line rows
-     * too tall, which is what read as "uneven / oddly large".
-     */
-    val ItemVerticalPadding = 16.dp
+    /** Vertical padding of a row. */
+    val ItemVerticalPadding = 12.dp
 
-    val ItemVerticalPaddingWithSummary = 16.dp
+    val ItemVerticalPaddingWithSummary = 12.dp
 
     /** Minimum touch height shared by every segmented settings row. */
     val ItemMinHeight = 56.dp
@@ -127,7 +118,11 @@ fun folkOverlayColor(): Color =
     LocalFolkWallpaperTokens.current?.overlay?.fill ?: FolkTheme.palette.groupedInset
 
 @Composable
-fun folkSectionTitleColor(): Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
+fun folkOverlayContentColor(): Color =
+    LocalFolkWallpaperTokens.current?.overlay?.contentColor ?: MaterialTheme.colorScheme.onSurface
+
+@Composable
+fun folkSectionTitleColor(): Color = MaterialTheme.colorScheme.primary
 
 @Composable
 fun folkSupportingColor(): Color =
@@ -138,26 +133,14 @@ fun folkIconColor(enabled: Boolean = true): Color =
     if (enabled) folkSupportingColor()
     else folkSupportingColor().copy(alpha = 0.38f)
 
-/** Small, letter-spaced section label - brand voice, not a Material label. */
 @Composable
-fun folkSectionTitleStyle(): TextStyle = MaterialTheme.typography.labelLarge.copy(
-    fontSize = 13.sp,
-    lineHeight = 18.sp,
-    fontWeight = FontWeight.SemiBold,
-    letterSpacing = 0.8.sp,
-)
-
-/**
- * Preference title: tighter line height and a slightly heavier weight than the
- * Material body style, which is what gives the row its "app" rather than
- * "system settings" feel. The family still comes from the active Typography so
- * user-selected custom fonts keep working.
- */
-@Composable
-fun folkPreferenceTitleStyle(): TextStyle = FolkType.Title
+fun folkSectionTitleStyle(): TextStyle = MaterialTheme.typography.titleSmall
 
 @Composable
-fun folkPreferenceSummaryStyle(): TextStyle = FolkType.Summary
+fun folkPreferenceTitleStyle(): TextStyle = MaterialTheme.typography.bodyLarge
+
+@Composable
+fun folkPreferenceSummaryStyle(): TextStyle = MaterialTheme.typography.bodyMedium
 
 @Composable
 fun folkPreferenceValueStyle(): TextStyle = MaterialTheme.typography.bodyMedium.copy(

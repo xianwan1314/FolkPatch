@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.component
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -7,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.theme.tokens.FolkShape
 
@@ -17,7 +19,7 @@ fun UpdateDialog(
     onDismiss: () -> Unit,
     onUpdate: () -> Unit
 ) {
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = { /* Cannot dismiss by default means */ },
         width = 320.dp,
         shape = FolkShape.Corner20,
@@ -39,10 +41,10 @@ fun UpdateDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) {
+                FolkTextButton(onClick = onDismiss) {
                     Text(text = stringResource(R.string.update_close))
                 }
-                TextButton(onClick = onUpdate) {
+                FolkTextButton(onClick = onUpdate) {
                     Text(text = stringResource(R.string.update_action))
                 }
             }

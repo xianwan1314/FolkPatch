@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.DualBackgroundSettings
@@ -49,7 +48,6 @@ import me.bmax.apatch.util.ui.showToast
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceFocusCardSection(
-    flat: Boolean,
     highlightKey: String?,
     snackBarHost: SnackbarHostState,
     loadingDialog: LoadingDialogHandle,
@@ -80,7 +78,6 @@ fun AppearanceFocusCardSection(
 
     SegmentedColumn(
         title = stringResource(R.string.focus_card_background_title),
-        flat = flat,
         highlightKey = highlightKey,
     ) {
         item(key = "appearance_focus_card_background_enabled") {
@@ -100,10 +97,9 @@ fun AppearanceFocusCardSection(
             )
         }
 
-        if (BackgroundConfig.isFocusCardBackgroundEnabled) {
+        group(visible = { BackgroundConfig.isFocusCardBackgroundEnabled }) {
         item(key = "appearance_focus_card_dual_background") {
             DualBackgroundSettings(
-                flat = flat,
                 dualDimEnabled = BackgroundConfig.isFocusCardDualDimEnabled,
                 onDualDimEnabledChange = { BackgroundConfig.setFocusCardDualDimEnabledState(it) },
                 dim = BackgroundConfig.focusCardBgDim,
@@ -121,7 +117,6 @@ fun AppearanceFocusCardSection(
                 nightOpacity = BackgroundConfig.focusCardBgNightOpacity,
                 onNightOpacityChange = { BackgroundConfig.setFocusCardBgNightOpacityValue(it) },
                 save = { BackgroundConfig.save(context) },
-                keyPrefix = "focus_card",
                 dualDimTitle = stringResource(R.string.settings_focus_card_dual_dim),
                 dualDimDescription = stringResource(R.string.settings_focus_card_dual_dim_desc),
                 opacityTitle = stringResource(R.string.settings_focus_card_opacity),
@@ -143,11 +138,9 @@ fun AppearanceFocusCardSection(
         )
 
         focusCards.forEach { (cardId, nameRes) ->
-            // 当前卡片是否已设置壁纸
-            val hasWallpaper = BackgroundConfig.getFocusCardBgUri(cardId) != null
-
             // 每个卡片一个设置项：点击卡片主体选择壁纸，右侧叉叉图标清除已有壁纸
             item(key = "appearance_focus_card_$cardId") {
+                val hasWallpaper = BackgroundConfig.getFocusCardBgUri(cardId) != null
                 // 清除壁纸确认对话框（点击叉叉后弹出）
                 val clearFocusBgDialog = rememberConfirmDialog(
                     onConfirm = {
@@ -160,7 +153,7 @@ fun AppearanceFocusCardSection(
                     }
                 )
                 TonalCard(
-                    flat = flat,
+                    flat = true,
                     // 点击卡片主体：调起系统图片选择器，保存到对应卡片
                     onClick = {
                         if (PermissionUtils.hasExternalStoragePermission(context)) {

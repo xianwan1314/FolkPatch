@@ -1,86 +1,62 @@
 package me.bmax.apatch.ui.screen.settings
 
-import androidx.compose.material.icons.automirrored.outlined.Label
-import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.SegmentedColumn
-import me.bmax.apatch.ui.component.SegmentedSection
 import me.bmax.apatch.ui.component.SegmentedValueItem
+import me.bmax.apatch.ui.component.SegmentedChoiceMenu
+import me.bmax.apatch.ui.model.AppTitle
 
 @Composable
-fun GeneralIdentitySection(
-    flat: Boolean,
+internal fun GeneralIdentitySection(
     highlightKey: String?,
-    launcherIconTitle: String,
-    launcherIconSummary: String,
-    showLauncherIconDialog: MutableState<Boolean>,
     appTitleTitle: String,
-    appTitleLabel: String,
-    currentAppTitle: String,
-    showAppTitleDialog: MutableState<Boolean>,
+    currentAppTitle: AppTitle,
+    onAppTitleSelected: (AppTitle) -> Unit,
     customAppTitleTitle: String,
     currentCustomAppTitle: String,
-    showCustomAppTitleDialog: MutableState<Boolean>,
+    onEditCustomAppTitle: () -> Unit,
     desktopAppNameTitle: String,
     currentDesktopAppName: String,
-    showDesktopAppNameDialog: MutableState<Boolean>,
-    dpiTitle: String,
-    dpiValue: String,
-    showDpiDialog: MutableState<Boolean>,
+    onDesktopAppNameSelected: (String) -> Unit,
 ) {
-    SegmentedSection(title = stringResource(R.string.settings_section_general_identity)) {
-     SegmentedColumn(flat = flat, highlightKey = highlightKey) {
-
-        item(key = "general_alt_icon") {
-            SegmentedValueItem(
-                icon = Icons.Outlined.Android,
-                title = launcherIconTitle,
-                summary = launcherIconSummary,
-                onClick = { showLauncherIconDialog.value = true },
-            )
-        }
-
+    SegmentedColumn(
+        title = stringResource(R.string.settings_section_general_identity),
+        highlightKey = highlightKey,
+    ) {
         item(key = "general_app_title") {
-            SegmentedValueItem(
-                icon = Icons.AutoMirrored.Outlined.Label,
+            SegmentedChoiceMenu(
+                icon = Icons.Rounded.TextFields,
                 title = appTitleTitle,
-                summary = appTitleLabel,
-                onClick = { showAppTitleDialog.value = true },
+                summary = currentCustomAppTitle.takeIf { currentAppTitle == AppTitle.CUSTOM },
+                choices = AppTitle.entries.map { it to stringResource(it.label) },
+                selected = currentAppTitle,
+                onSelect = onAppTitleSelected,
             )
         }
 
-        item(key = "general_custom_app_title", visible = currentAppTitle == "custom") {
+        item(key = "general_custom_app_title", visible = currentAppTitle == AppTitle.CUSTOM) {
             SegmentedValueItem(
-                icon = Icons.Outlined.Edit,
+                icon = Icons.Filled.Edit,
                 title = customAppTitleTitle,
                 summary = currentCustomAppTitle,
-                onClick = { showCustomAppTitleDialog.value = true },
+                onClick = onEditCustomAppTitle,
             )
         }
 
         item(key = "general_desktop_app_name") {
-            SegmentedValueItem(
-                icon = Icons.Outlined.PhoneAndroid,
+            SegmentedChoiceMenu(
+                icon = Icons.Filled.PhoneAndroid,
                 title = desktopAppNameTitle,
-                summary = currentDesktopAppName,
-                onClick = { showDesktopAppNameDialog.value = true },
+                choices = listOf("FolkPatch" to "FolkPatch", "FPatch" to "FPatch"),
+                selected = currentDesktopAppName,
+                onSelect = onDesktopAppNameSelected,
             )
         }
-
-        item(key = "general_dpi") {
-            SegmentedValueItem(
-                icon = Icons.Outlined.FormatSize,
-                title = dpiTitle,
-                summary = dpiValue,
-                onClick = { showDpiDialog.value = true },
-            )
-        }
-
-     }
     }
 }

@@ -53,6 +53,24 @@ enum Commands {
     /// Print the current boot feature state without changing it
     BootStatus,
 
+    /// Manage the boot property policy
+    BootHide {
+        #[command(subcommand)]
+        operation: crate::boot_hide::Operation,
+    },
+
+    /// Inspect or run the configured boot mount cleanup
+    MountCleanup {
+        #[command(subcommand)]
+        operation: crate::mount_cleanup::Operation,
+    },
+
+    /// Inspect or configure the Folk Mount module mounting mode
+    Mount {
+        #[command(subcommand)]
+        command: Mount,
+    },
+
     /// Start uid listener for synchronizing root list
     UidListener,
 
@@ -97,6 +115,18 @@ enum Commands {
 
     /// MagiskPolicy - SELinux Policy Patch Tool
     Sepolicy(crate::sepolicy::Args),
+
+    /// Inspect or configure the built-in FolkZygisk engine
+    Zygisk {
+        #[command(subcommand)]
+        command: crate::zygisk::Command,
+    },
+
+    /// Inspect or configure the built-in Sui extension
+    Sui {
+        #[command(subcommand)]
+        command: crate::sui::Command,
+    },
 }
 
 #[derive(clap::Subcommand, Debug)]
@@ -204,7 +234,10 @@ enum Plugin {
 #[derive(clap::Subcommand, Debug)]
 enum PluginConfigCmd {
     /// List all config entries of the current plugin
-    List,
+    List {
+        #[arg(long)]
+        json: bool,
+    },
     /// Get a config value
     Get { key: String },
     /// Set a config value
@@ -255,6 +288,21 @@ enum ModuleConfigCmd {
     },
 }
 
+#[derive(clap::Subcommand, Debug)]
+enum Mount {
+    /// Print the configured mode and this boot's provider
+    Status {
+        /// emit a single JSON object
+        #[arg(long)]
+        json: bool,
+    },
+    /// Persist the mode used by the next boot
+    SetMode {
+        /// auto | builtin | metamodule | off
+        mode: String,
+    },
+}
+
 pub fn run() -> Result<()> {
     #[cfg(target_os = "android")]
     android_logger::init_once(
@@ -300,6 +348,21 @@ pub fn run() -> Result<()> {
         Commands::BootCompleted => event::on_boot_completed(cli.superkey),
 
         Commands::ManagerBootCompleted => event::on_manager_boot_completed(cli.superkey),
+
+        Commands::BootHide { operation } => crate::boot_hide::run(operation, cli.superkey),
+
+        Commands::MountCleanup { operation } => {
+            if matches!(operation, crate::mount_cleanup::Operation::Run) {
+                anyhow::ensure!(unsafe { libc::geteuid() } == 0, "Root is required");
+                utils::switch_mnt_ns(1)?;
+            }
+            crate::mount_cleanup::run(operation)
+        }
+
+        Commands::Mount { command } => match command {
+            Mount::Status { json } => crate::folk_mount::print_status(json),
+            Mount::SetMode { mode } => crate::folk_mount::set_mode(&mode),
+        },
 
         Commands::BootStatus => {
             println!(
@@ -461,8 +524,6 @@ pub fn run() -> Result<()> {
                     if log_path.exists() {
                         let content = std::fs::read_to_string(&log_path)?;
                         print!("{content}");
-                    } else {
-                        println!("No log found for plugin '{id}'");
                     }
                     Ok(())
                 }
@@ -500,14 +561,16 @@ pub fn run() -> Result<()> {
                         })?,
                     };
                     match command {
-                        PluginConfigCmd::List => {
+                        PluginConfigCmd::List { json } => {
                             let map = plugin::read_user_config(&plugin_id)?;
-                            if map.is_empty() {
+                            if json {
+                                println!("{}", serde_json::to_string(&map)?);
+                            } else if map.is_empty() {
                                 println!("No config entries found");
                             } else {
                                 for (key, value) in map {
-                                    let raw = match &value {
-                                        serde_json::Value::String(s) => s.clone(),
+                                    let raw = match value {
+                                        serde_json::Value::String(value) => value,
                                         other => other.to_string(),
                                     };
                                     println!("{key}={raw}");
@@ -550,6 +613,10 @@ pub fn run() -> Result<()> {
         }
 
         Commands::Sepolicy(sepolicy_args) => crate::sepolicy::execute(&sepolicy_args),
+
+        Commands::Zygisk { command } => crate::zygisk::run(&command),
+
+        Commands::Sui { command } => crate::sui::run(&command),
     };
 
     if let Err(e) = &result {

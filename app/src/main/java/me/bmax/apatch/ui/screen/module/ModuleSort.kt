@@ -18,16 +18,15 @@ val ModuleSortPriorityGroups = listOf(
     ModuleSortGroup.ActionScript,
 )
 
-private val ZygiskProviderIds = setOf(
-    "zygisksu",
-    "zygisknext",
-    "rezygisk",
-    "neozygisk",
-    "shirokozygisk",
-    "onyxzygisk",
-    "yukizygisk",
-    "brezygisk",
-)
+enum class ModuleNameOrder(val value: String) {
+    Default("id"),
+    Ascending("name_asc"),
+    Descending("name_desc"),
+}
+
+private val XposedFrameworkNames = listOf("lsposed", "xposed", "vector")
+
+private val ZygiskProviderIds = me.bmax.apatch.zygisk.ZygiskProviders.ids.toSet()
 
 data class ModuleSortFacts(
     val id: String,
@@ -40,8 +39,9 @@ data class ModuleSortFacts(
 
 fun ModuleSortFacts.sortGroup(): ModuleSortGroup? = when {
     metaModule -> ModuleSortGroup.MetaModule
+    XposedFrameworkNames.any { id.contains(it, ignoreCase = true) || name.contains(it, ignoreCase = true) } ->
+        ModuleSortGroup.LSPosed
     id.contains("zygisk", ignoreCase = true) -> ModuleSortGroup.Zygisk
-    name.contains("LSPosed", ignoreCase = true) -> ModuleSortGroup.LSPosed
     hasWebUi -> ModuleSortGroup.WebUi
     hasActionScript -> ModuleSortGroup.ActionScript
     else -> null
@@ -51,9 +51,15 @@ fun moduleSortComparator(
     collator: Collator,
     priorities: Set<ModuleSortGroup>,
     enabledFirst: Boolean,
+    nameOrder: ModuleNameOrder = ModuleNameOrder.Default,
+    customOrder: List<String> = emptyList(),
+    editing: Boolean = false,
 ): Comparator<ModuleSortFacts> {
+    val byCustomOrder = customModuleOrderComparator(collator, customOrder)
+    if (editing) return byCustomOrder
+
     val ranking = ModuleSortPriorityGroups.filter { it in priorities }
-    return compareBy<ModuleSortFacts> { facts ->
+    val byPriority = compareBy<ModuleSortFacts> { facts ->
         facts.sortGroup()?.let(ranking::indexOf)?.takeIf { it >= 0 } ?: ranking.size
     }.thenBy { facts ->
         if (facts.sortGroup() == ModuleSortGroup.Zygisk &&
@@ -64,7 +70,16 @@ fun moduleSortComparator(
             0
         }
     }.thenBy { facts -> enabledFirst && !facts.enabled }
-        .thenBy(collator) { it.id }
+
+    return when (nameOrder) {
+        ModuleNameOrder.Default -> byPriority.then(byCustomOrder)
+        ModuleNameOrder.Ascending -> byPriority
+            .thenBy(collator) { it.name.ifBlank { it.id } }
+            .then(byCustomOrder)
+        ModuleNameOrder.Descending -> byPriority
+            .thenByDescending(collator) { it.name.ifBlank { it.id } }
+            .then(byCustomOrder)
+    }
 }
 
 fun customModuleOrderComparator(

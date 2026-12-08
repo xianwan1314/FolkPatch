@@ -1,5 +1,9 @@
 package me.bmax.apatch.ui.screen.misc
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Context
 import android.net.Uri
@@ -16,12 +20,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AlternateEmail
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Public
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,7 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.R
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.ui.component.SegmentedPreferenceItem
 import java.io.File
 import java.io.FileOutputStream
@@ -59,7 +61,7 @@ internal fun AvatarSourceDialog(
     onSelect: (AvatarSource) -> Unit,
 ) {
     if (!showDialog) return
-    ExpressiveDialog(onDismissRequest = onDismiss, width = FolkDimens.Size340) {
+    FolkDialogSurface(onDismissRequest = onDismiss, width = FolkDimens.Size340) {
         Column(modifier = Modifier.padding(vertical = FolkDimens.Size8)) {
             Text(
                 text = stringResource(R.string.profile_avatar_source_title),
@@ -86,7 +88,7 @@ internal fun AvatarIdDialog(
     onConfirm: (String) -> Unit,
 ) {
     var value by remember { mutableStateOf("") }
-    ExpressiveDialog(onDismissRequest = onDismiss) {
+    FolkDialogSurface(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.padding(FolkDimens.Size24)) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(FolkDimens.Size16))
@@ -102,9 +104,9 @@ internal fun AvatarIdDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                TextButton(onClick = onDismiss) { Text(text = stringResource(R.string.cancel)) }
+                FolkTextButton(onClick = onDismiss) { Text(text = stringResource(R.string.cancel)) }
                 Spacer(Modifier.width(FolkDimens.Size8))
-                Button(
+                FolkButton(
                     onClick = { onConfirm(value.trim()) },
                     enabled = value.isNotBlank(),
                     colors = ButtonDefaults.buttonColors(),

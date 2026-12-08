@@ -1,6 +1,8 @@
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkColors
 
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
@@ -14,30 +16,27 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import coil.ImageLoader
 import coil.compose.rememberAsyncImagePainter
 import coil.decode.GifDecoder
 import coil.decode.ImageDecoderDecoder
 import coil.request.ImageRequest
 import kotlinx.coroutines.launch
-import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.BackgroundOptionsDialog
 import me.bmax.apatch.ui.component.rememberConfirmDialog
-import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.focusSurface
+import me.bmax.apatch.ui.theme.focusSurfacesEnabled
 import me.bmax.apatch.ui.theme.BackgroundManager
 import me.bmax.apatch.util.PermissionUtils
 import me.bmax.apatch.util.ui.showToast
@@ -62,20 +61,12 @@ fun MagiskStyleCard(
     val scope = rememberCoroutineScope()
 
     // FocusUI卡片壁纸状态
-    val cardBgUri = if (cardId != null && BackgroundConfig.isFocusCardBackgroundEnabled) {
-        BackgroundConfig.getFocusCardBgUri(cardId)
-    } else null
+    val surface = focusSurface(cardId)
+    val enabled = focusSurfacesEnabled()
+    val cardBgUri = surface.uri
     val hasCardWallpaper = !cardBgUri.isNullOrEmpty()
-    // Match APatchTheme: manual light/dark mode must not be replaced by the
-    // device configuration when the app is not following the system.
-    val prefs = APApplication.sharedPreferences
-    val isDarkTheme = if (prefs.getBoolean("night_mode_follow_sys", false)) {
-        isSystemInDarkTheme()
-    } else {
-        prefs.getBoolean("night_mode_enabled", true)
-    }
-    val cardBgDim = BackgroundConfig.getEffectiveFocusCardBgDim(isDarkTheme)
-    val cardBgOpacity = BackgroundConfig.getEffectiveFocusCardBgOpacity(isDarkTheme)
+    val cardBgDim = surface.dim
+    val cardBgOpacity = surface.opacity
 
     // 长按对话框状态
     var showBgOptionsDialog by remember { mutableStateOf(false) }
@@ -118,7 +109,7 @@ fun MagiskStyleCard(
         modifier = modifier
             .fillMaxWidth()
             .then(
-                if (cardId != null && BackgroundConfig.isFocusCardBackgroundEnabled) {
+                if (cardId != null && enabled) {
                     Modifier.pointerInput(cardId) {
                         detectTapGestures(
                             onLongPress = { showBgOptionsDialog = true }
@@ -198,7 +189,7 @@ fun MagiskStyleCard(
                     )
 
                     if (showAction) {
-                        Button(
+                        FolkButton(
                             onClick = onActionClick,
                             enabled = actionEnabled,
                             // Material 3 Expressive's medium size: a taller, roomier
@@ -233,7 +224,7 @@ fun MagiskStyleCard(
     }
 
     // 长按背景选项对话框
-    if (cardId != null && BackgroundConfig.isFocusCardBackgroundEnabled) {
+    if (cardId != null && enabled) {
         BackgroundOptionsDialog(
             showDialog = showBgOptionsDialog,
             onDismiss = { showBgOptionsDialog = false },

@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.script
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.Context
 import android.net.Uri
@@ -19,9 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -41,9 +41,8 @@ import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.Icons
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun OnlineScriptScreen(navigator: DestinationsNavigator) {
+fun OnlineScriptScreen(navigator: Navigator) {
     val viewModel = viewModel<OnlineScriptViewModel>()
     val context = LocalContext.current
     val topAppBarScrollBehavior =
@@ -123,7 +122,7 @@ private fun OnlineScriptContent(
                 icon = Icons.Outlined.Warning,
                 tone = FolkStateTone.Critical,
                 action = {
-                    Button(onClick = { viewModel.fetchModules() }) {
+                    FolkButton(onClick = { viewModel.fetchModules() }) {
                         Text(stringResource(R.string.retry))
                     }
                 },

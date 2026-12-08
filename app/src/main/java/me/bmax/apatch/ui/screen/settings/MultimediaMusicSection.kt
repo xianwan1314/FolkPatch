@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.settings
 
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.ActivityNotFoundException
 import android.net.Uri
@@ -16,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.rememberConfirmDialog
@@ -24,7 +25,6 @@ import me.bmax.apatch.ui.component.rememberLoadingDialog
 import me.bmax.apatch.ui.component.SegmentedNavigationItem
 import me.bmax.apatch.ui.component.folk.FolkSettingsDimens
 import me.bmax.apatch.ui.component.SegmentedColumn
-import me.bmax.apatch.ui.component.SegmentedSection
 import me.bmax.apatch.ui.component.SegmentedSliderItem
 import me.bmax.apatch.ui.component.SegmentedSwitchItem
 import me.bmax.apatch.ui.component.SegmentedValueItem
@@ -42,7 +42,6 @@ fun formatTime(millis: Int): String {
 @Composable
 fun MultimediaMusicSection(
     snackBarHost: SnackbarHostState,
-    flat: Boolean = false,
     highlightKey: String? = null,
 ) {
 
@@ -103,8 +102,10 @@ fun MultimediaMusicSection(
     )
 
 
-    SegmentedSection(title = stringResource(R.string.settings_section_multimedia_music)) {
-        SegmentedColumn(flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(
+        title = stringResource(R.string.settings_section_multimedia_music),
+        highlightKey = highlightKey,
+    ) {
 
         // --- Background Music Toggle ---
         item(key = "multimedia_bg_music") {
@@ -224,7 +225,7 @@ fun MultimediaMusicSection(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        IconButton(onClick = { MusicManager.toggle() }) {
+                        FolkIconButton(onClick = { MusicManager.toggle() }) {
                             Icon(
                                 imageVector = if (isPlaying) Icons.Outlined.Pause else Icons.Outlined.PlayArrow,
                                 contentDescription = stringResource(R.string.settings_music_playback_control)
@@ -253,6 +254,5 @@ fun MultimediaMusicSection(
             )
         }
 
-        }
     }
 }

@@ -87,8 +87,6 @@
     <string name="settings_global_namespace_mode">全域命名空間模式</string>
     <string name="settings_global_namespace_mode_summary">所有 Root 工作階段將會全域掛載命名空間</string>
     <string name="settings_clear_super_key_dialog">確定要繼續嗎？</string>
-    <string name="settings_sucompat">舊版 su 相容性</string>
-    <string name="settings_sucompat_summary">啟用舊版su兼容(適用於su不生效)</string>
     <string name="settings_selinux_hide">隱藏SELinux修改（測試）</string>
     <string name="settings_selinux_hide_summary">隱藏 SELinux 的修改以防止被使用者程序偵測到（此功能可能不穩定）。安全模式可停用此功能。</string>
     <string name="settings_selinux_hide_warning_title">警告</string>
@@ -113,7 +111,6 @@
     <string name="support_or_donate">支持 / 捐贈</string>
 
     <string name="super_key">超級密鑰</string>
-    <string name="clear_super_key">清除超級密鑰</string>
     <string name="patch_set_superkey">設定超級密鑰</string>
     <string name="home_patch_set_key_desc">執行 KernelPatch 所需的唯一憑證</string>
     <string name="home_patch_next_step">下一步</string>
@@ -233,10 +230,6 @@
     <string name="su_pkg_root_setting_summary">啟用此選項為您的軟體啟動超級使用者，軟體能夠使用 SU 指令</string>
     <string name="su_pkg_normal_setting_title">常規模式</string>
     <string name="su_pkg_normal_setting_summary">不授予 root 權限，應用在沒有超級用戶權限下運行。</string>
-    <string name="su_batch_exclude_title">批次排除</string>
-    <string name="su_batch_exclude_content">為全部非 Root 權限應用程式排除注入，請選擇一個操作</string>
-    <string name="su_exclude_btn">排除</string>
-    <string name="su_exclude_reverse_btn">反排除</string>
 
     <!-- 超級使用者應用程式操作對話框 -->
     <string name="su_app_action_title">應用程式操作</string>
@@ -250,6 +243,7 @@
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">授權日誌</string>
     <string name="su_audit_log_empty">暫無授權記錄</string>
+    <string name="su_audit_log_search_hint">搜尋日誌</string>
     <string name="su_audit_log_clear">清除日誌</string>
     <string name="su_audit_log_clear_confirm">確認清除所有授權記錄？</string>
     <string name="su_audit_action_grant">已授權</string>
@@ -382,21 +376,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n本機: /sdcard/Pictures/Banners</string>
     <!-- API 接口市場 -->
     <string name="apm_api_marketplace_title">API 接口市場</string>
-    <string name="apm_api_preview">預覽</string>
     <string name="apm_api_apply">應用</string>
-    <string name="apm_api_preview_title">API 預覽</string>
     <string name="apm_api_preview_failed">預覽載入失敗</string>
     <string name="apm_api_url_label">API 位址：</string>
     <string name="apm_api_apply_success">API 來源已成功應用</string>
     <string name="apm_api_verifying">驗證中…</string>
     <string name="apm_api_retry">重試</string>
     <string name="apm_api_empty">暫無 API 來源</string>
+    <string name="apm_api_load_failed">載入 API 來源失敗</string>
     <string name="settings_banner_custom_opacity">橫幅透明度</string>
     <string name="settings_banner_custom_opacity_summary">自訂橫幅透明度，不再跟隨桌布模式</string>
     <string name="settings_banner_opacity">橫幅不透明度</string>
 
-    <string name="settings_donot_store_superkey">停用管理器儲存密鑰</string>
-    <string name="settings_donot_store_superkey_summary">每次管理器啟動時驗證超級密鑰</string>
     <string name="settings_show_more_module_info">顯示模組資訊詳情</string>
     <string name="settings_show_more_module_info_summary">在模組列表中顯示模組 ID、大小等訊息</string>
     <string name="module_sort">排序方式</string>
@@ -468,7 +459,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="plugin_empty">尚未安裝外掛</string>
     <string name="plugin_empty_hint">將 main.lua 放到 /data/adb/plugins/&lt;id&gt;/ 即可新增外掛。</string>
     <string name="plugin_load_failed">外掛載入失敗</string>
-    <string name="plugin_manage_summary">管理輕量級 Lua 外掛</string>
     <string name="plugin_install">安裝外掛</string>
     <string name="plugin_install_success">外掛安裝成功</string>
     <string name="plugin_install_failed">外掛安裝失敗</string>
@@ -487,11 +477,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="plugin_config_saved">設定已儲存</string>
     <string name="plugin_log_title">執行輸出</string>
     <string name="plugin_log_empty">暫無執行日誌</string>
-    <string name="plugin_log_page_title">外掛日誌</string>
-    <string name="plugin_log_all_empty">所有外掛均暫無日誌</string>
-    <string name="plugin_log_clear">清除日誌</string>
-    <string name="plugin_log_cleared">日誌已清除</string>
-    <string name="plugin_log_export">匯出日誌</string>
 
     <string name="home_dialog_uninstall_title">解除安裝</string>
     <string name="home_dialog_uninstall_ap_only">僅移除系統修補</string>
@@ -624,70 +609,23 @@ KernelPatch 需要修補 boot 映像檔。
     <!-- About Screen Strings -->
     <string name="about_app_version">應用程式版本: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">文件說明</string>
     <string name="about_telegram_channel">Telegram 頻道</string>
 
     <string name="settings_app_dpi">應用程式 DPI</string>
+    <string name="settings_page_scale">頁面縮放</string>
+    <string name="settings_page_scale_summary">調整應用程式的整體顯示比例</string>
+    <string name="settings_module_description_max_lines">模組描述最大行數</string>
+    <string name="settings_module_description_max_lines_summary">超出行數的描述會在清單中截斷</string>
+    <string name="settings_description_line_count">%1$d 行</string>
     <string name="dpi_apply_settings">套用</string>
     <string name="dpi_confirm_title">確認變更 DPI</string>
     <string name="dpi_confirm_message">將應用程式 DPI 從 %1$s 變更為 %2$s？</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">啟用內建的模組掛載系統</string>
-    <string name="settings_new_app_profile_enabled">新裝應用自動授權</string>
-    <string name="settings_new_app_profile_enabled_summary">開啟後，新安裝的應用自動套用下方預設的授權模式</string>
-    <string name="settings_new_app_profile_mode">預設授權模式</string>
-    <string name="settings_new_app_profile_normal">一般</string>
-    <string name="settings_new_app_profile_root">超級使用者</string>
-    <string name="settings_new_app_profile_exclude">排除</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">一定程度上隱藏Bootloader解鎖狀態</string>
 
-    <string name="settings_shizuku_service">Shizuku 服務</string>
-    <string name="settings_shizuku_service_summary">為支援 Shizuku 的應用程式提供 ADB 等級的 API 存取（內建服務，無需安裝任何第三方應用程式）</string>
-    <string name="settings_shizuku_service_running">Shizuku 服務執行中</string>
-    <string name="settings_shizuku_started">Shizuku 服務已啟動</string>
-    <string name="settings_shizuku_start_failed">Shizuku 服務啟動失敗</string>
-    <string name="settings_shizuku_stopped">Shizuku 服務已停止</string>
-    <string name="settings_shizuku_stop_failed">Shizuku 服務停止失敗</string>
-    <string name="shizuku_permission_title">允許 %1$s 使用 Shizuku 嗎？</string>
-    <string name="shizuku_permission_message">該應用程式將透過 Shizuku 以 root 權限呼叫系統 API</string>
-    <string name="shizuku_permission_allow">允許</string>
-    <string name="shizuku_permission_allow_once">僅此一次</string>
-    <string name="shizuku_permission_deny">拒絕</string>
-    <string name="shizuku_permission_allow_summary">永久授予存取權限</string>
-    <string name="shizuku_permission_allow_once_summary">僅本次允許使用</string>
-    <string name="shizuku_permission_deny_summary">拒絕授予存取權限</string>
-    <string name="shizuku_permission_binder_timeout">無法連接 Shizuku 服務，請重新啟動服務後再試</string>
-    <string name="shizuku_management_title">Shizuku 授權管理</string>
-    <string name="shizuku_management_empty">未找到相容於 Shizuku 的應用程式</string>
-    <string name="shizuku_management_unavailable">Shizuku 服務尚未執行</string>
-    <string name="shizuku_management_load_failed">載入已授權應用程式失敗</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">已允許</string>
-    <string name="shizuku_management_denied">未允許</string>
-    <string name="shizuku_management_update_failed">授權更新失敗</string>
-    <string name="shizuku_management_root_access">Root 權限</string>
-    <string name="shizuku_management_allowed_title">Shizuku 存取</string>
-    <string name="shizuku_management_root_access_desc">以 root 權限執行指令。關閉後以 shell（UID 2000）執行，將無法讀取受保護的資料</string>
-    <string name="shizuku_management_badge_allowed">已允許</string>
-    <string name="shizuku_management_badge_denied">已拒絕</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku 日誌</string>
-    <string name="shizuku_log_empty">暫無日誌</string>
-    <string name="shizuku_log_refresh">重新整理</string>
-    <string name="shizuku_log_clear">清空日誌</string>
-    <string name="shizuku_log_cleared">日誌已清空</string>
-    <string name="shizuku_log_export">匯出日誌</string>
-    <string name="shizuku_log_copy">複製</string>
-    <string name="shizuku_log_copied">已複製到剪貼簿</string>
-    <string name="shizuku_log_source_server">服務端日誌</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">詳細</string>
-    <string name="shizuku_log_level_debug">偵錯</string>
-    <string name="shizuku_log_level_info">資訊</string>
-    <string name="shizuku_log_level_warn">警告</string>
-    <string name="shizuku_log_level_error">錯誤</string>
-    <string name="shizuku_log_search_hint">搜尋日誌</string>
 <string name="settings_app_title">應用程式標題</string>
     <string name="app_title_custom">自訂</string>
     <string name="settings_custom_app_title">設定應用程式名稱</string>
@@ -767,21 +705,6 @@ KernelPatch 需要修補 boot 映像檔。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">系統模組批次安裝</string>
-    <string name="apm_bulk_install_list_title">模組列表</string>
-    <string name="apm_bulk_install_add">添加模組</string>
-    <string name="apm_bulk_install_empty">未添加模組</string>
-    <string name="apm_bulk_install_action">批次安裝</string>
-    <string name="apm_bulk_install_log_title">批次安裝日誌</string>
-    <string name="apm_bulk_install_log_start">開始批次安裝...</string>
-    <string name="apm_bulk_install_log_installing">正在安裝 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批次安裝流程</string>
-    <string name="apm_batch_install_full_process_summary">使用完整流程進行系統模組批次安裝</string>
-    <string name="next_module">下一個模組</string>
-    <string name="apm_bulk_install_log_installed">模組 %s 安裝完成。</string>
-    <string name="apm_bulk_install_log_done">所有操作已完成。</string>
-    <string name="apm_bulk_install_first_use_text">此功能允許一次性安裝多個模組，屬於快速安裝，適合安裝過程中未涉及按鍵操作的模組。若模組安裝過程需點按音量鍵，請於設定中啟用「完整批次安裝流程」。</string>
-    <string name="apm_bulk_install_remove">移除</string>
     <string name="apm_first_use_title">歡迎使用系統模組</string>
     <string name="apm_first_use_text">歡迎使用系統模組。本功能支援 Magisk 模組。您可以點擊右下角的按鈕安裝模組，或使用頂部的安裝器進行模組批次安裝。此外，FolkPatch 也提供一鍵備份所有模組的功能，但請注意，此方式不一定適用於所有模組，建議自行備份關鍵模組。</string>
 
@@ -975,7 +898,12 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="settings_appearance_font">字體設定</string>
     <string name="settings_appearance_font_summary">自訂字體配置</string>
     <string name="settings_appearance_theme">主題設定</string>
-    <string name="settings_appearance_theme_summary">主題商店、儲存、匯入和重設</string>
+    <string name="settings_appearance_theme_summary">配色、深色模式與元件樣式</string>
+    <string name="settings_theme_options">主題選項</string>
+    <string name="settings_theme_package">主題套件</string>
+    <string name="settings_save_theme_summary">將目前主題匯出為 .fpt 檔案</string>
+    <string name="settings_import_theme_summary">從 .fpt 檔案套用主題</string>
+    <string name="settings_reset_theme_summary">還原預設主題設定，並清除自訂媒體</string>
 
     <string name="settings_nav_custom_icons">自訂導航圖示</string>
     <string name="settings_nav_custom_icons_summary">用自訂圖片取代底部導航列圖示</string>
@@ -993,6 +921,7 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="nav_icon_set_failed">圖示儲存失敗</string>
 
     <string name="settings_theme_mode">模式配置</string>
+    <string name="settings_theme_store_mode_title">主題商店模式</string>
     <string name="settings_theme_mode_summary">在內建主題商店和瀏覽器相容模式之間切換</string>
     <string name="theme_mode_builtin">內建模式</string>
     <string name="theme_mode_builtin_desc">使用內建主題商店瀏覽、下載和套用主題</string>
@@ -1038,17 +967,15 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="profile_crop_avatar">裁剪頭像</string>
     <string name="profile_restore_default">恢復預設</string>
     <string name="settings_section_general_basics">語言與更新</string>
-    <string name="settings_section_general_interface">介面與動效</string>
     <string name="settings_section_general_root">Root 行為</string>
-    <string name="settings_section_general_mount">系統與掛載</string>
     <string name="settings_section_general_identity">應用程式識別</string>
     <string name="settings_section_general_maintenance">維護</string>
     <string name="settings_section_behavior_display">首頁顯示</string>
+    <string name="settings_section_behavior_navigation">導覽</string>
     <string name="settings_section_behavior_actions">操作與安裝</string>
     <string name="settings_section_function_hide">隱藏與隔離</string>
     <string name="settings_section_function_root">Root 功能</string>
     <string name="settings_section_function_mount">掛載與卸載</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">身分驗證</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">本機備份</string>
@@ -1139,6 +1066,10 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="home_info_mode_full">完整</string>
     <string name="home_info_mode_half">部分功能</string>
     <string name="home_version">版本: %s</string>
+    <string name="home_hero_version">版本</string>
+    <string name="home_hero_kernel">內核</string>
+    <string name="home_stats_title">統計</string>
+    <string name="home_stats_monitor">系統監控</string>
     <string name="home_zygisk_implement">Zygisk 實現</string>
     <string name="home_mount_implement">掛載實現</string>
 
@@ -1210,10 +1141,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="save">儲存</string>
     <string name="test">測試</string>
     <string name="webdav_path_label">路徑 (例如 /Backup)</string>
-    <string name="webdav_view_logs">查看記錄</string>
-    <string name="webdav_backup_logs_title">備份記錄</string>
-    <string name="webdav_no_logs">暫無記錄</string>
-    <string name="webdav_clear_logs">清除</string>
     <string name="settings_enable_local_backup">啟用本機備份</string>
     <string name="settings_enable_local_backup_summary">備份模組到本機儲存空間 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">關閉</string>
@@ -1237,7 +1164,7 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="script_library_path">路徑：%s</string>
     <string name="script_library_confirm_delete">確認刪除腳本？</string>
     <string name="script_library_delete_success">腳本刪除成功</string>
-    <string name="script_library_delete_failed">刪除腳本失敗</string>
+    <string name="script_library_delete_failed">刪除腳本失敗：%1$s</string>
     <string name="script_library_add_success">腳本新增成功</string>
     <string name="script_library_add_failed">新增腳本失敗：%s</string>
     <string name="script_library_load_failed">載入腳本庫失敗</string>
@@ -1253,7 +1180,11 @@ KernelPatch 需要修補 boot 映像檔。
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">配置開機自動卸載的掛載點</string>
-    <string name="umount_config_title">Umount 配置</string>
+    <string name="umount_config_title">掛載清理路徑</string>
+    <string name="umount_path_add">新增路徑</string>
+    <string name="umount_path_label">掛載點路徑</string>
+    <string name="umount_path_empty">尚無自訂路徑</string>
+    <string name="umount_path_remove_title">移除這條路徑？</string>
     <string name="umount_config_enabled">啟用 Umount</string>
     <string name="umount_config_enabled_summary">開機自動卸載指定掛載點</string>
     <string name="umount_config_paths_label">掛載點路徑（每行一個）</string>
@@ -1269,6 +1200,8 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="my_themes_empty">暫無主題</string>
     <string name="my_themes_empty_action">逛逛主題商店</string>
     <string name="my_themes_apply">應用主題</string>
+    <string name="theme_preview_light">淺色配色</string>
+    <string name="theme_preview_dark">深色配色</string>
     <string name="my_themes_delete">刪除主題</string>
     <string name="my_themes_delete_confirm">確定要刪除此主題嗎？</string>
     <string name="my_themes_deleted">主題已刪除</string>
@@ -1298,8 +1231,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="theme_download_finalizing">正在完成...</string>
     <string name="settings_predictive_back">預測性返回手勢</string>
     <string name="settings_predictive_back_summary">啟用 Android 14+ 的預測性返回手勢動畫</string>
-    <string name="settings_expressive_motion">實驗性動效</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的動態曲線</string>
 
     <string name="home_device_status_battery_charging">充電中</string>
     <string name="home_device_status_cpu_temp">CPU 溫度</string>
@@ -1369,9 +1300,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="settings_no_results">未找到結果</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">經典</string>
-    <string name="color_generation_custom">自訂</string>
-    <string name="color_generation_label">色彩模式</string>
 
     <!-- 色彩標準 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1396,7 +1324,6 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="settings_startup_sound_save_failed">儲存啟動音效失敗</string>
     <string name="script_library_downloaded_to">已下載至：%s</string>
     <string name="script_library_download_failed">下載失敗：%s</string>
-    <string name="settings_new_app_profile_update_failed">新應用程式設定檔更新失敗：%s</string>
     <string name="settings_info_copy">長按複製資訊</string>
     <string name="settings_info_copy_summary">長按首頁資訊欄中的條目即可複製其內容</string>
     <string name="home_info_copied">%1$s 已複製</string>
@@ -1444,4 +1371,111 @@ KernelPatch 需要修補 boot 映像檔。
     <string name="wallpaper_preview">預覽</string>
     <string name="wallpaper_set_background">設為背景</string>
     <string name="wallpaper_background_set">背景已更新</string>
+    <string name="sort_asc">升冪</string>
+    <string name="sort_desc">降冪</string>
+    <string name="guide_about_entry_title">重新檢視新手引導</string>
+    <string name="guide_about_entry_summary">重新播放首次啟動介紹</string>
+
+    <string name="mode_select_page_ota_url">從 OTA 連結提取並修補</string>
+    <string name="mode_select_page_ota_url_summary">從 OTA 壓縮檔下載 boot 映像並直接修補</string>
+    <string name="patch_ota_dialog_title">從 OTA 連結提取並修補</string>
+    <string name="patch_ota_url_label">OTA 連結</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">請輸入有效的 http:// 或 https:// 連結</string>
+    <string name="security_biometric_summary">使用此裝置已登錄的強式生物辨識進行驗證。</string>
+    <string name="security_biometric_title">指紋驗證</string>
+    <string name="security_biometric_unavailable">強式生物辨識暫不可用或已鎖定，請稍後重試，或在裝置設定中登錄指紋。</string>
+    <string name="security_credential_confirm_title">再次輸入新憑證</string>
+    <string name="security_credential_new_title">輸入新憑證</string>
+    <string name="security_credential_next">下一步</string>
+    <string name="security_credential_remove_confirm">清除</string>
+    <string name="security_credential_remove_title">驗證後清除</string>
+    <string name="security_credential_save">儲存</string>
+    <string name="security_credential_verify_title">驗證目前憑證</string>
+    <string name="settings_section_security_credentials">認證憑證</string>
+    <string name="settings_section_security_targets">受保護操作</string>
+    <string name="security_default_method">預設驗證方式</string>
+    <string name="security_default_method_summary">用於下方已開啟保護的各項操作。</string>
+    <string name="security_method_biometric">指紋</string>
+    <string name="security_method_change_failed">未變更，請先設定對應的憑證。</string>
+    <string name="security_method_none">無</string>
+    <string name="security_method_pattern">圖案</string>
+    <string name="security_method_pin">數字密碼</string>
+    <string name="security_password_retry">請在 %1$d 秒後重試。</string>
+    <string name="security_password_unavailable">密碼狀態已變更，請關閉對話框後重試。</string>
+    <string name="security_pattern_absent">未設定。</string>
+    <string name="security_pattern_change">更改圖案</string>
+    <string name="security_pattern_clear">清除圖案</string>
+    <string name="security_pattern_configured">已設定，圖案至少連接 4 個點。</string>
+    <string name="security_pattern_set">設定圖案</string>
+    <string name="security_pattern_subtitle">至少連接 4 個點</string>
+    <string name="security_pin_absent">未設定。</string>
+    <string name="security_pin_change">更改數字密碼</string>
+    <string name="security_pin_clear">清除數字密碼</string>
+    <string name="security_pin_configured">已設定，密碼為 4 位或 6 位數字。</string>
+    <string name="security_pin_set">設定數字密碼</string>
+    <string name="security_pin_subtitle">輸入 4 位或 6 位數字密碼</string>
+    <string name="security_storage_error">驗證資料讀取或儲存失敗，暫不允許變更。</string>
+    <string name="security_target_app_start">應用程式啟動</string>
+    <string name="security_target_module_disable">模組停用</string>
+    <string name="security_target_module_flash">分割區刷寫</string>
+    <string name="security_target_module_install">模組安裝</string>
+    <string name="security_target_module_uninstall">模組解除安裝</string>
+    <string name="security_target_protected_summary">使用預設驗證方式攔截。</string>
+    <string name="security_target_reboot">重新啟動</string>
+    <string name="security_target_unprotected_summary">不攔截。</string>
+    <string name="security_unlock_action">驗證</string>
+    <string name="security_unlock_failed">驗證未成功，請重試以解鎖。</string>
+    <string name="security_unlock_title">驗證身分</string>
+    <string name="security_use_credential">使用密碼或圖案</string>
+    <string name="backup_section_targets">儲存位置</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">備份內容</string>
+    <string name="backup_local_enabled">本機備份</string>
+    <string name="backup_local_summary">寫入 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV 備份</string>
+    <string name="backup_open_folder">開啟備份資料夾</string>
+    <string name="backup_before_flash">刷寫前自動備份</string>
+    <string name="backup_before_flash_summary">刷寫前快照將被取代的分割區與模組</string>
+    <string name="backup_allowlist">允許清單</string>
+    <string name="backup_partitions">分割區</string>
+    <string name="backup_no_partitions">此裝置沒有可備份的開機分割區</string>
+    <string name="backup_partition_boot_summary">核心與 ramdisk；從開機循環中復原所必需</string>
+    <string name="backup_partition_init_boot_summary">具有獨立 init_boot 的裝置上的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">廠商 ramdisk；部分裝置會還原它</string>
+    <string name="backup_now">立即備份</string>
+    <string name="backup_running">正在備份…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">使用者名稱</string>
+    <string name="backup_webdav_password">密碼</string>
+    <string name="backup_webdav_password_set">已儲存密碼</string>
+    <string name="backup_webdav_path">路徑</string>
+    <string name="backup_webdav_test">測試連線</string>
+    <string name="backup_webdav_testing">正在測試…</string>
+    <string name="backup_webdav_test_success">連線成功</string>
+    <string name="backup_webdav_test_failed">連線失敗</string>
+    <string name="backup_open_list">備份列表</string>
+    <string name="backup_list_empty">尚無備份</string>
+    <string name="backup_list_loading">正在尋找備份…</string>
+    <string name="backup_kind_module">模組</string>
+    <string name="backup_kind_allowlist">允許清單</string>
+    <string name="backup_kind_boot">開機映像</string>
+    <string name="backup_target_local">本機</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未啟用任何儲存位置</string>
+    <string name="backup_restored">已還原 %s</string>
+    <string name="backup_deleted">已刪除 %s</string>
+    <string name="backup_delete_title">刪除此備份？</string>
+    <string name="backup_result">已寫入 %1$d，略過 %2$d，失敗 %3$d</string>
+    <string name="backup_failed">備份失敗: %s</string>
+    <string name="backup_modules">模組</string>
+    <string name="backup_modules_summary">刷寫前封存所選安裝包</string>
+    <string name="backup_webdav_browse">瀏覽伺服器</string>
+    <string name="backup_partition_boot">開機映像</string>
+    <string name="backup_partition_init_boot">init_boot 映像</string>
+    <string name="backup_partition_vendor_boot">廠商開機映像</string>
+    <string name="backup_action_restore">還原</string>
+    <string name="backup_restore_image_title">還原啟動映像？</string>
+    <string name="backup_restore_image_message">還原 %1$s 將覆寫對應的啟動分割區。</string>
+    <string name="folk_banner_custom_info_update_failed">無法更新模組資訊</string>
 </resources>

@@ -10,11 +10,10 @@ import java.io.FileInputStream
 plugins {
     alias(libs.plugins.agp.app)
     alias(libs.plugins.kotlin.compose.compiler)
-    alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.lsplugin.apksign)
     alias(libs.plugins.lsplugin.resopt)
     alias(libs.plugins.lsplugin.cmaker)
-    alias(libs.plugins.refine)
     id("kotlin-parcelize")
 }
 
@@ -219,12 +218,11 @@ android {
     buildToolsVersion = androidBuildToolsVersion
 
     lint {
-        abortOnError = false
+        baseline = file("lint-baseline.xml")
         checkReleaseBuilds = false
     }
 
     android.sourceSets.named("main") {
-        kotlin.directories += "build/generated/ksp/$name/kotlin"
         jniLibs.directories += "libs"
     }
 }
@@ -371,7 +369,7 @@ registerDownloadTask(
 // package them into the APK assets so the app can load the matching one.
 val jailbreakKmis = listOf(
     "android12-5.10", "android13-5.10", "android13-5.15",
-    "android14-5.15", "android14-6.1", "android15-6.6", "android16-6.12",
+    "android14-5.15", "android14-6.1", "android15-6.6", "android16-6.12", "android17-6.18",
 )
 
 tasks.register("downloadJailbreakKo") {
@@ -402,40 +400,110 @@ tasks.register<Copy>("mergeScripts") {
     }
 }
 
-// Build fpd (FolkPatch service binary) for arm64
-tasks.register<Exec>("buildFpd") {
-    executable("cargo")
-    args("ndk", "-t", "arm64-v8a", "build", "--release")
-    workingDir("${project.rootDir}/fpd")
-    doFirst {
-        println("Building fpd for arm64...")
-    }
-    doLast {
-        val fpdBinary = file("${project.rootDir}/fpd/target/aarch64-linux-android/release/fpd")
-        val serviceDir = file("src/main/assets/Service")
-        serviceDir.mkdirs()
-        fpdBinary.copyTo(file("${serviceDir}/fpd"), overwrite = true)
-        println("fpd binary built and copied to Service/fpd")
-    }
-}
-
 tasks.getByName("preBuild").dependsOn(
     "downloadKpimg",
     "downloadKptools",
     "downloadCompatKpatch",
     "downloadJailbreakKo",
     "mergeScripts",
-    "buildFpd",
 )
 
 // https://github.com/bbqsrc/cargo-ndk
 // cargo ndk -t arm64-v8a build --release
+// apd embeds the built-in engine, so the native build must exist before Cargo runs.
+val zygiskBuildType = providers.gradleProperty("folkzygiskBuildType").orElse("debug")
+val zygiskAssetsRoot = rootProject.file("apd/assets")
+val zygiskAssets = File(zygiskAssetsRoot, "folkzygisk")
+
+fun resolveNdkPath(): String {
+    System.getenv("ANDROID_NDK_HOME")?.takeIf { it.isNotBlank() }?.let { return it }
+    val sdk = System.getenv("ANDROID_HOME")?.takeIf { it.isNotBlank() }
+        ?: System.getenv("ANDROID_SDK_ROOT")?.takeIf { it.isNotBlank() }
+        ?: localProperties.getProperty("sdk.dir")
+        ?: "${System.getProperty("user.home")}/Android/Sdk"
+    return File(sdk, "ndk/$androidCompileNdkVersion").absolutePath
+}
+
+tasks.register<Exec>("buildZygiskEngine") {
+    description = "Build the built-in FolkZygisk engine for arm64-v8a and armeabi-v7a"
+    workingDir(rootProject.file("folkzygisk"))
+    commandLine(
+        "make",
+        "BUILD_TYPE=${zygiskBuildType.get()}",
+        "NDK_PATH=${resolveNdkPath()}",
+        "API_LEVEL=26",
+    )
+    inputs.files(rootProject.fileTree("folkzygisk") {
+        include("Makefile", "common.mk", "package.py", "include/**", "loader/**", "zygiskd/**")
+        exclude("build/**")
+    })
+    outputs.dir(rootProject.file("folkzygisk/build/stage/${zygiskBuildType.get()}"))
+}
+
+tasks.register<Exec>("packageZygiskAssets") {
+    description = "Validate and stage FolkZygisk engine assets for embedding into apd"
+    dependsOn("buildZygiskEngine")
+    commandLine(
+        "python3",
+        rootProject.file("folkzygisk/package.py").absolutePath,
+        "--stage", rootProject.file("folkzygisk/build/stage/${zygiskBuildType.get()}").absolutePath,
+        "--assets", zygiskAssetsRoot.absolutePath,
+        "--target", "aarch64",
+    )
+    doFirst { zygiskAssets.deleteRecursively() }
+    inputs.dir(rootProject.file("folkzygisk/build/stage/${zygiskBuildType.get()}"))
+    outputs.dir(zygiskAssets)
+}
+
+// Sui is vendored under sui/ (GPL-3.0, see sui/UPSTREAM.md). Its own Gradle
+// build produces the upstream module zip; package_for_apd.sh maps that archive
+// into the assets apd embeds for the built-in extension.
+val suiBuildType = providers.gradleProperty("suiBuildType").orElse("release")
+val suiPayloadRoot = rootProject.file("sui")
+val suiPayloadAssets = File(zygiskAssetsRoot, "sui")
+
+tasks.register<Exec>("buildSuiPayload") {
+    description = "Build the vendored Sui payload for the built-in extension"
+    workingDir(suiPayloadRoot)
+    val buildType = suiBuildType.get().replaceFirstChar { it.uppercase() }
+    commandLine("./gradlew", "zip$buildType", "--console=plain")
+    inputs.files(rootProject.fileTree("sui") {
+        include(
+            "*.kts", "*.py", "*.txt", "*.sh", "*.properties", "*.toml",
+            "**/*.java", "**/*.kt", "**/*.c", "**/*.cpp", "**/*.h", "**/*.hpp",
+            "**/*.xml", "**/*.rule", "**/gradle-wrapper.properties",
+        )
+        exclude("**/build/**", "**/.gradle/**", "**/out/**")
+    })
+    outputs.dir(rootProject.file("sui/out"))
+}
+
+tasks.register<Exec>("packageSuiAssets") {
+    description = "Validate and stage Sui payload assets for embedding into apd"
+    dependsOn("buildSuiPayload")
+    workingDir(rootProject.projectDir)
+    commandLine(
+        "bash",
+        suiPayloadRoot.resolve("package_for_apd.sh").absolutePath,
+        suiBuildType.get(),
+        zygiskAssetsRoot.absolutePath,
+    )
+    inputs.dir(suiPayloadRoot.resolve("out"))
+    inputs.file(suiPayloadRoot.resolve("package.py"))
+    inputs.file(suiPayloadRoot.resolve("payload-version.txt"))
+    outputs.dir(suiPayloadAssets)
+}
+
 tasks.register<Exec>("cargoBuild") {
+    dependsOn("packageZygiskAssets", "packageSuiAssets")
     executable("cargo")
     args("ndk", "-t", "arm64-v8a", "build", "--release")
     workingDir("${project.rootDir}/apd")
     environment("APATCH_VERSION_CODE", "${managerVersionCode}")
     environment("APATCH_VERSION_NAME", managerVersionName)
+    // Missing embedded assets must fail the build instead of shipping a bare apd.
+    environment("FOLKPATCH_ZYGISK_ASSETS_REQUIRED", "1")
+    environment("FOLKPATCH_SUI_ASSETS_REQUIRED", "1")
 }
 
 tasks.register<Copy>("buildApd") {
@@ -448,11 +516,6 @@ tasks.register<Copy>("buildApd") {
 tasks.configureEach {
     if (name == "mergeDebugJniLibFolders" || name == "mergeReleaseJniLibFolders") {
         dependsOn("buildApd")
-    }
-    // fpdrop 由 CMake 编译并经 POST_BUILD 拷贝到 src/main/assets，
-    // 需在 assets 合并前完成，否则首次构建会缺文件。
-    if (name == "mergeDebugAssets" || name == "mergeReleaseAssets") {
-        dependsOn("externalNativeBuildDebug", "externalNativeBuildRelease")
     }
 }
 
@@ -471,10 +534,6 @@ tasks.clean {
     dependsOn("apdClean")
 }
 
-ksp {
-    arg("compose-destinations.defaultTransitions", "none")
-}
-
 dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:ui"))
@@ -489,6 +548,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.material3)
+    implementation("sh.calvin.reorderable:reorderable:3.1.0")
 
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
@@ -498,14 +558,17 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+    testImplementation("org.json:json:20250517")
 
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.process)
 
-    implementation(libs.compose.destinations.core)
-    ksp(libs.compose.destinations.ksp)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
 
     implementation(libs.com.github.topjohnwu.libsu.core)
     implementation(libs.com.github.topjohnwu.libsu.service)
@@ -514,13 +577,7 @@ dependencies {
 
     implementation(libs.dev.rikka.rikkax.parcelablelist)
 
-    implementation(libs.dev.rikka.shizuku.api)
-    implementation(libs.dev.rikka.shizuku.provider)
 
-    // Shizuku server 内置所需：hidden API 兼容库与 refine 运行时
-    implementation(libs.dev.rikka.hidden.compat)
-    compileOnly(libs.dev.rikka.hidden.stub)
-    implementation(libs.dev.rikka.refine.runtime)
 
     implementation(libs.io.coil.kt.coil.compose)
     implementation(libs.io.coil.kt.coil.gif)

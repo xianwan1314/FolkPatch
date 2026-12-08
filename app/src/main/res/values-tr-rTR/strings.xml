@@ -83,8 +83,6 @@
     <string name="settings_global_namespace_mode">Global ad alanı modu</string>
     <string name="settings_global_namespace_mode_summary">Tüm root oturumları global mount ad alanını kullanır</string>
     <string name="settings_clear_super_key_dialog">Gerçekten devam etmek istiyor musunuz?</string>
-    <string name="settings_sucompat">Eski su uyumluluğu</string>
-    <string name="settings_sucompat_summary">Eski su uyumluluğu için path_probe kancalarını etkinleştir</string>
     <string name="settings_grid_working_card_hide_check">Durum simgesini gizle</string>
     <string name="settings_grid_working_card_hide_check_summary">Çalışma kartındaki onay veya uyarı simgesini gizle</string>
     <string name="settings_grid_working_card_hide_text">Durum metnini gizle</string>
@@ -96,10 +94,7 @@
 
     <string name="su_exclude_all_title">Tümünü Hariç Tut</string>
     <string name="su_exclude_all_confirm">Root olmayan tüm uygulamaları hariç tutmak istediğinize emin misiniz?</string>
-    <string name="su_batch_exclude_title">Toplu Hariç Tutma</string>
-    <string name="su_batch_exclude_content">ROOT olmayan tüm uygulamalar için enjeksiyonu hariç tut, lütfen bir işlem seçin</string>
 	<string name="su_exclude_btn">Hariç Tut</string>
-    <string name="su_exclude_reverse_btn">Tersine Çevir</string>
 
     <string name="home_learn_apatch">FolkPatch’i Öğren</string>
     <string name="home_click_to_learn_apatch">FolkPatch özelliklerini ve nasıl kullanılacağını öğrenin</string>
@@ -120,7 +115,6 @@
     <string name="support_or_donate">Destek / Bağış</string>
 	
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">SuperKey’i Temizle</string>
     <string name="patch_set_superkey">SuperKey Ayarla</string>
     <string name="home_patch_set_key_desc">KernelPatch için tek kimlik bilgisi</string>
     <string name="home_patch_next_step">Sonraki adım</string>
@@ -310,6 +304,8 @@
     <string name="settings_show_more_module_info">Modül ayrıntılarını göster</string>
     <string name="settings_show_more_module_info_summary">Modül listesinde modül kimliğini ve boyutunu göster</string>
     <string name="module_sort">Sıralama düzeni</string>
+    <string name="sort_asc">Artan</string>
+    <string name="sort_desc">Azalan</string>
     <string name="module_sort_priority">Sıralama önceliği</string>
     <string name="module_sort_group_metamodule">Meta modüller</string>
     <string name="module_sort_group_metamodule_summary">Diğer modüllerin bağlandığı modül.</string>
@@ -391,21 +387,18 @@
     <string name="apm_banner_api_examples_title">Örnekler:</string>
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nYerel: /sdcard/Pictures/Banners</string>
     <string name="apm_api_marketplace_title">API Pazarı</string>
-    <string name="apm_api_preview">Önizleme</string>
     <string name="apm_api_apply">Uygula</string>
-    <string name="apm_api_preview_title">API Önizleme</string>
     <string name="apm_api_preview_failed">Önizleme yüklenemedi</string>
     <string name="apm_api_url_label">API URL:</string>
     <string name="apm_api_apply_success">API kaynağı başarıyla uygulandı</string>
     <string name="apm_api_verifying">Doğrulanıyor…</string>
     <string name="apm_api_retry">Yeniden Dene</string>
     <string name="apm_api_empty">Kullanılabilir API kaynağı yok</string>
+    <string name="apm_api_load_failed">API kaynakları yüklenemedi</string>
     <string name="settings_banner_custom_opacity">Banner Opaklığı</string>
     <string name="settings_banner_custom_opacity_summary">Duvar kağıdı modunu takip etmek yerine banner’lar için özel opaklık kullan</string>
     <string name="settings_banner_opacity">Banner şeffaflığı</string>
 
-    <string name="settings_donot_store_superkey">SuperKey’i yerelde saklama</string>
-    <string name="settings_donot_store_superkey_summary">Yönetici her başlatıldığında SuperKey doğrulaması iste</string>
 
 
 
@@ -458,7 +451,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="plugin_empty">Yüklü eklenti yok</string>
     <string name="plugin_empty_hint">Eklemek için /data/adb/plugins/&lt;id&gt;/ altına bir main.lua yerleştirin.</string>
     <string name="plugin_load_failed">Eklentiler yüklenemedi</string>
-    <string name="plugin_manage_summary">Hafif Lua eklentilerini yönet</string>
     <string name="plugin_install">Eklenti yükle</string>
     <string name="plugin_install_success">Eklenti yüklendi</string>
     <string name="plugin_install_failed">Eklenti yükleme başarısız</string>
@@ -477,11 +469,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="plugin_config_saved">Yapılandırma kaydedildi</string>
     <string name="plugin_log_title">Yürütme Çıktısı</string>
     <string name="plugin_log_empty">Henüz yürütme günlüğü yok</string>
-    <string name="plugin_log_page_title">Eklenti Günlükleri</string>
-    <string name="plugin_log_all_empty">Henüz hiçbir eklenti günlük üretmedi</string>
-    <string name="plugin_log_clear">Günlükleri temizle</string>
-    <string name="plugin_log_cleared">Günlükler temizlendi</string>
-    <string name="plugin_log_export">Günlükleri dışa aktar</string>
 
     <string name="home_dialog_uninstall_title">Kaldır</string>
     
@@ -610,20 +597,13 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <!-- About Screen Strings -->
     <string name="about_app_version">Uygulama Sürümü: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">Belgeler</string>
     <string name="about_telegram_channel">Telegram Kanalı</string>
 
     <!-- App Title Strings -->
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
 
     <string name="settings_app_dpi">Uygulama DPI</string>
     <string name="dpi_apply_settings">Uygula</string>
@@ -631,62 +611,9 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="dpi_confirm_message">Uygulama DPI değerini %1$s ile %2$s arasında değiştirmek ister misiniz?</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">Dahili modül bağlama sistemini etkinleştir</string>
-    <string name="settings_new_app_profile_enabled">Yeni Uygulamalar için Otomatik Yetkilendirme</string>
-    <string name="settings_new_app_profile_enabled_summary">Etkinleştirildiğinde, yeni yüklenen uygulamalar aşağıda seçilen yetkilendirme modunu otomatik olarak uygular</string>
-    <string name="settings_new_app_profile_mode">Varsayılan Yetkilendirme Modu</string>
-    <string name="settings_new_app_profile_normal">ROOT YOK</string>
-    <string name="settings_new_app_profile_root">ROOT</string>
-    <string name="settings_new_app_profile_exclude">Hariç tut</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">Bootloader kilidi açık durumunu bir ölçüde gizle</string>
 
-    <string name="settings_shizuku_service">Shizuku Hizmeti</string>
-    <string name="settings_shizuku_service_summary">Shizuku destekleyen uygulamalar için ADB düzeyinde API erişimi sağlar (yerleşik hizmet, üçüncü taraf uygulama gerekmez)</string>
-    <string name="settings_shizuku_service_running">Shizuku sunucusu çalışıyor</string>
-    <string name="settings_shizuku_started">Shizuku hizmeti başlatıldı</string>
-    <string name="settings_shizuku_start_failed">Shizuku hizmeti başlatılamadı</string>
-    <string name="settings_shizuku_stopped">Shizuku hizmeti durduruldu</string>
-    <string name="settings_shizuku_stop_failed">Shizuku hizmeti durdurulamadı</string>
-    <string name="shizuku_permission_title">%1$s uygulamasının Shizuku kullanmasına izin verilsin mi?</string>
-    <string name="shizuku_permission_message">Uygulama, Shizuku aracılığıyla root ayrıcalıklarıyla sistem API\'lerini çağırabilecek.</string>
-    <string name="shizuku_permission_allow">İzin ver</string>
-    <string name="shizuku_permission_allow_once">Yalnızca bir kez</string>
-    <string name="shizuku_permission_deny">Reddet</string>
-    <string name="shizuku_permission_allow_summary">Kalıcı erişim ver</string>
-    <string name="shizuku_permission_allow_once_summary">Yalnızca bu kez izin ver</string>
-    <string name="shizuku_permission_deny_summary">Erişimi reddet</string>
-    <string name="shizuku_permission_binder_timeout">Shizuku hizmetine bağlanılamadı. Lütfen hizmeti yeniden başlatıp tekrar deneyin.</string>
-    <string name="shizuku_management_title">Shizuku Yetkilendirme</string>
-    <string name="shizuku_management_empty">Shizuku uyumlu uygulama bulunamadı</string>
-    <string name="shizuku_management_unavailable">Shizuku hizmeti çalışmıyor</string>
-    <string name="shizuku_management_load_failed">Yetkili uygulamalar yüklenemedi</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">İzin verildi</string>
-    <string name="shizuku_management_denied">İzin verilmedi</string>
-    <string name="shizuku_management_update_failed">Yetkilendirme güncellenemedi</string>
-    <string name="shizuku_management_root_access">Root erişimi</string>
-    <string name="shizuku_management_allowed_title">Shizuku erişimi</string>
-    <string name="shizuku_management_root_access_desc">Komutları root olarak çalıştırır. Kapatıldığında shell (UID 2000) olarak çalışır ve korumalı verileri okuyamaz.</string>
-    <string name="shizuku_management_badge_allowed">İZİNLİ</string>
-    <string name="shizuku_management_badge_denied">REDDEDİLDİ</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku günlükleri</string>
-    <string name="shizuku_log_empty">Günlük yok</string>
-    <string name="shizuku_log_refresh">Yenile</string>
-    <string name="shizuku_log_clear">Günlükleri temizle</string>
-    <string name="shizuku_log_cleared">Günlükler temizlendi</string>
-    <string name="shizuku_log_export">Günlükleri dışa aktar</string>
-    <string name="shizuku_log_copy">Kopyala</string>
-    <string name="shizuku_log_copied">Panoya kopyalandı</string>
-    <string name="shizuku_log_source_server">Sunucu günlüğü</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">Ayrıntılı</string>
-    <string name="shizuku_log_level_debug">Hata ayıklama</string>
-    <string name="shizuku_log_level_info">Bilgi</string>
-    <string name="shizuku_log_level_warn">Uyarı</string>
-    <string name="shizuku_log_level_error">Hata</string>
-    <string name="shizuku_log_search_hint">Günlüklerde ara</string>
 <string name="settings_app_title">Uygulama Başlığı</string>
     <string name="app_title_custom">Özel</string>
     <string name="settings_custom_app_title">Uygulama adını ayarla</string>
@@ -776,21 +703,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="apm_copy_list_success">Modül listesi kopyalandı</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">Sistem Modülü Toplu Kurulum</string>
-    <string name="apm_bulk_install_list_title">Modül Listesi</string>
-    <string name="apm_bulk_install_add">Modül Ekle</string>
-    <string name="apm_bulk_install_empty">Eklenmiş modül yok</string>
-    <string name="apm_bulk_install_action">Toplu Kurulum</string>
-    <string name="apm_bulk_install_log_title">Toplu Kurulum Günlüğü</string>
-    <string name="apm_bulk_install_log_start">Toplu kurulum başlatılıyor...</string>
-    <string name="apm_bulk_install_log_installing">%1$s kuruluyor</string>
-    <string name="apm_batch_install_full_process">Tam toplu kurulum süreci</string>
-    <string name="apm_batch_install_full_process_summary">Sistem modüllerinin toplu kurulumu tam süreç kullanılarak yapılır</string>
-    <string name="next_module">Sonraki modül</string>
-    <string name="apm_bulk_install_log_installed">%s modülü kuruldu.</string>
-    <string name="apm_bulk_install_log_done">Tüm işlemler tamamlandı.</string>
-    <string name="apm_bulk_install_first_use_text">Bu özellik, birden fazla modülü aynı anda kurmanıza olanak tanır. Kurulum sırasında tuş etkileşimi gerektirmeyen modüller için uygun, hızlı bir kurulum yöntemidir. Ses tuşu etkileşimi gerektiren modüller için ayarlardan tam süreç kurulum modunu etkinleştirin.</string>
-    <string name="apm_bulk_install_remove">Kaldır</string>
     <string name="apm_first_use_title">Sistem Modüllerine Hoş Geldiniz</string>
     <string name="apm_first_use_text">Sistem Modüllerine hoş geldiniz. Bu bölüm, Magisk ekosistemiyle uyumlu modülleri kullanır. Modül yüklemek için sağ alt köşedeki düğmeye tıklayın. Üst kısımdaki yükleyiciyi kullanarak modülleri toplu olarak da kurabilirsiniz. Tek tıkla tüm modülleri yedekleme özelliği de sunulmaktadır; ancak bu yöntemin tüm modüller için uygun olmayabileceğini unutmayın, bu yüzden kendi yedeklerinizi almanız önerilir.</string>
 
@@ -994,17 +906,15 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="profile_crop_avatar">Avatarı kırp</string>
     <string name="profile_restore_default">Varsayılana dön</string>
     <string name="settings_section_general_basics">Dil ve Güncellemeler</string>
-    <string name="settings_section_general_interface">Arayüz ve Animasyon</string>
     <string name="settings_section_general_root">Root Davranışı</string>
-    <string name="settings_section_general_mount">Sistem ve Bağlama</string>
     <string name="settings_section_general_identity">Uygulama Kimliği</string>
     <string name="settings_section_general_maintenance">Bakım</string>
     <string name="settings_section_behavior_display">Ana Ekran Görünümü</string>
+    <string name="settings_section_behavior_navigation">Gezinme</string>
     <string name="settings_section_behavior_actions">İşlemler ve Kurulum</string>
     <string name="settings_section_function_hide">Gizle ve Yalıt</string>
     <string name="settings_section_function_root">Root Özellikleri</string>
     <string name="settings_section_function_mount">Bağla ve Ayır</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">Kimlik Doğrulama</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">Yerel Yedek</string>
@@ -1118,6 +1028,7 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">Yetkilendirme Günlüğü</string>
     <string name="su_audit_log_empty">Henüz yetkilendirme kaydı yok</string>
+    <string name="su_audit_log_search_hint">Günlükte ara</string>
     <string name="su_audit_log_clear">Günlüğü Temizle</string>
     <string name="su_audit_log_clear_confirm">Tüm yetkilendirme kayıtları temizlensin mi?</string>
     <string name="su_audit_action_grant">İzin Verildi</string>
@@ -1179,10 +1090,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="save">Kaydet</string>
     <string name="test">Test</string>
     <string name="webdav_path_label">Yol (örn. /Backup)</string>
-    <string name="webdav_view_logs">Günlükleri Görüntüle</string>
-    <string name="webdav_backup_logs_title">Yedekleme Günlükleri</string>
-    <string name="webdav_no_logs">Günlük bulunamadı.</string>
-    <string name="webdav_clear_logs">Temizle</string>
     <string name="settings_enable_local_backup">Yerel Yedeklemeyi Etkinleştir</string>
     <string name="settings_enable_local_backup_summary">Modülleri yerel depolamaya yedekle (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Kapat</string>
@@ -1202,7 +1109,7 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="script_library_path">Yol: %s</string>
     <string name="script_library_confirm_delete">Betiği silmeyi onaylıyor musunuz?</string>
     <string name="script_library_delete_success">Betik başarıyla silindi</string>
-    <string name="script_library_delete_failed">Betik silinemedi</string>
+    <string name="script_library_delete_failed">Betik silinemedi: %1$s</string>
     <string name="script_library_add_success">Betik başarıyla eklendi</string>
     <string name="script_library_add_failed">Betik eklenemedi: %s</string>
     <string name="script_library_load_failed">Betik kütüphanesi yüklenemedi</string>
@@ -1224,7 +1131,11 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">Önyükleme sırasında otomatik olarak bağlantısı kesilecek bağlama noktalarını yapılandırın</string>
-    <string name="umount_config_title">Umount Yapılandırması</string>
+    <string name="umount_config_title">Ayırma yolları</string>
+    <string name="umount_path_add">Yol ekle</string>
+    <string name="umount_path_label">Bağlama noktası yolu</string>
+    <string name="umount_path_empty">Özel yol yok</string>
+    <string name="umount_path_remove_title">Bu yol kaldırılsın mı?</string>
     <string name="umount_config_enabled">Umount\'u Etkinleştir</string>
     <string name="umount_config_enabled_summary">Önyükleme sırasında belirtilen bağlama noktalarını otomatik olarak bağlantıyı kes</string>
     <string name="umount_config_paths_label">Bağlama Noktası Yolları (satır başına bir)</string>
@@ -1269,8 +1180,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="theme_download_finalizing">Tamamlanıyor...</string>
     <string name="settings_predictive_back">Tahmin Edici Geri Hareketi</string>
     <string name="settings_predictive_back_summary">Android 14+ tahmin edici geri hareketi animasyonunu etkinleştir</string>
-    <string name="settings_expressive_motion">İfade edici hareket</string>
-    <string name="settings_expressive_motion_summary">Material 3 Expressive hareket eğrilerini kullan</string>
 
     <string name="home_device_status_battery_charging">Şarj Oluyor</string>
     <string name="home_device_status_cpu_temp">CPU Sıcaklığı</string>
@@ -1340,9 +1249,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="settings_no_results">Sonuç bulunamadı</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Klasik</string>
-    <string name="color_generation_custom">Özel</string>
-    <string name="color_generation_label">Renk Modu</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1403,7 +1309,6 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="settings_startup_sound_save_failed">Başlangıç sesi kaydedilemedi</string>
     <string name="script_library_downloaded_to">İndirilen konum: %s</string>
     <string name="script_library_download_failed">İndirme başarısız: %s</string>
-    <string name="settings_new_app_profile_update_failed">Yeni uygulama profili güncellenemedi: %s</string>
     <string name="settings_info_copy">Bilgiyi kopyalamak için basılı tutun</string>
     <string name="settings_info_copy_summary">İçeriğini kopyalamak için ana ekrandaki bilgi kartındaki bir öğeyi basılı tutun</string>
     <string name="home_info_copied">%1$s kopyalandı</string>
@@ -1448,4 +1353,108 @@ Bol şans! Ayrıca, aşağıdaki belge butonuna tıklamak kesinlikle doğru!</st
     <string name="wallpaper_preview">Önizleme</string>
     <string name="wallpaper_set_background">Arka plan olarak ayarla</string>
     <string name="wallpaper_background_set">Arka plan güncellendi</string>
+    <string name="guide_about_entry_title">Karşılama kılavuzunu yeniden göster</string>
+    <string name="guide_about_entry_summary">İlk açılış tanıtımını yeniden oynat</string>
+    <string name="mode_select_page_ota_url">OTA bağlantısından çıkar ve yamala</string>
+    <string name="mode_select_page_ota_url_summary">OTA zip dosyasından boot imajını indirip doğrudan yamalar</string>
+    <string name="patch_ota_dialog_title">OTA bağlantısından çıkar ve yamala</string>
+    <string name="patch_ota_url_label">OTA bağlantısı</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Geçerli bir http:// veya https:// bağlantısı girin</string>
+    <string name="security_biometric_summary">Bu cihazda kayıtlı güçlü bir biyometrik ile doğrulayın.</string>
+    <string name="security_biometric_title">Parmak izi doğrulaması</string>
+    <string name="security_biometric_unavailable">Güçlü biyometrik doğrulama kullanılamıyor veya kilitli. Daha sonra tekrar deneyin veya cihaz ayarlarından bir parmak izi kaydedin.</string>
+    <string name="security_credential_confirm_title">Yeni kimlik bilgisini yineleyin</string>
+    <string name="security_credential_new_title">Yeni kimlik bilgisini girin</string>
+    <string name="security_credential_next">Sonraki</string>
+    <string name="security_credential_remove_confirm">Kaldır</string>
+    <string name="security_credential_remove_title">Kaldırmak için doğrulayın</string>
+    <string name="security_credential_save">Kaydet</string>
+    <string name="security_credential_verify_title">Mevcut kimlik bilgisini doğrulayın</string>
+    <string name="settings_section_security_credentials">Kimlik bilgileri</string>
+    <string name="settings_section_security_targets">Korumalı işlemler</string>
+    <string name="security_default_method">Varsayılan kimlik doğrulama yöntemi</string>
+    <string name="security_default_method_summary">Aşağıdaki etkin her koruma hedefi için kullanılır.</string>
+    <string name="security_method_biometric">Parmak izi</string>
+    <string name="security_method_change_failed">Değiştirilmedi. Önce eşleşen kimlik bilgisini ayarlayın.</string>
+    <string name="security_method_none">Yok</string>
+    <string name="security_method_pattern">Desen</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">%1$d saniye sonra tekrar deneyin.</string>
+    <string name="security_password_unavailable">Parola durumu değişti. Bu iletişim kutusunu kapatıp tekrar deneyin.</string>
+    <string name="security_pattern_absent">Ayarlı değil.</string>
+    <string name="security_pattern_change">Deseni değiştir</string>
+    <string name="security_pattern_clear">Deseni kaldır</string>
+    <string name="security_pattern_configured">Ayarlı. Desen en az 4 noktayı birleştirir.</string>
+    <string name="security_pattern_set">Desen belirle</string>
+    <string name="security_pattern_subtitle">En az 4 noktayı birleştirin</string>
+    <string name="security_pin_absent">Ayarlı değil.</string>
+    <string name="security_pin_change">PIN\'i değiştir</string>
+    <string name="security_pin_clear">PIN\'i kaldır</string>
+    <string name="security_pin_configured">Ayarlı. PIN 4 veya 6 hanelidir.</string>
+    <string name="security_pin_set">PIN belirle</string>
+    <string name="security_pin_subtitle">4 veya 6 haneli PIN\'i girin</string>
+    <string name="security_storage_error">Kimlik doğrulama verileri okunamadı veya kaydedilemedi. Değişikliklere izin verilmiyor.</string>
+    <string name="security_target_app_start">Uygulama başlatma</string>
+    <string name="security_target_module_disable">Modül devre dışı bırakma</string>
+    <string name="security_target_module_flash">Bölüm flaşlama</string>
+    <string name="security_target_module_install">Modül kurulumu</string>
+    <string name="security_target_module_uninstall">Modül kaldırma</string>
+    <string name="security_target_protected_summary">Varsayılan yöntemle doğrular.</string>
+    <string name="security_target_reboot">Yeniden başlatma</string>
+    <string name="security_target_unprotected_summary">Doğrulama yok.</string>
+    <string name="security_unlock_action">Doğrula</string>
+    <string name="security_unlock_failed">Doğrulama başarılı olmadı. Kilidi açmak için tekrar deneyin.</string>
+    <string name="security_unlock_title">Kimliğinizi doğrulayın</string>
+    <string name="security_use_credential">PIN veya desen kullan</string>
+    <string name="backup_section_targets">Hedefler</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">İçerik</string>
+    <string name="backup_local_enabled">Yerel yedekleme</string>
+    <string name="backup_local_summary">Download/FolkPatch konumuna yaz</string>
+    <string name="backup_webdav_enabled">WebDAV yedekleme</string>
+    <string name="backup_open_folder">Yedek klasörünü aç</string>
+    <string name="backup_before_flash">Flaşlamadan önce yedekle</string>
+    <string name="backup_before_flash_summary">Flaşlamanın değiştirdiği bölümlerin ve modüllerin anlık görüntüsü</string>
+    <string name="backup_allowlist">İzin listesi</string>
+    <string name="backup_partitions">Bölümler</string>
+    <string name="backup_no_partitions">Bu cihaz önyüklenebilir bölüm sunmuyor</string>
+    <string name="backup_partition_boot_summary">Çekirdek ve ramdisk; önyükleme döngüsünden kurtarmak için gerekli</string>
+    <string name="backup_partition_init_boot_summary">Ayrı init_boot bulunan cihazlarda genel ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">Satıcı ramdiskı; bazı cihazlarda geri yüklenir</string>
+    <string name="backup_now">Şimdi yedekle</string>
+    <string name="backup_running">Yedekleniyor…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Kullanıcı adı</string>
+    <string name="backup_webdav_password">Parola</string>
+    <string name="backup_webdav_password_set">Bir parola kayıtlı</string>
+    <string name="backup_webdav_path">Yol</string>
+    <string name="backup_webdav_test">Bağlantıyı test et</string>
+    <string name="backup_webdav_testing">Test ediliyor…</string>
+    <string name="backup_webdav_test_success">Bağlantı başarılı</string>
+    <string name="backup_webdav_test_failed">Bağlantı başarısız</string>
+    <string name="backup_open_list">Yedek listesi</string>
+    <string name="backup_list_empty">Henüz yedek yok</string>
+    <string name="backup_list_loading">Yedekler aranıyor…</string>
+    <string name="backup_kind_module">Modüller</string>
+    <string name="backup_kind_allowlist">İzin listesi</string>
+    <string name="backup_kind_boot">Önyükleme imajları</string>
+    <string name="backup_target_local">Yerel</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">Etkin hedef yok</string>
+    <string name="backup_restored">%s geri yüklendi</string>
+    <string name="backup_deleted">%s silindi</string>
+    <string name="backup_delete_title">Bu yedek silinsin mi?</string>
+    <string name="backup_result">Yazılan %1$d, atlanan %2$d, başarısız %3$d</string>
+    <string name="backup_failed">Yedekleme başarısız: %s</string>
+    <string name="backup_modules">Modüller</string>
+    <string name="backup_modules_summary">Seçtiğiniz yükleyicilerden flaşlamadan önce arşivlenir</string>
+    <string name="backup_webdav_browse">Sunucuya göz at</string>
+    <string name="backup_partition_boot">Önyükleme imajı</string>
+    <string name="backup_partition_init_boot">init_boot imajı</string>
+    <string name="backup_partition_vendor_boot">Satıcı önyükleme imajı</string>
+    <string name="backup_action_restore">Geri yükle</string>
+    <string name="backup_restore_image_title">Önyükleme imajı geri yüklensin mi?</string>
+    <string name="backup_restore_image_message">%1$s geri yüklendiğinde ilgili önyükleme bölümünün üzerine yazılır.</string>
+    <string name="folk_banner_custom_info_update_failed">Modül bilgileri güncellenemedi</string>
 </resources>

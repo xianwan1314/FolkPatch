@@ -8,19 +8,42 @@ pub const APATCH_LOG_FOLDER: &str = concatcp!(WORKING_DIR, "log/");
 pub const AP_RC_PATH: &str = concatcp!(WORKING_DIR, ".aprc");
 pub const GLOBAL_NAMESPACE_FILE: &str = concatcp!(ADB_DIR, ".global_namespace_enable");
 pub const MAGIC_MOUNT_FILE: &str = concatcp!(ADB_DIR, ".magic_mount_enable");
-pub const SUCOMPAT_FILE: &str = concatcp!(WORKING_DIR, "sucompat");
+pub const FOLK_MOUNT_CONFIG: &str = concatcp!(WORKING_DIR, "folk_mount_mode");
+pub const FOLK_MOUNT_RUNTIME: &str = concatcp!(WORKING_DIR, "folk_mount_runtime.json");
 pub const HIDE_SERVICE_FILE: &str = concatcp!(WORKING_DIR, "hide_service");
-pub const HIDE_BINARY_PATH: &str = concatcp!(BINARY_DIR, "fpd");
+pub const RETIRED_FPD_PATH: &str = concatcp!(BINARY_DIR, "fpd");
 pub const UMOUNT_SERVICE_FILE: &str = concatcp!(WORKING_DIR, "umount_service");
 pub const UMOUNT_PATH_FILE: &str = concatcp!(WORKING_DIR, "UmountPATH");
+pub const UMOUNT_RESULT_FILE: &str = "/dev/.folkpatch_mount_cleanup";
 pub const UTS_SPOOF_ENABLE_FILE: &str = concatcp!(WORKING_DIR, "uts_enable");
 pub const UTS_SPOOF_CONFIG_FILE: &str = concatcp!(WORKING_DIR, "uts_config");
 pub const UTS_SPOOF_BOOT_PENDING: &str = concatcp!(WORKING_DIR, "uts_pending");
 pub const UTS_SPOOF_RETRY_FILE: &str = concatcp!(WORKING_DIR, "uts_retry");
 pub const DAEMON_PATH: &str = concatcp!(ADB_DIR, "apd");
-pub const AUTO_EXCLUDE_KNOWN_PACKAGES_FILE: &str =
-    concatcp!(WORKING_DIR, "auto_exclude_known_packages");
 pub const MANAGER_PACKAGE_FILE: &str = concatcp!(WORKING_DIR, "manager_package");
+
+// Built-in FolkZygisk engine, runtime and boot-protection state. The engine
+// itself lives under BINARY_DIR so it shares the existing root-owned tree.
+pub const ZYGISK_CONFIG_FILE: &str = concatcp!(WORKING_DIR, "zygisk.json");
+pub const ZYGISK_LOCK_FILE: &str = concatcp!(WORKING_DIR, "zygisk.lock");
+pub const ZYGISK_ENGINE_DIR: &str = concatcp!(BINARY_DIR, "folkzygisk");
+pub const ZYGISK_RUNTIME_DIR: &str = concatcp!(WORKING_DIR, ".zygisk");
+pub const ZYGISK_STATE_FILE: &str = concatcp!(ZYGISK_RUNTIME_DIR, "/state.json");
+pub const ZYGISK_BOOT_GUARD_FILE: &str = concatcp!(WORKING_DIR, "zygisk-boot.json");
+pub const STARTUP_EPOCH_FILE: &str = concatcp!(WORKING_DIR, "startup_epoch.json");
+pub const STARTUP_EPOCH_LOCK: &str = concatcp!(WORKING_DIR, "startup_epoch.lock");
+
+// Built-in Sui extension: the payload is a normal module under MODULE_DIR, while
+// apd owns its enable state, manager identity and daemon supervision.
+pub const SUI_MODULE_ID: &str = "folk-sui";
+pub const SUI_MODULE_DIR: &str = concatcp!(MODULE_DIR, "folk-sui");
+pub const SUI_STATE_DIR: &str = concatcp!(WORKING_DIR, "sui/");
+pub const SUI_STATE_FILE: &str = concatcp!(SUI_STATE_DIR, "state.json");
+pub const SUI_BOOT_MARKER: &str = concatcp!(SUI_STATE_DIR, "boot");
+pub const SUI_DAEMON_LOG: &str = concatcp!(SUI_STATE_DIR, "daemon.log");
+pub const SUI_WATCHDOG_LOCK: &str = concatcp!(SUI_STATE_DIR, "watchdog.lock");
+pub const SUI_MANAGER_IDENTITY: &str = concatcp!(SUI_STATE_DIR, "manager.json");
+pub const SUI_LOCK_FILE: &str = concatcp!(WORKING_DIR, "sui.lock");
 
 pub const PATHHIDE_DIR: &str = concatcp!(WORKING_DIR, "pathhide/");
 pub const PATHHIDE_ENABLE_FILE: &str = concatcp!(PATHHIDE_DIR, "enabled");

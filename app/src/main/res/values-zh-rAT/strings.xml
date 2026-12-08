@@ -84,8 +84,6 @@
     <string name="settings_global_namespace_mode">全域圣境领域</string>
     <string name="settings_global_namespace_mode_summary">所有祝福仪式共享同一个圣域空间</string>
     <string name="settings_clear_super_key_dialog">确定要继续施与这份神力吗？</string>
-    <string name="settings_sucompat">旧版圣光兼容</string>
-    <string name="settings_sucompat_summary">启用 path_probe 圣光探路钩，以承旧版圣者之缘</string>
     <string name="settings_selinux_hide">隐藏圣境结界修改（测试）</string>
     <string name="settings_selinux_hide_summary">隐藏圣境结界的变更，防止被凡间进程察觉（此神术可能不稳）。安全模式可令其失效。</string>
     <string name="settings_selinux_hide_warning_title">神谕警告</string>
@@ -111,7 +109,6 @@
     <string name="support_or_donate">神力支持 / 圣光捐赠</string>
 
     <string name="super_key">圣光之心</string>
-    <string name="clear_super_key">净化圣光之心</string>
     <string name="patch_set_superkey">祝祷圣光之心</string>
     <string name="home_patch_set_key_desc">灵魂之力的唯一神谕密印</string>
     <string name="home_patch_next_step">下一步神谕</string>
@@ -229,10 +226,6 @@
     <string name="su_title">圣光使者</string>
     <string name="su_selinux_via_hook">通过圣光阵穿越结界</string>
     <string name="su_pkg_excluded_label">圣光免疫</string>
-    <string name="su_batch_exclude_title">群体免疫</string>
-    <string name="su_batch_exclude_content">为全部非圣光使者施加圣光护佑,请选择一项神力</string>
-    <string name="su_exclude_btn">施加圣佑</string>
-    <string name="su_exclude_reverse_btn">解除圣佑</string>
 
     <!-- 超级用户应用操作弹窗 -->
     <string name="su_app_action_title">圣器操作</string>
@@ -246,6 +239,7 @@
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">授权日志</string>
     <string name="su_audit_log_empty">暂无授权记录</string>
+    <string name="su_audit_log_search_hint">检索圣录</string>
     <string name="su_audit_log_clear">清除日志</string>
     <string name="su_audit_log_clear_confirm">确认清除所有授权记录？</string>
     <string name="su_audit_action_grant">已授权</string>
@@ -407,21 +401,18 @@
     <string name="apm_banner_api_examples">圣光图鉴: https://picsum.photos/800/400\n凡间图库: /sdcard/Pictures/Banners</string>
     <!-- API 法门集市 -->
     <string name="apm_api_marketplace_title">API 法门集市</string>
-    <string name="apm_api_preview">圣光预览</string>
     <string name="apm_api_apply">施展法门</string>
-    <string name="apm_api_preview_title">API 法门预览</string>
     <string name="apm_api_preview_failed">圣光预览加载失败</string>
     <string name="apm_api_url_label">API 法门地址：</string>
     <string name="apm_api_apply_success">API 法门施展成功</string>
     <string name="apm_api_verifying">圣光验证中…</string>
     <string name="apm_api_retry">重新施展</string>
     <string name="apm_api_empty">暂无 API 法门</string>
+    <string name="apm_api_load_failed">取 API 法门不得</string>
     <string name="settings_banner_custom_opacity">圣光阵横幅透明度</string>
     <string name="settings_banner_custom_opacity_summary">自定义圣光阵横幅透明度，不再跟随天界背景模式</string>
     <string name="settings_banner_opacity">圣光阵横幅不透明度</string>
 
-    <string name="settings_donot_store_superkey">不在本地存储圣光之心</string>
-    <string name="settings_donot_store_superkey_summary">每次启动圣光工坊时验证圣光之心</string>
 
     <string name="mode_select_page_title">蒙恩</string>
     <string name="mode_select_page_patch_and_install">加持并蒙恩</string>
@@ -470,7 +461,6 @@
     <string name="plugin_empty">尚未祝福插件</string>
     <string name="plugin_empty_hint">将 main.lua 置于 /data/adb/plugins/&lt;id&gt;/ 即可祝福插件。</string>
     <string name="plugin_load_failed">圣光引渡失败</string>
-    <string name="plugin_manage_summary">管理轻量 Lua 圣光插件</string>
     <string name="plugin_install">祝祷插件</string>
     <string name="plugin_install_success">插件祝祷成功</string>
     <string name="plugin_install_failed">插件祝祷失败</string>
@@ -489,11 +479,6 @@
     <string name="plugin_config_saved">圣设已存</string>
     <string name="plugin_log_title">圣光输出</string>
     <string name="plugin_log_empty">暂无施行日志</string>
-    <string name="plugin_log_page_title">插件圣录</string>
-    <string name="plugin_log_all_empty">诸插件皆无日志</string>
-    <string name="plugin_log_clear">涤净日志</string>
-    <string name="plugin_log_cleared">日志已涤净</string>
-    <string name="plugin_log_export">导出日志</string>
 
     <string name="home_dialog_uninstall_title">解除祝福</string>
     
@@ -622,6 +607,7 @@
     <!-- About Screen Strings -->
     <string name="about_app_version">应用魔法等级: %s</string>
     <string name="about_github">天使书仓库</string>
+    <string name="about_docs">圣典</string>
     <string name="about_telegram_channel">天使圣堂频道</string>
 
     <string name="settings_app_dpi">天使使清晰度</string>
@@ -630,62 +616,9 @@
     <string name="dpi_confirm_message">将天使使清晰度从%1$s更改为%2$s？</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">启用内置的圣光阵挂载系统</string>
-    <string name="settings_new_app_profile_enabled">新天使使自动圣授</string>
-    <string name="settings_new_app_profile_enabled_summary">开启后，新降临的天使使会自动套用下方预设的圣授权式</string>
-    <string name="settings_new_app_profile_mode">默认圣授权式</string>
-    <string name="settings_new_app_profile_normal">凡人</string>
-    <string name="settings_new_app_profile_root">圣者</string>
-    <string name="settings_new_app_profile_exclude">驱逐</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">以圣光遮蔽Bootloader解锁状态</string>
 
-    <string name="settings_shizuku_service">Shizuku 圣泉</string>
-    <string name="settings_shizuku_service_summary">为信奉 Shizuku 的应用降下 ADB 级 API 圣光（内置圣泉，无需外物）</string>
-    <string name="settings_shizuku_service_running">Shizuku 圣泉奔涌中</string>
-    <string name="settings_shizuku_started">Shizuku 圣泉已涌动</string>
-    <string name="settings_shizuku_start_failed">Shizuku 圣泉涌动失败</string>
-    <string name="settings_shizuku_stopped">Shizuku 圣泉已平息</string>
-    <string name="settings_shizuku_stop_failed">Shizuku 圣泉平息失败</string>
-    <string name="shizuku_permission_title">是否赐福 %1$s 使用 Shizuku？</string>
-    <string name="shizuku_permission_message">该应用将通过 Shizuku 以 root 圣权调用系统 API</string>
-    <string name="shizuku_permission_allow">赐福</string>
-    <string name="shizuku_permission_allow_once">仅此一瞬</string>
-    <string name="shizuku_permission_deny">拒绝赐福</string>
-    <string name="shizuku_permission_allow_summary">永久授予访问权限</string>
-    <string name="shizuku_permission_allow_once_summary">仅此一瞬</string>
-    <string name="shizuku_permission_deny_summary">拒绝赐予访问</string>
-    <string name="shizuku_permission_binder_timeout">无法连接 Shizuku 服务，请重启服务后重试</string>
-    <string name="shizuku_management_title">Shizuku 圣权册</string>
-    <string name="shizuku_management_empty">未寻得通晓 Shizuku 之法器</string>
-    <string name="shizuku_management_unavailable">Shizuku 圣泉尚未涌动</string>
-    <string name="shizuku_management_load_failed">圣权名录载入失败</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">已赐福</string>
-    <string name="shizuku_management_denied">未赐福</string>
-    <string name="shizuku_management_update_failed">授权更新失败</string>
-    <string name="shizuku_management_root_access">圣权</string>
-    <string name="shizuku_management_allowed_title">御使 Shizuku</string>
-    <string name="shizuku_management_root_access_desc">以圣权（root）行令。关闭则降为凡尘之躯（shell，UID 2000），不得窥探受护之藏</string>
-    <string name="shizuku_management_badge_allowed">已允</string>
-    <string name="shizuku_management_badge_denied">已拒</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku 神谕日志</string>
-    <string name="shizuku_log_empty">暂无神谕日志</string>
-    <string name="shizuku_log_refresh">重览</string>
-    <string name="shizuku_log_clear">焚卷</string>
-    <string name="shizuku_log_cleared">神谕已焚</string>
-    <string name="shizuku_log_export">誊录</string>
-    <string name="shizuku_log_copy">拓印</string>
-    <string name="shizuku_log_copied">已拓印至剪贴板</string>
-    <string name="shizuku_log_source_server">神谕端日志</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">详述</string>
-    <string name="shizuku_log_level_debug">调试</string>
-    <string name="shizuku_log_level_info">神示</string>
-    <string name="shizuku_log_level_warn">警示</string>
-    <string name="shizuku_log_level_error">谬误</string>
-    <string name="shizuku_log_search_hint">检索神谕</string>
 <string name="settings_app_title">天使使名称</string>
     <string name="app_title_custom">自定义圣名</string>
     <string name="settings_custom_app_title">设置天使使名称</string>
@@ -774,21 +707,6 @@
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">星之魔法阵批量祝福</string>
-    <string name="apm_bulk_install_list_title">魔法阵列表</string>
-    <string name="apm_bulk_install_add">添加魔法阵</string>
-    <string name="apm_bulk_install_empty">未添加魔法阵</string>
-    <string name="apm_bulk_install_action">批量祝福</string>
-    <string name="apm_bulk_install_log_title">批量祝福记录</string>
-    <string name="apm_bulk_install_log_start">开始批量祝福...</string>
-    <string name="apm_bulk_install_log_installing">正在祝福 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量祝福仪式</string>
-    <string name="apm_batch_install_full_process_summary">使用完整仪式进行星之魔法阵批量祝福</string>
-    <string name="next_module">下一个魔法阵</string>
-    <string name="apm_bulk_install_log_installed">魔法阵 %s 祝福完成。</string>
-    <string name="apm_bulk_install_log_done">所有魔法仪式已完成。</string>
-    <string name="apm_bulk_install_first_use_text">这个功能允许你一次性施展多个魔法阵，属于快速施法，适合施展一些过程中没有涉及咒语咏唱的魔法阵，涉及咏唱古代咒语的请去设置启用完整仪式模式</string>
-    <string name="apm_bulk_install_remove">移除</string>
     <string name="apm_first_use_title">欢迎使用星之魔法阵</string>
     <string name="apm_first_use_text">欢迎使用星之魔法阵，这里使用的是兼容Magisk生态的魔法阵，点击右下角的按钮可以施展魔法阵，你也可以使用顶部的施法器批量施展魔法阵，还提供了一个功能一键备份全部魔法阵，但是注意这种方案不一定适用全部魔法阵，还是自己多加备份</string>
 
@@ -996,17 +914,15 @@
     <string name="profile_crop_avatar">裁切圣像</string>
     <string name="profile_restore_default">归于初始</string>
     <string name="settings_section_general_basics">圣言与更新</string>
-    <string name="settings_section_general_interface">圣光与动效</string>
     <string name="settings_section_general_root">根源神谕</string>
-    <string name="settings_section_general_mount">圣域与挂载</string>
     <string name="settings_section_general_identity">圣名标识</string>
     <string name="settings_section_general_maintenance">圣所维护</string>
     <string name="settings_section_behavior_display">圣殿首页</string>
+    <string name="settings_section_behavior_navigation">导航</string>
     <string name="settings_section_behavior_actions">圣行与安装</string>
     <string name="settings_section_function_hide">隐匿与隔离</string>
     <string name="settings_section_function_root">根源恩赐</string>
     <string name="settings_section_function_mount">圣引与解除</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">圣印认证</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">本地圣录</string>
@@ -1164,10 +1080,6 @@
     <string name="save">铭刻</string>
     <string name="test">共鸣</string>
     <string name="webdav_path_label">虚空路径 (如 /Backup)</string>
-    <string name="webdav_view_logs">查阅神谕</string>
-    <string name="webdav_backup_logs_title">投影神谕</string>
-    <string name="webdav_no_logs">暂无神谕</string>
-    <string name="webdav_clear_logs">净化</string>
     <string name="settings_enable_local_backup">开启现世留存</string>
     <string name="settings_enable_local_backup_summary">将圣物留存于现世 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">封印</string>
@@ -1191,7 +1103,7 @@
     <string name="script_library_path">圣域路径：%s</string>
     <string name="script_library_confirm_delete">确认净化此咒语？</string>
     <string name="script_library_delete_success">咒语已净化</string>
-    <string name="script_library_delete_failed">净化咒语失败</string>
+    <string name="script_library_delete_failed">净化咒语失败：%1$s</string>
     <string name="script_library_add_success">咒语添加成功</string>
     <string name="script_library_add_failed">添加咒语失败：%s</string>
     <string name="script_library_load_failed">打开咒语卷轴失败</string>
@@ -1214,7 +1126,11 @@
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">配置祷告自动卸载的神圣连接点</string>
-    <string name="umount_config_title">Umount 圣言</string>
+    <string name="umount_config_title">卸载圣径</string>
+    <string name="umount_path_add">添加圣径</string>
+    <string name="umount_path_label">挂载点路径</string>
+    <string name="umount_path_empty">暂无自定圣径</string>
+    <string name="umount_path_remove_title">移除这条圣径？</string>
     <string name="umount_config_enabled">启用 Umount</string>
     <string name="umount_config_enabled_summary">祷告自动卸载指定的神圣连接点</string>
     <string name="umount_config_paths_label">神圣连接点路径（每行一个）</string>
@@ -1259,8 +1175,6 @@
     <string name="theme_download_finalizing">圣光凝聚中...</string>
     <string name="settings_predictive_back">圣预返回手势</string>
     <string name="settings_predictive_back_summary">启用圣域 Android 14+ 的预知返回圣光动画</string>
-    <string name="settings_expressive_motion">神機動勢</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 之動勢曲線</string>
 
     <string name="home_device_status_battery_charging">圣光充能中</string>
     <string name="home_device_status_cpu_temp">神念温度</string>
@@ -1330,9 +1244,6 @@
     <string name="settings_no_results">未寻得神谕</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典</string>
-    <string name="color_generation_custom">自定义</string>
-    <string name="color_generation_label">色彩圣域</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1393,7 +1304,6 @@
     <string name="settings_startup_sound_save_failed">启圣之音铭刻失败</string>
     <string name="script_library_downloaded_to">圣典已降于：%s</string>
     <string name="script_library_download_failed">圣典降临失败：%s</string>
-    <string name="settings_new_app_profile_update_failed">新信徒圣谕更新失败：%s</string>
     <string name="settings_info_copy">长按抄录圣典信息</string>
     <string name="settings_info_copy_summary">长按主页信息栏中的条目即可抄录其内容</string>
     <string name="home_info_copied">%1$s 已抄录完毕</string>
@@ -1438,4 +1348,110 @@
     <string name="wallpaper_preview">聖光顯現</string>
     <string name="wallpaper_set_background">設為聖光背景</string>
     <string name="wallpaper_background_set">聖光背景已更</string>
+    <string name="sort_asc">升序</string>
+    <string name="sort_desc">降序</string>
+    <string name="guide_about_entry_title">再度开启圣域引导</string>
+    <string name="guide_about_entry_summary">重演初临圣域之礼</string>
+    <string name="mode_select_page_ota_url">自 OTA 圣门祈召并加持</string>
+    <string name="mode_select_page_ota_url_summary">自 OTA 圣匣祈召圣器容器并当场加持</string>
+    <string name="patch_ota_dialog_title">自 OTA 圣门祈召并加持</string>
+    <string name="patch_ota_url_label">OTA 圣门</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">请赐下有效的圣门地址（http:// 或 https://）</string>
+    <string name="security_biometric_summary">以此圣器所录之强圣印勘验。</string>
+    <string name="security_biometric_title">指纹圣印勘验</string>
+    <string name="security_biometric_unavailable">强圣印勘验不可用，或已凝止。稍后再祈，或于圣域神谕圣所中录入指纹圣印。</string>
+    <string name="security_credential_confirm_title">复述新圣契</string>
+    <string name="security_credential_new_title">输入新圣契</string>
+    <string name="security_credential_next">下一步</string>
+    <string name="security_credential_remove_confirm">涤除</string>
+    <string name="security_credential_remove_title">勘验以涤除</string>
+    <string name="security_credential_save">封存</string>
+    <string name="security_credential_verify_title">勘验当今圣契</string>
+    <string name="settings_section_security_credentials">凭据</string>
+    <string name="settings_section_security_targets">护持之举</string>
+    <string name="security_default_method">天意勘验之法</string>
+    <string name="security_default_method_summary">下方每一已唤醒之守护标的，皆用此法。</string>
+    <string name="security_method_biometric">指纹圣印</string>
+    <string name="security_method_change_failed">未更迭。请先设相合之圣契。</string>
+    <string name="security_method_none">无</string>
+    <string name="security_method_pattern">圣纹</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">%1$d 秒后再祈。</string>
+    <string name="security_password_unavailable">圣钥密语之态已变。封印此窗后再祈。</string>
+    <string name="security_pattern_absent">未设。</string>
+    <string name="security_pattern_change">更迭圣纹</string>
+    <string name="security_pattern_clear">涤除圣纹</string>
+    <string name="security_pattern_configured">已设。圣纹连接至少 4 枚圣点。</string>
+    <string name="security_pattern_set">设圣纹</string>
+    <string name="security_pattern_subtitle">连接至少 4 枚圣点</string>
+    <string name="security_pin_absent">未设。</string>
+    <string name="security_pin_change">更迭 PIN</string>
+    <string name="security_pin_clear">涤除 PIN</string>
+    <string name="security_pin_configured">已设。PIN 为 4 或 6 位。</string>
+    <string name="security_pin_set">设 PIN</string>
+    <string name="security_pin_subtitle">输入 4 或 6 位 PIN</string>
+    <string name="security_storage_error">勘验圣契无法读取，亦无法封存。禁止一切更迭。</string>
+    <string name="security_target_app_start">圣器降临</string>
+    <string name="security_target_module_disable">圣光阵封印</string>
+    <string name="security_target_module_flash">铭刻圣域分区</string>
+    <string name="security_target_module_install">圣光阵蒙恩</string>
+    <string name="security_target_module_uninstall">解除圣光阵祝福</string>
+    <string name="security_target_protected_summary">以天意之法勘验。</string>
+    <string name="security_target_reboot">神翼再生</string>
+    <string name="security_target_unprotected_summary">不予勘验。</string>
+    <string name="security_unlock_action">勘验</string>
+    <string name="security_unlock_failed">勘验未至。再祈方可解锁。</string>
+    <string name="security_unlock_title">勘验尔之身份</string>
+    <string name="security_use_credential">施用 PIN 或圣纹</string>
+    <string name="backup_section_targets">封印之所</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">封印之物</string>
+    <string name="backup_local_enabled">现世留影</string>
+    <string name="backup_local_summary">铭刻于 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">异界留影</string>
+    <string name="backup_open_folder">开启圣物匣</string>
+    <string name="backup_before_flash">献祭前先封印</string>
+    <string name="backup_before_flash_summary">献祭前将待替之圣域与圣器尽数封存</string>
+    <string name="backup_allowlist">许可圣名录</string>
+    <string name="backup_partitions">圣域</string>
+    <string name="backup_no_partitions">此圣器无可封印之启程圣域</string>
+    <string name="backup_partition_boot_summary">圣核与 ramdisk；轮回困锁时赖以归返</string>
+    <string name="backup_partition_init_boot_summary">独辟 init_boot 之圣器所用的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">神殿 ramdisk；部分圣器可复其原貌</string>
+    <string name="backup_now">即刻封印</string>
+    <string name="backup_running">正在封印…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">契约者真名</string>
+    <string name="backup_webdav_password">灵魂印记</string>
+    <string name="backup_webdav_password_set">灵魂印记已封存</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">试其通道</string>
+    <string name="backup_webdav_testing">正在共鸣…</string>
+    <string name="backup_webdav_test_success">通道共鸣成功</string>
+    <string name="backup_webdav_test_failed">通道共鸣失败</string>
+    <string name="backup_open_list">圣光记忆列表</string>
+    <string name="backup_list_empty">尚无封存</string>
+    <string name="backup_list_loading">正在回溯记忆…</string>
+    <string name="backup_kind_module">圣器</string>
+    <string name="backup_kind_allowlist">许可圣名录</string>
+    <string name="backup_kind_boot">启程圣像</string>
+    <string name="backup_target_local">现世</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">未开启任何封印之所</string>
+    <string name="backup_restored">已召回 %s</string>
+    <string name="backup_deleted">已放逐 %s</string>
+    <string name="backup_delete_title">当真放逐此封存？</string>
+    <string name="backup_result">已铭刻 %1$d，略过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">封存失败: %s</string>
+    <string name="backup_modules">圣器</string>
+    <string name="backup_modules_summary">献祭前将所选圣契尽数封存</string>
+    <string name="backup_webdav_browse">窥探异界</string>
+    <string name="backup_partition_boot">启程圣像</string>
+    <string name="backup_partition_init_boot">init_boot 圣像</string>
+    <string name="backup_partition_vendor_boot">神殿启程圣像</string>
+    <string name="backup_action_restore">复原</string>
+    <string name="backup_restore_image_title">要复原启动镜像吗？</string>
+    <string name="backup_restore_image_message">复原 %1$s 将覆盖对应的启动分区。</string>
+    <string name="folk_banner_custom_info_update_failed">模块信息更新失败</string>
 </resources>

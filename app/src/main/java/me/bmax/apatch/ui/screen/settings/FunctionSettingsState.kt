@@ -6,7 +6,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import me.bmax.apatch.APApplication
-import me.bmax.apatch.util.ShizukuServiceManager
 
 /**
  * State bundle for [FunctionSettingsScreen].
@@ -20,8 +19,6 @@ internal class FunctionSettingsState(
     val isKernelSpoofEnabled: MutableState<Boolean>,
     val kernelSpoofVersion: MutableState<String>,
     val kernelSpoofBuildTime: MutableState<String>,
-    val isUmountEnabled: MutableState<Boolean>,
-    val umountPaths: MutableState<String>,
     val isNetIsolateEnabled: MutableState<Boolean>,
     val niSelectedUids: MutableState<Set<Int>>,
     val isPathHideEnabled: MutableState<Boolean>,
@@ -32,8 +29,6 @@ internal class FunctionSettingsState(
     val selectedUids: MutableState<Set<Int>>,
     val jailbreakEnabled: MutableState<Boolean>,
     val showJailbreakSoftRebootDialog: MutableState<Boolean>,
-    val isShizukuEnabled: MutableState<Boolean>,
-    val isShizukuRunning: MutableState<Boolean>,
 )
 
 @Composable
@@ -42,8 +37,6 @@ internal fun rememberFunctionSettingsState(): FunctionSettingsState = FunctionSe
     isKernelSpoofEnabled = rememberSaveable { mutableStateOf(false) },
     kernelSpoofVersion = rememberSaveable { mutableStateOf("") },
     kernelSpoofBuildTime = rememberSaveable { mutableStateOf("") },
-    isUmountEnabled = rememberSaveable { mutableStateOf(false) },
-    umountPaths = rememberSaveable { mutableStateOf("") },
     isNetIsolateEnabled = rememberSaveable { mutableStateOf(false) },
     niSelectedUids = rememberSaveable { mutableStateOf(emptySet<Int>()) },
     isPathHideEnabled = rememberSaveable { mutableStateOf(false) },
@@ -56,6 +49,4 @@ internal fun rememberFunctionSettingsState(): FunctionSettingsState = FunctionSe
         mutableStateOf(APApplication.sharedPreferences.getBoolean("jailbreak_enabled", false))
     },
     showJailbreakSoftRebootDialog = rememberSaveable { mutableStateOf(false) },
-    isShizukuEnabled = rememberSaveable { mutableStateOf(ShizukuServiceManager.isEnabled()) },
-    isShizukuRunning = rememberSaveable { mutableStateOf(false) },
 )

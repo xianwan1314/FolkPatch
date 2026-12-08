@@ -15,22 +15,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
-import com.ramcosta.composedestinations.generated.NavGraphs
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.apApp
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.navigation.BottomBarDestination
 import me.bmax.apatch.util.AppData
-import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 import me.bmax.apatch.util.ui.HomeBottomSpacer
 import me.bmax.apatch.ui.theme.tokens.FolkType
 
 @Composable
 fun HomeScreenCircle(
     innerPadding: PaddingValues,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     kpState: APApplication.State,
     apState: APApplication.State
 ) {
@@ -60,7 +60,7 @@ fun HomeScreenCircle(
             .padding(horizontal = FolkDimens.Size16),
         verticalArrangement = Arrangement.spacedBy(FolkDimens.Size16)
     ) {
-        if (BackgroundConfig.isCustomBackgroundEnabled) {
+        if (LocalFolkWallpaperTokens.current != null) {
             Spacer(Modifier.height(FolkDimens.Size0))
         }
         
@@ -70,7 +70,7 @@ fun HomeScreenCircle(
         // Superuser and Module Cards
         val showCoreCards = kpState != APApplication.State.UNKNOWN_STATE || LocalHomeJailbreakState.current.isActive
         if (showCoreCards) {
-            LaunchedEffect(Unit) {
+            if (LocalThemePreviewSnapshot.current == null) LaunchedEffect(Unit) {
                 AppData.DataRefreshManager.ensureCountsLoaded()
             }
             
@@ -86,13 +86,7 @@ fun HomeScreenCircle(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                navigator.navigate(BottomBarDestination.SuperUser.direction) {
-                                    popUpTo(NavGraphs.root) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navigator.selectTab(BottomBarDestination.SuperUser.direction)
                             }
                             .padding(horizontal = FolkDimens.Size20, vertical = FolkDimens.Size16),
                         verticalAlignment = Alignment.CenterVertically
@@ -115,7 +109,7 @@ fun HomeScreenCircle(
                             Text(
                                 text = superuserCount.toString(),
                                 style = FolkType.Numeral,
-                                color = MaterialTheme.colorScheme.outline
+                                color = homeSupportingColor(MaterialTheme.colorScheme.outline)
                             )
                         }
                     }
@@ -126,13 +120,7 @@ fun HomeScreenCircle(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                navigator.navigate(BottomBarDestination.AModule.direction) {
-                                    popUpTo(NavGraphs.root) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
+                                navigator.selectTab(BottomBarDestination.AModule.direction)
                             }
                             .padding(horizontal = FolkDimens.Size20, vertical = FolkDimens.Size16),
                         verticalAlignment = Alignment.CenterVertically
@@ -155,7 +143,7 @@ fun HomeScreenCircle(
                             Text(
                                 text = moduleCount.toString(),
                                 style = FolkType.Numeral,
-                                color = MaterialTheme.colorScheme.outline
+                                color = homeSupportingColor(MaterialTheme.colorScheme.outline)
                             )
                         }
                     }
@@ -180,4 +168,3 @@ fun HomeScreenCircle(
         HomeBottomSpacer()
     }
 }
-

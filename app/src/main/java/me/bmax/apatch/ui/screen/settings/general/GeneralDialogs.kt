@@ -2,6 +2,10 @@
 
 package me.bmax.apatch.ui.screen.settings.general
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 
 import androidx.compose.foundation.layout.*
@@ -17,7 +21,7 @@ import androidx.core.content.edit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkDialogSurface
 import me.bmax.apatch.ui.component.SegmentedSelectableItem
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.Natives
@@ -39,7 +43,7 @@ fun ResetSUPathDialog(showDialog: MutableState<Boolean>) {
             runCatching { me.bmax.apatch.Natives.suPath() }.getOrDefault("/system/bin/su")
         }
     }
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = { showDialog.value = false },
     ) {
         Column(modifier = Modifier.padding(PaddingValues(all = FolkDimens.Size24))) {
@@ -72,12 +76,12 @@ fun ResetSUPathDialog(showDialog: MutableState<Boolean>) {
             Row(
                 modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = { showDialog.value = false }) {
+                FolkTextButton(onClick = { showDialog.value = false }) {
 
                     Text(stringResource(id = android.R.string.cancel))
                 }
 
-                Button(enabled = suPath.startsWith("/") && suPath.trim().length > 1, onClick = {
+                FolkButton(enabled = suPath.startsWith("/") && suPath.trim().length > 1, onClick = {
                     showDialog.value = false
                     val newPath = suPath.trim()
                     scope.launch {
@@ -115,7 +119,7 @@ fun CleanStorageDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    ExpressiveDialog(
+    FolkDialogSurface(
         onDismissRequest = { showDialog.value = false },
     ) {
         Column(modifier = Modifier.padding(PaddingValues(all = FolkDimens.Size24))) {
@@ -133,11 +137,11 @@ fun CleanStorageDialog(
             Row(
                 modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = { showDialog.value = false }) {
+                FolkTextButton(onClick = { showDialog.value = false }) {
                     Text(stringResource(id = android.R.string.cancel))
                 }
 
-                Button(onClick = {
+                FolkButton(onClick = {
                     showDialog.value = false
                     scope.launch {
                         val success = withContext(Dispatchers.IO) {

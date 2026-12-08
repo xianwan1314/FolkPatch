@@ -85,8 +85,6 @@
     <string name="settings_global_namespace_mode">Global namespace mode</string>
     <string name="settings_global_namespace_mode_summary">All root sessions use the global mount namespace</string>
     <string name="settings_clear_super_key_dialog">Do you really want to proceed?</string>
-    <string name="settings_sucompat">Legacy su compatibility</string>
-    <string name="settings_sucompat_summary">"Enable legacy su compatibility (for when su doesn't work)"</string>
     <string name="settings_selinux_hide">Hide SELinux modification (Test)</string>
     <string name="settings_selinux_hide_summary">"Hide SELinux changes from being detected by user processes (this feature may be unstable). Safe mode disables this feature."</string>
     <string name="settings_selinux_hide_warning_title">Warning</string>
@@ -103,10 +101,6 @@
 
     <string name="su_exclude_all_title">Exclude All</string>
     <string name="su_exclude_all_confirm">Are you sure you want to exclude all non-root apps?</string>
-    <string name="su_batch_exclude_title">Batch Exclude</string>
-    <string name="su_batch_exclude_content">Exclude injection for all non-ROOT apps, please select an action</string>
-    <string name="su_exclude_btn">Exclude</string>
-    <string name="su_exclude_reverse_btn">Reverse</string>
 
     <string name="home_learn_apatch">Learn FolkPatch</string>
     <string name="home_click_to_learn_apatch">Learn about the features of FolkPatch and how to use</string>
@@ -125,7 +119,6 @@
     <string name="support_or_donate">Support / Donate</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">Clear SuperKey</string>
     <string name="patch_set_superkey">Set SuperKey</string>
     <string name="home_patch_set_key_desc">Only credential for KernelPatch</string>
     <string name="home_patch_next_step">Next step</string>
@@ -133,9 +126,15 @@
     <string name="home_not_installed">Not installed</string>
     <string name="home_install_unknown">KernelPatch not installed</string>
     <string name="home_install_unknown_summary">Root is unavailable\nThe kernel may not be patched or flashed yet</string>
+    <string name="settings_checking_root">Checking Root access…</string>
+    <string name="settings_functions_unavailable">These features require AndroidPatch and working Root access.</string>
     <string name="home_click_to_install">Click to install</string>
     <string name="home_working">Working</string>
     <string name="home_version">Version: %s</string>
+    <string name="home_hero_version">Version</string>
+    <string name="home_hero_kernel">Kernel</string>
+    <string name="home_stats_title">Statistics</string>
+    <string name="home_stats_monitor">System monitor</string>
     <string name="home_kp_need_update">New version available</string>
     <string name="home_kp_cando_update">Update</string>
 
@@ -322,7 +321,7 @@
     <string name="settings_show_more_module_info_summary">Show module ID and size in the module list</string>
     <string name="module_sort">Sort order</string>
     <string name="module_sort_priority">Priority groups</string>
-    <string name="module_sort_group_metamodule">Meta modules</string>
+    <string name="module_sort_group_metamodule">Metamodule</string>
     <string name="module_sort_group_metamodule_summary">Modules other modules attach to</string>
     <string name="module_sort_group_zygisk">Zygisk modules</string>
     <string name="module_sort_group_zygisk_summary">Zygisk providers and modules that use them</string>
@@ -332,7 +331,7 @@
     <string name="module_sort_group_webui_summary">Modules that provide their own web interface</string>
     <string name="module_sort_group_action">Modules with actions</string>
     <string name="module_sort_group_action_summary">Modules that run a script on demand</string>
-    <string name="module_sort_enabled_first">Enabled modules first</string>
+    <string name="module_sort_enabled_first">Enabled first</string>
     <string name="module_sort_custom_order">Custom order</string>
     <string name="module_sort_custom_order_summary">Drag modules into the order you want</string>
     <string name="module_sort_reset_custom_order">Reset custom order</string>
@@ -389,6 +388,7 @@
     <string name="folk_banner_custom_info_save">Save</string>
     <string name="folk_banner_custom_info_reset">Reset</string>
     <string name="folk_banner_custom_info_saved">Module info saved for %s</string>
+    <string name="folk_banner_custom_info_update_failed">Could not update module info</string>
     <string name="folk_banner_custom_info_reset_done">Module info reset for %s</string>
     <string name="apm_banner_api_mode">API Mode</string>
     <string name="apm_banner_api_mode_summary">Use random image API or local directory for module banners</string>
@@ -406,21 +406,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\nLocal: /sdcard/Pictures/Banners</string>
     <!-- API Marketplace -->
     <string name="apm_api_marketplace_title">API Marketplace</string>
-    <string name="apm_api_preview">Preview</string>
     <string name="apm_api_apply">Apply</string>
-    <string name="apm_api_preview_title">API Preview</string>
     <string name="apm_api_preview_failed">Failed to load preview</string>
     <string name="apm_api_url_label">API URL:</string>
     <string name="apm_api_apply_success">API source applied successfully</string>
     <string name="apm_api_verifying">Verifying…</string>
     <string name="apm_api_retry">Retry</string>
     <string name="apm_api_empty">No API sources available</string>
+    <string name="apm_api_load_failed">Failed to load API sources</string>
     <string name="settings_banner_custom_opacity">Banner Opacity</string>
     <string name="settings_banner_custom_opacity_summary">Use custom opacity for banners instead of following wallpaper mode</string>
     <string name="settings_banner_opacity">Banner transparency</string>
 
-    <string name="settings_donot_store_superkey">Don\'t store SuperKey in local</string>
-    <string name="settings_donot_store_superkey_summary">Authenticate the SuperKey every time the manager starts</string>
 
 
 
@@ -471,7 +468,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="plugin_empty">No plugins installed</string>
     <string name="plugin_empty_hint">Place a main.lua under /data/adb/plugins/&lt;id&gt;/ to add one.</string>
     <string name="plugin_load_failed">Failed to load plugins</string>
-    <string name="plugin_manage_summary">Manage APD Lua plugins</string>
     <string name="plugin_install">Install plugin</string>
     <string name="plugin_install_success">Plugin installed</string>
     <string name="plugin_install_failed">Plugin installation failed</string>
@@ -490,11 +486,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="plugin_config_saved">Configuration saved</string>
     <string name="plugin_log_title">Execution Output</string>
     <string name="plugin_log_empty">No execution log yet</string>
-    <string name="plugin_log_page_title">Plugin Logs</string>
-    <string name="plugin_log_all_empty">No plugin has produced any log yet</string>
-    <string name="plugin_log_clear">Clear logs</string>
-    <string name="plugin_log_cleared">Logs cleared</string>
-    <string name="plugin_log_export">Export logs</string>
 
     <string name="home_dialog_uninstall_title">Uninstall</string>
     
@@ -629,86 +620,29 @@ Here are some possible reasons for authentication failure—please check which o
     <!-- About Screen Strings -->
     <string name="about_app_version">App Version: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">Documentation</string>
     <string name="about_telegram_channel">Telegram Channel</string>
 
     <!-- App Title Strings -->
     <string name="app_title_custom">Custom</string>
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
 
     <string name="settings_app_dpi">App DPI</string>
+    <string name="settings_page_scale">Page scale</string>
+    <string name="settings_page_scale_summary">Adjust the display scale of the app</string>
+    <string name="settings_module_description_max_lines">Module description line limit</string>
+    <string name="settings_module_description_max_lines_summary">Longer descriptions are truncated in the list</string>
+    <string name="settings_description_line_count">%1$d lines</string>
     <string name="dpi_apply_settings">Apply</string>
     <string name="dpi_confirm_title">Confirm DPI change</string>
     <string name="dpi_confirm_message">Change app DPI from %1$s to %2$s?</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">Enable the built-in module mounting system</string>
-    <string name="settings_new_app_profile_enabled">Auto-authorize New Apps</string>
-    <string name="settings_new_app_profile_enabled_summary">Apply preset authorization mode to new apps automatically</string>
-    <string name="settings_new_app_profile_mode">Default Authorization Mode</string>
-    <string name="settings_new_app_profile_normal">NO ROOT</string>
-    <string name="settings_new_app_profile_root">ROOT</string>
-    <string name="settings_new_app_profile_exclude">Exclude</string>
-    <string name="settings_new_app_profile_update_failed">New app profile update failed: %s</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">Hide Bootloader unlock status to some extent</string>
 
-    <string name="settings_shizuku_service">Shizuku Service</string>
-    <string name="settings_shizuku_service_summary">Provide ADB-level API access for apps that support Shizuku (built-in service, no third-party app required)</string>
-    <string name="settings_shizuku_service_running">Shizuku server is running</string>
-    <string name="settings_shizuku_started">Shizuku service started</string>
-    <string name="settings_shizuku_start_failed">Failed to start Shizuku service</string>
-    <string name="settings_shizuku_stopped">Shizuku service stopped</string>
-    <string name="settings_shizuku_stop_failed">Failed to stop Shizuku service</string>
-    <string name="shizuku_manage_apps">Manage authorized apps</string>
-    <string name="shizuku_management_title">Shizuku authorization</string>
-    <string name="shizuku_management_empty">No Shizuku-compatible apps found</string>
-    <string name="shizuku_management_unavailable">Shizuku service is not running</string>
-    <string name="shizuku_management_load_failed">Failed to load authorized apps</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">Allowed</string>
-    <string name="shizuku_management_denied">Not allowed</string>
-    <string name="shizuku_management_update_failed">Failed to update authorization</string>
-    <string name="shizuku_management_root_access">Root access</string>
-    <string name="shizuku_management_allowed_title">Shizuku access</string>
-    <string name="shizuku_management_root_access_desc">Run commands as root. Turn off to run as shell (UID 2000), which cannot read protected data.</string>
-    <string name="shizuku_management_badge_allowed">ALLOWED</string>
-    <string name="shizuku_management_badge_denied">DENIED</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku logs</string>
-    <string name="shizuku_log_empty">No logs</string>
-    <string name="shizuku_log_refresh">Refresh</string>
-    <string name="shizuku_log_clear">Clear logs</string>
-    <string name="shizuku_log_cleared">Logs cleared</string>
-    <string name="shizuku_log_export">Export logs</string>
-    <string name="shizuku_log_copy">Copy</string>
-    <string name="shizuku_log_copied">Copied to clipboard</string>
-    <string name="shizuku_log_source_server">Server log</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">Verbose</string>
-    <string name="shizuku_log_level_debug">Debug</string>
-    <string name="shizuku_log_level_info">Info</string>
-    <string name="shizuku_log_level_warn">Warn</string>
-    <string name="shizuku_log_level_error">Error</string>
-    <string name="shizuku_log_search_hint">Search logs</string>
-    <string name="shizuku_permission_title">Allow %1$s to use Shizuku?</string>
-    <string name="shizuku_permission_message">The app will be able to call system APIs with root privileges through Shizuku.</string>
-    <string name="shizuku_permission_allow">Allow</string>
-    <string name="shizuku_permission_allow_once">Only once</string>
-    <string name="shizuku_permission_deny">Deny</string>
-    <string name="shizuku_permission_allow_summary">Grant permanent access</string>
-    <string name="shizuku_permission_allow_once_summary">Allow only for this time</string>
-    <string name="shizuku_permission_deny_summary">Deny access</string>
-    <string name="shizuku_permission_binder_timeout">Unable to reach Shizuku service, please restart it and try again</string>
 <string name="settings_kernel_spoof">Kernel Spoof Config</string>
     <string name="settings_kernel_spoof_summary">Spoof kernel version and build time</string>
     <string name="settings_kernel_spoof_version">Kernel Version</string>
@@ -754,7 +688,11 @@ Here are some possible reasons for authentication failure—please check which o
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">Configure mount points to auto-unmount at boot</string>
-    <string name="umount_config_title">Umount Configuration</string>
+    <string name="umount_config_title">Mount cleanup paths</string>
+    <string name="umount_path_add">Add path</string>
+    <string name="umount_path_label">Mount point path</string>
+    <string name="umount_path_empty">No custom paths</string>
+    <string name="umount_path_remove_title">Remove this path?</string>
     <string name="umount_config_enabled">Enable Umount</string>
     <string name="umount_config_enabled_summary">Auto-unmount specified mount points at boot</string>
     <string name="umount_config_paths_label">Mount Point Paths (one per line)</string>
@@ -854,21 +792,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="apm_copy_list_success">Module list copied</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">System Module Bulk Install</string>
-    <string name="apm_bulk_install_list_title">Modules List</string>
-    <string name="apm_bulk_install_add">Add Modules</string>
-    <string name="apm_bulk_install_empty">No modules added</string>
-    <string name="apm_bulk_install_action">Bulk Install</string>
-    <string name="apm_bulk_install_log_title">Bulk Install Log</string>
-    <string name="apm_bulk_install_log_start">Starting bulk installation...</string>
-    <string name="apm_bulk_install_log_installing">Installing %1$s</string>
-    <string name="apm_batch_install_full_process">Complete batch install process</string>
-    <string name="apm_batch_install_full_process_summary">System module batch installation is performed using the complete process</string>
-    <string name="next_module">Next module</string>
-    <string name="apm_bulk_install_log_installed">Module %s installed.</string>
-    <string name="apm_bulk_install_log_done">All operations completed.</string>
-    <string name="apm_bulk_install_first_use_text">This feature allows you to install multiple modules at once. It is a quick install method suitable for modules that do not involve key operations during installation. For modules requiring volume key interactions, please enable the complete process install mode in settings.</string>
-    <string name="apm_bulk_install_remove">Remove</string>
     <string name="apm_first_use_title">Welcome to System Modules</string>
     <string name="apm_first_use_text">Welcome to System Modules, this uses modules compatible with the Magisk ecosystem. Click the button in the bottom right corner to install modules. You can also use the installer at the top to batch install modules. A feature to backup all modules with one click is also provided, but note that this solution may not be suitable for all modules, so you should make your own backups.</string>
 
@@ -929,6 +852,11 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="unofficial_version_message">You are using FolkPatch which is not an official app, please download the official app!</string>
     <string name="go_to_github">Go to Github</string>
     <string name="settings_save_theme">Save theme</string>
+    <string name="settings_theme_options">Theme options</string>
+    <string name="settings_theme_package">Theme package</string>
+    <string name="settings_save_theme_summary">Export your current theme as a .fpt file</string>
+    <string name="settings_import_theme_summary">Apply a theme from a .fpt file</string>
+    <string name="settings_reset_theme_summary">Restore default theme settings and clear custom media</string>
     <string name="settings_import_theme">Import theme</string>
     <string name="settings_theme_saved">Theme saved</string>
     <string name="settings_theme_imported">Theme imported</string>
@@ -1074,17 +1002,15 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="profile_avatar_fetch_failed">Couldn\'t fetch the avatar</string>
     <string name="profile_crop_avatar">Crop avatar</string>
     <string name="profile_restore_default">Restore defaults</string>
-    <string name="settings_section_general_interface">Interface &amp; Motion</string>
     <string name="settings_section_general_root">Root Behavior</string>
-    <string name="settings_section_general_mount">System &amp; Mount</string>
     <string name="settings_section_general_identity">App Identity</string>
     <string name="settings_section_general_maintenance">Maintenance</string>
     <string name="settings_section_behavior_display">Home Display</string>
+    <string name="settings_section_behavior_navigation">Navigation</string>
     <string name="settings_section_behavior_actions">Actions &amp; Install</string>
     <string name="settings_section_function_hide">Hide &amp; Isolate</string>
     <string name="settings_section_function_root">Root Features</string>
     <string name="settings_section_function_mount">Mount &amp; Umount</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">Authentication</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">Local Backup</string>
@@ -1098,7 +1024,8 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="settings_appearance_font">Font Settings</string>
     <string name="settings_appearance_font_summary">Custom font configuration</string>
     <string name="settings_appearance_theme">Theme Settings</string>
-    <string name="settings_appearance_theme_summary">Theme store, save, import and reset</string>
+    <string name="settings_appearance_theme_summary">Color, dark mode and component styles</string>
+    <string name="settings_theme_store_mode_title">Theme Store Mode</string>
     <string name="settings_theme_mode">Mode Configuration</string>
     <string name="settings_theme_mode_summary">Switch between built-in theme store and browser compatibility mode</string>
     <string name="theme_mode_builtin">Built-in Mode</string>
@@ -1190,6 +1117,8 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="my_themes_empty">No themes yet</string>
     <string name="my_themes_empty_action">Browse Theme Store</string>
     <string name="my_themes_apply">Apply Theme</string>
+    <string name="theme_preview_light">Light palette</string>
+    <string name="theme_preview_dark">Dark palette</string>
     <string name="my_themes_delete">Delete Theme</string>
     <string name="my_themes_delete_confirm">Are you sure you want to delete this theme?</string>
     <string name="my_themes_deleted">Theme deleted</string>
@@ -1292,6 +1221,7 @@ Here are some possible reasons for authentication failure—please check which o
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">Authorization Log</string>
     <string name="su_audit_log_empty">No authorization records yet</string>
+    <string name="su_audit_log_search_hint">Search log</string>
     <string name="su_audit_log_clear">Clear Log</string>
     <string name="su_audit_log_clear_confirm">Clear all authorization records?</string>
     <string name="su_audit_action_grant">Granted</string>
@@ -1363,10 +1293,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="save">Save</string>
     <string name="test">Test</string>
     <string name="webdav_path_label">Path (e.g. /Backup)</string>
-    <string name="webdav_view_logs">View Logs</string>
-    <string name="webdav_backup_logs_title">Backup Logs</string>
-    <string name="webdav_no_logs">No logs found.</string>
-    <string name="webdav_clear_logs">Clear</string>
     <string name="settings_enable_local_backup">Enable Local Backup</string>
     <string name="settings_enable_local_backup_summary">Backup modules to local storage (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">Close</string>
@@ -1388,7 +1314,7 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="script_library_path">Path: %s</string>
     <string name="script_library_confirm_delete">Confirm to delete script?</string>
     <string name="script_library_delete_success">Script deleted successfully</string>
-    <string name="script_library_delete_failed">Failed to delete script</string>
+    <string name="script_library_delete_failed">Failed to delete script: %1$s</string>
     <string name="script_library_add_success">Script added successfully</string>
     <string name="script_library_add_failed">Failed to add script: %s</string>
     <string name="script_library_load_failed">Failed to load script library</string>
@@ -1399,11 +1325,56 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="script_library_log_save_failed">Failed to save log: %s</string>
     <string name="settings_predictive_back">Predictive Back Gesture</string>
     <string name="settings_predictive_back_summary">Enable the Android 14+ predictive back gesture animation</string>
-    <string name="settings_expressive_motion">Expressive motion</string>
-    <string name="settings_expressive_motion_summary">Use the Material 3 Expressive motion curves</string>
 
-    <string name="app_title_superroot">SuperRoot</string>
     <string name="backup_failed">Backup failed: %s</string>
+    <string name="backup_section_targets">Destinations</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">Content</string>
+    <string name="backup_local_enabled">Local backup</string>
+    <string name="backup_local_summary">Write to Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV backup</string>
+    <string name="backup_open_folder">Open backup folder</string>
+    <string name="backup_before_flash">Back up before flashing</string>
+    <string name="backup_before_flash_summary">Snapshot the partitions and modules a flash replaces</string>
+    <string name="backup_modules">Modules</string>
+    <string name="backup_modules_summary">Archived before a flash from the installers you select</string>
+    <string name="backup_allowlist">Allow-list</string>
+    <string name="backup_partitions">Partitions</string>
+    <string name="backup_no_partitions">This device exposes no bootable partitions</string>
+    <string name="backup_partition_boot">Boot image</string>
+    <string name="backup_partition_boot_summary">Kernel and ramdisk; required to recover a boot loop</string>
+    <string name="backup_partition_init_boot">Init boot image</string>
+    <string name="backup_partition_init_boot_summary">Generic ramdisk on devices with a separate init_boot</string>
+    <string name="backup_partition_vendor_boot">Vendor boot image</string>
+    <string name="backup_partition_vendor_boot_summary">Vendor ramdisk; restored by some devices</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_running">Backing up…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">Username</string>
+    <string name="backup_webdav_password">Password</string>
+    <string name="backup_webdav_password_set">A password is stored</string>
+    <string name="backup_webdav_path">Path</string>
+    <string name="backup_webdav_browse">Browse server</string>
+    <string name="backup_webdav_test">Test connection</string>
+    <string name="backup_webdav_testing">Testing…</string>
+    <string name="backup_webdav_test_success">Connection succeeded</string>
+    <string name="backup_webdav_test_failed">Connection failed</string>
+    <string name="backup_open_list">Backup list</string>
+    <string name="backup_list_empty">No backups yet</string>
+    <string name="backup_list_loading">Looking for backups…</string>
+    <string name="backup_kind_module">Modules</string>
+    <string name="backup_kind_allowlist">Allow-list</string>
+    <string name="backup_kind_boot">Boot images</string>
+    <string name="backup_target_local">Local</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">No destination enabled</string>
+    <string name="backup_restored">Restored %s</string>
+    <string name="backup_deleted">Deleted %s</string>
+    <string name="backup_delete_title">Delete this backup?</string>
+    <string name="backup_action_restore">Restore</string>
+    <string name="backup_restore_image_title">Restore boot image?</string>
+    <string name="backup_restore_image_message">Restoring %1$s overwrites its boot partition.</string>
+    <string name="backup_result">Written %1$d, skipped %2$d, failed %3$d</string>
     <string name="delete_failed">Delete failed: %s</string>
     <string name="delete_remote_backup_confirm">Are you sure you want to delete the cloud backup?</string>
     <string name="delete_success">Delete successful</string>
@@ -1448,9 +1419,6 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="settings_no_results">No results found</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">Classic</string>
-    <string name="color_generation_custom">Custom</string>
-    <string name="color_generation_label">Color Mode</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1510,4 +1478,65 @@ Here are some possible reasons for authentication failure—please check which o
     <string name="wallpaper_preview">Preview</string>
     <string name="wallpaper_set_background">Set as background</string>
     <string name="wallpaper_background_set">Background updated</string>
+    <string name="sort_asc">A → Z</string>
+    <string name="sort_desc">Z → A</string>
+    <string name="module_sort_kind_zygisk" translatable="false">Zygisk</string>
+    <string name="module_sort_kind_lsposed" translatable="false">LSPosed</string>
+    <string name="module_sort_kind_webui" translatable="false">WebUI</string>
+    <string name="module_sort_kind_action" translatable="false">Action</string>
+    <string name="guide_about_entry_title">Show welcome guide again</string>
+    <string name="guide_about_entry_summary">Replay the first-launch introduction</string>
+
+    <string name="mode_select_page_ota_url">Extract and patch from an OTA URL</string>
+    <string name="mode_select_page_ota_url_summary">Download the boot image from an OTA zip and patch it directly</string>
+    <string name="patch_ota_dialog_title">Extract and patch from OTA URL</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">Enter a valid http:// or https:// URL</string>
+    <string name="security_biometric_summary">Verify with a strong biometric enrolled on this device.</string>
+    <string name="security_biometric_title">Fingerprint verification</string>
+    <string name="security_biometric_unavailable">Strong biometric verification is unavailable or locked. Try again later, or enroll a fingerprint in device settings.</string>
+    <string name="security_credential_confirm_title">Repeat the new credential</string>
+    <string name="security_credential_new_title">Enter the new credential</string>
+    <string name="security_credential_next">Next</string>
+    <string name="security_credential_remove_confirm">Remove</string>
+    <string name="security_credential_remove_title">Verify to remove</string>
+    <string name="security_credential_save">Save</string>
+    <string name="security_credential_verify_title">Verify the current credential</string>
+    <string name="settings_section_security_credentials">Credentials</string>
+    <string name="settings_section_security_targets">Protected actions</string>
+    <string name="security_default_method">Default authentication method</string>
+    <string name="security_default_method_summary">Used for each enabled protection target below.</string>
+    <string name="security_method_biometric">Fingerprint</string>
+    <string name="security_method_change_failed">Not changed. Set the matching credential first.</string>
+    <string name="security_method_none">None</string>
+    <string name="security_method_pattern">Pattern</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">Try again in %1$d seconds.</string>
+    <string name="security_password_unavailable">The password state changed. Close this dialog and try again.</string>
+    <string name="security_pattern_absent">Not set.</string>
+    <string name="security_pattern_change">Change pattern</string>
+    <string name="security_pattern_clear">Remove pattern</string>
+    <string name="security_pattern_configured">Configured. The pattern connects at least 4 dots.</string>
+    <string name="security_pattern_set">Set pattern</string>
+    <string name="security_pattern_subtitle">Connect at least 4 dots</string>
+    <string name="security_pin_absent">Not set.</string>
+    <string name="security_pin_change">Change PIN</string>
+    <string name="security_pin_clear">Remove PIN</string>
+    <string name="security_pin_configured">Configured. The PIN is 4 or 6 digits.</string>
+    <string name="security_pin_set">Set PIN</string>
+    <string name="security_pin_subtitle">Enter the 4 or 6 digit PIN</string>
+    <string name="security_storage_error">Authentication data could not be read or saved. No changes are allowed.</string>
+    <string name="security_target_app_start">App launch</string>
+    <string name="security_target_module_disable">Module disabling</string>
+    <string name="security_target_module_flash">Flash a partition</string>
+    <string name="security_target_module_install">Module installation</string>
+    <string name="security_target_module_uninstall">Module removal</string>
+    <string name="security_target_protected_summary">Verifies with the default method.</string>
+    <string name="security_target_reboot">Reboot</string>
+    <string name="security_target_unprotected_summary">No verification.</string>
+    <string name="security_unlock_action">Verify</string>
+    <string name="security_unlock_failed">Verification did not succeed. Try again to unlock.</string>
+    <string name="security_unlock_title">Verify your identity</string>
+    <string name="security_use_credential">Use PIN or pattern</string>
 </resources>

@@ -1,9 +1,10 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
 import android.content.Context
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -24,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.bmax.apatch.R
+import me.bmax.apatch.ui.theme.LocalThemePreviewSnapshot
 import me.bmax.apatch.util.installJailbreak
 import me.bmax.apatch.util.isJailbreakMode
 import me.bmax.apatch.util.isSELinuxPermissive
@@ -111,7 +113,7 @@ internal fun ProvideHomeJailbreakState(content: @Composable () -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val state = remember(context, scope) { HomeJailbreakState(context, scope) }
 
-    androidx.compose.runtime.LaunchedEffect(state, lifecycleOwner) {
+    if (LocalThemePreviewSnapshot.current == null) androidx.compose.runtime.LaunchedEffect(state, lifecycleOwner) {
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             state.refresh()
         }
@@ -124,12 +126,12 @@ internal fun ProvideHomeJailbreakState(content: @Composable () -> Unit) {
                 title = { Text(stringResource(R.string.settings_jailbreak_soft_reboot)) },
                 text = { Text(stringResource(R.string.settings_jailbreak_soft_reboot_message)) },
                 confirmButton = {
-                    TextButton(onClick = state::confirmSoftReboot) {
+                    FolkTextButton(onClick = state::confirmSoftReboot) {
                         Text(stringResource(android.R.string.ok))
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = state::dismissSoftRebootConfirmation) {
+                    FolkTextButton(onClick = state::dismissSoftRebootConfirmation) {
                         Text(stringResource(android.R.string.cancel))
                     }
                 },

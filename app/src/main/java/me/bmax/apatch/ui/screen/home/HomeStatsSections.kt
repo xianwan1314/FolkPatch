@@ -1,5 +1,6 @@
 package me.bmax.apatch.ui.screen.home
 
+import me.bmax.apatch.ui.navigation.Route
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Extension
-import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.SystemUpdate
-import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,12 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import com.ramcosta.composedestinations.generated.destinations.InstallModeSelectScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.theme.BackgroundConfig
+import me.bmax.apatch.ui.theme.listWorkingCardModeHidden
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.theme.tokens.FolkType
 import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
@@ -42,7 +43,7 @@ import me.bmax.apatch.ui.theme.tokens.LocalFolkWallpaperTokens
 internal fun StatsStatusSection(
     kpState: APApplication.State,
     apState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     showUninstallDialog: MutableState<Boolean>,
     countsAvailable: Boolean,
     superuserCount: Int,
@@ -101,7 +102,7 @@ internal fun StatsStatusSection(
 private fun StatsGridStatusCard(
     kpState: APApplication.State,
     apState: APApplication.State,
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     showUninstallDialog: MutableState<Boolean>,
     modifier: Modifier = Modifier,
 ) {
@@ -121,7 +122,7 @@ private fun StatsGridStatusCard(
     val title = when {
         jailbreak -> stringResource(R.string.settings_jailbreak_mode)
         working -> stringResource(R.string.home_working) +
-            if (BackgroundConfig.isListWorkingCardModeHidden) "😋" else ""
+            if (listWorkingCardModeHidden()) "😋" else ""
         update -> stringResource(R.string.home_kp_need_update)
         else -> stringResource(R.string.home_not_installed)
     }
@@ -136,10 +137,10 @@ private fun StatsGridStatusCard(
         else -> stringResource(R.string.home_click_to_install)
     }
     val icon = when {
-        jailbreak -> Icons.Outlined.LockOpen
-        working -> Icons.Outlined.CheckCircle
-        update -> Icons.Outlined.SystemUpdate
-        else -> Icons.Outlined.Warning
+        jailbreak -> Icons.Rounded.LockOpen
+        working -> Icons.Rounded.CheckCircle
+        update -> Icons.Rounded.SystemUpdate
+        else -> Icons.Rounded.Warning
     }
 
     TonalCard(
@@ -153,7 +154,7 @@ private fun StatsGridStatusCard(
                 working && apState == APApplication.State.ANDROIDPATCH_INSTALLED -> {
                     showUninstallDialog.value = true
                 }
-                !working -> navigator.navigate(InstallModeSelectScreenDestination)
+                !working -> navigator.navigate(Route.InstallMode)
             }
         },
     ) {

@@ -1,5 +1,8 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.ui.screen.patches.MODULE_TYPE
 
@@ -19,7 +22,6 @@ import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,10 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.InstallScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import me.bmax.apatch.R
 import me.bmax.apatch.ui.component.TonalCard
 import me.bmax.apatch.ui.component.ModuleLabel
@@ -52,10 +51,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import me.bmax.apatch.core.ui.R as CoreR
 
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
 fun RepoModuleDetailScreen(
-    navigator: DestinationsNavigator,
+    navigator: Navigator,
     moduleId: String
 ) {
     val viewModel = viewModel<RepoModuleViewModel>()
@@ -229,7 +227,7 @@ fun RepoModuleDetailScreen(
 
             // Section 4: Main download button
             item(key = "download_install") {
-                Button(
+                FolkButton(
                     onClick = {
                         val latestVersion = module.versions.firstOrNull()
                         if (latestVersion != null) {
@@ -253,7 +251,7 @@ fun RepoModuleDetailScreen(
 
     // DownloadListener - navigate to install screen after download completes
     DownloadListener(context = context, onDownloaded = { uri ->
-        navigator.navigate(InstallScreenDestination(uri, MODULE_TYPE.APM))
+        navigator.navigate(Route.Install(uri.toString(), MODULE_TYPE.APM))
     })
 }
 

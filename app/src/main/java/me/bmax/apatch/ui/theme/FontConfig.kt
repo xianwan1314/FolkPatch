@@ -49,6 +49,7 @@ object FontConfig {
     private const val KEY_FONT_MODE = "font_mode"
     private const val KEY_CUSTOM_FONT_ENABLED = "custom_font_enabled"
     private const val KEY_CUSTOM_FONT_PATH = "custom_font_path"
+    private const val KEY_DEFAULT_NORMALIZED = "font_default_normalized"
     private const val TAG = "FontConfig"
 
     var fontMode: FontMode by mutableStateOf(FontMode.SYSTEM_DEFAULT)
@@ -79,6 +80,18 @@ object FontConfig {
         fontMode = storedMode ?: if (legacyEnabled) FontMode.CUSTOM else FontMode.SYSTEM_DEFAULT
         isCustomFontEnabled = fontMode == FontMode.CUSTOM
         var needsPersist = storedMode == null
+
+        // The bundled handwriting font draws Latin and kana with a thin, uneven stroke, so the
+        // platform font is the default here as it is in the reference manager. An APP_DEFAULT
+        // inherited from the old default is reset once; picking it again stays picked.
+        if (!prefs.getBoolean(KEY_DEFAULT_NORMALIZED, false)) {
+            if (fontMode == FontMode.APP_DEFAULT) {
+                fontMode = FontMode.SYSTEM_DEFAULT
+                isCustomFontEnabled = false
+                needsPersist = true
+            }
+            prefs.edit().putBoolean(KEY_DEFAULT_NORMALIZED, true).apply()
+        }
 
         // Migration: If enabled but no filename, try to migrate from old fixed filename
         if (isCustomFontEnabled && customFontFilename == null) {
@@ -198,16 +211,18 @@ object FontConfig {
             return cachedFontFamily!!
         }
 
-        val family = when (fontMode) {
-            FontMode.APP_DEFAULT -> loadBundledFont(context)
-            FontMode.SYSTEM_DEFAULT -> FontFamily.Default
-            FontMode.CUSTOM -> loadCustomFont(context)
-        }
+        val family = resolveFontFamily(context, fontMode, customFontFilename?.let { File(context.filesDir, it) })
 
         cachedMode = fontMode
         cachedFilename = customFontFilename
         cachedFontFamily = family
         return family
+    }
+
+    internal fun resolveFontFamily(context: Context, mode: FontMode, file: File?): FontFamily = when (mode) {
+        FontMode.APP_DEFAULT -> loadBundledFont(context)
+        FontMode.SYSTEM_DEFAULT -> FontFamily.Default
+        FontMode.CUSTOM -> loadCustomFont(file)
     }
 
     private fun loadBundledFont(context: Context): FontFamily = try {
@@ -217,10 +232,8 @@ object FontConfig {
         FontFamily.Default
     }
 
-    private fun loadCustomFont(context: Context): FontFamily {
-        val filename = customFontFilename ?: return FontFamily.Default
-        val file = File(context.filesDir, filename)
-        if (!file.exists()) return FontFamily.Default
+    private fun loadCustomFont(file: File?): FontFamily {
+        if (file == null || !file.exists()) return FontFamily.Default
         return try {
             FontFamily(Typeface.createFromFile(file))
         } catch (e: Exception) {

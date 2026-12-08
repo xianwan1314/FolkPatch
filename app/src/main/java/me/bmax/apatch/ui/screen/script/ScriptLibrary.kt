@@ -1,5 +1,14 @@
 package me.bmax.apatch.ui.screen.script
 
+import me.bmax.apatch.ui.component.folk.FolkTextButton
+
+import me.bmax.apatch.ui.component.folk.FolkOutlinedButton
+
+import me.bmax.apatch.ui.component.folk.FolkButton
+
+import me.bmax.apatch.ui.component.folk.FolkIconButton
+
+import me.bmax.apatch.ui.navigation.Route
 import me.bmax.apatch.ui.component.folk.navOrigin
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import android.content.SharedPreferences
@@ -23,11 +32,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.ramcosta.composedestinations.annotation.Destination
-import com.ramcosta.composedestinations.annotation.RootGraph
-import com.ramcosta.composedestinations.generated.destinations.ScriptExecutionLogScreenDestination
-import com.ramcosta.composedestinations.generated.destinations.OnlineScriptScreenDestination
-import com.ramcosta.composedestinations.navigation.DestinationsNavigator
+import me.bmax.apatch.ui.navigation.Navigator
 import kotlinx.coroutines.launch
 import me.bmax.apatch.APApplication
 import me.bmax.apatch.R
@@ -47,9 +52,8 @@ import me.bmax.apatch.ui.component.folk.FolkStateView
 import androidx.compose.material.icons.outlined.Code
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Destination<RootGraph>(wrappers = [me.bmax.apatch.ui.navigation.NavContainerTransformWrapper::class])
 @Composable
-fun ScriptLibraryScreen(navigator: DestinationsNavigator) {
+fun ScriptLibraryScreen(navigator: Navigator) {
     val viewModel = viewModel<ScriptLibraryViewModel>()
     val snackBarHost = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
@@ -101,13 +105,13 @@ fun ScriptLibraryScreen(navigator: DestinationsNavigator) {
         title = stringResource(R.string.script_library_title),
         titleStyle = FolkTitleStyle.Flexible,
         subtitle = stringResource(R.string.script_library_subtitle),
-        onBack = { navigator.navigateUp() },
+        onBack = { navigator.popBackStack() },
         actions = {
-            IconButton(onClick = { showAddDialog = true }) {
+            FolkIconButton(onClick = { showAddDialog = true }) {
                 Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.script_library_add))
             }
-            IconButton(
-                onClick = { navigator.navigate(OnlineScriptScreenDestination) },
+            FolkIconButton(
+                onClick = { navigator.navigate(Route.OnlineScript) },
                 modifier = Modifier.navOrigin(captureBitmap = true),
             ) {
                 Icon(Icons.Outlined.Storefront, contentDescription = stringResource(R.string.online_script_title))
@@ -150,7 +154,7 @@ fun ScriptLibraryScreen(navigator: DestinationsNavigator) {
                                 expandedScriptId = if (expandedScriptId == script.id) null else script.id
                             },
                             onRun = {
-                                navigator.navigate(ScriptExecutionLogScreenDestination(script))
+                                navigator.navigate(Route.ScriptExecution(script.id))
                             },
                             onDelete = {
                                 selectedScript = script
@@ -202,7 +206,7 @@ fun ScriptLibraryScreen(navigator: DestinationsNavigator) {
                                     onExpandToggle = {
                                         expandedScriptId = if (expandedScriptId == script.id) null else script.id
                                     },
-                                    onRun = { navigator.navigate(ScriptExecutionLogScreenDestination(script)) },
+                                    onRun = { navigator.navigate(Route.ScriptExecution(script.id)) },
                                     onDelete = {
                                         selectedScript = script
                                         scope.launch {
@@ -237,7 +241,7 @@ fun ScriptLibraryScreen(navigator: DestinationsNavigator) {
                                         onExpandToggle = {
                                             expandedScriptId = if (expandedScriptId == script.id) null else script.id
                                         },
-                                        onRun = { navigator.navigate(ScriptExecutionLogScreenDestination(script)) },
+                                        onRun = { navigator.navigate(Route.ScriptExecution(script.id)) },
                                         onDelete = {
                                             selectedScript = script
                                             scope.launch {
@@ -331,7 +335,7 @@ private fun AddScriptDialog(
         title = { Text(stringResource(R.string.script_library_add_title)) },
         text = {
             Column {
-                OutlinedButton(
+                FolkOutlinedButton(
                     onClick = { showFilePicker = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -362,7 +366,7 @@ private fun AddScriptDialog(
             }
         },
         confirmButton = {
-            Button(
+            FolkButton(
                 onClick = {
                     selectedFile?.let { onConfirm(it, scriptAlias) }
                 },
@@ -373,7 +377,7 @@ private fun AddScriptDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            FolkTextButton(onClick = onDismiss) {
                 Text(stringResource(android.R.string.cancel))
             }
         }

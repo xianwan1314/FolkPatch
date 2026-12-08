@@ -32,11 +32,12 @@ import me.bmax.apatch.util.Version
 import me.bmax.apatch.util.getSafeDownloadsDir
 import me.bmax.apatch.util.copyAndClose
 import me.bmax.apatch.util.copyAndCloseOut
+import me.bmax.apatch.data.backup.BackupKind
+import me.bmax.apatch.data.backup.PreFlashBackup
 import me.bmax.apatch.util.createRootShellSafe
 import me.bmax.apatch.util.inputStream
 import me.bmax.apatch.util.shellForResult
 import me.bmax.apatch.util.writeTo
-import me.bmax.apatch.util.clearJailbreakMarker
 import org.ini4j.Ini
 import java.io.BufferedReader
 import java.io.File
@@ -44,14 +45,11 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStreamReader
 import java.io.StringReader
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 import me.bmax.apatch.util.getFileNameFromUri
-import me.bmax.apatch.util.ModuleBackupUtils
 import me.bmax.apatch.util.SafeUriResolver
 import me.bmax.apatch.ui.screen.patches.selectedKPImg
+import me.bmax.apatch.ui.screen.patches.selectedOtaUrl
 import me.bmax.apatch.ui.screen.patches.selectedBootImage
 
 private const val TAG = "PatchViewModel"
@@ -342,6 +340,9 @@ class PatchesViewModel : ViewModel() {
             if (entryMode != PatchMode.UNPATCH) {
                 parseKpimg()
             }
+            if (entryMode == PatchMode.PATCH_ONLY && selectedOtaUrl != null && kimgInfo.banner.isEmpty()) {
+                extractBootFromOta(selectedOtaUrl!!)
+            }
             if (entryMode == PatchMode.PATCH_AND_INSTALL || entryMode == PatchMode.UNPATCH || entryMode == PatchMode.INSTALL_TO_NEXT_SLOT) {
                 extractAndParseBootimg(entryMode)
             }
@@ -353,6 +354,59 @@ class PatchesViewModel : ViewModel() {
             return false
         } finally {
             running = false
+        }
+    }
+
+    // kptools dump-ota pulls the boot partition straight out of a remote OTA zip.
+    private fun extractBootFromOta(url: String) {
+        patching = true
+        patchLog = ""
+        try {
+            val out = srcBoot.path
+            val cmd = listOf(
+                File(patchDir, "kptools").absolutePath, "dump-ota",
+                "-p", "boot", "-o", out, "-t", "15", "--", url,
+            )
+            // dump-ota redraws its progress line with CR; republishing every line would
+            // recompose the log panel faster than it can scroll, so throttle to 200 ms.
+            val log = StringBuilder("Extracting boot image from OTA URL...\n")
+            var lastFlush = 0L
+            fun publish(line: String) {
+                log.append(line).append('\n')
+                val now = System.currentTimeMillis()
+                if (now - lastFlush >= 200L) {
+                    lastFlush = now
+                    patchLog = log.toString()
+                }
+            }
+            Log.i(TAG, "dump-ota: $url")
+            val process = ProcessBuilder(cmd)
+                .directory(File(patchDir.path))
+                .redirectErrorStream(true)
+                .start()
+            try {
+                BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                    var line: String?
+                    while (reader.readLine().also { line = it } != null) {
+                        publish(line!!)
+                    }
+                }
+                val exitCode = process.waitFor()
+                if (exitCode == 0 && srcBoot.exists() && srcBoot.length() > 0) {
+                    selectedOtaUrl = null
+                    parseBootimg(out)
+                } else {
+                    error = "OTA extraction failed (exit code $exitCode)\n"
+                }
+            } finally {
+                if (process.isAlive) process.destroy()
+                patchLog = log.toString()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "OTA extraction failed", e)
+            error = "OTA extraction failed: ${e.message}\n"
+        } finally {
+            patching = false
         }
     }
 
@@ -385,22 +439,6 @@ class PatchesViewModel : ViewModel() {
                     }
                 } catch (e: IOException) {
                     Log.e(TAG, "Copy kpm error: $e")
-                }
-
-                // Auto Backup Logic
-                val originalFileName = getFileNameFromUri(apApp, uri)
-                launch(Dispatchers.IO) {
-                     val result = ModuleBackupUtils.autoBackupModule(
-                        apApp,
-                        kpmFile,
-                        originalFileName,
-                        "KPM"
-                    )
-                    if (result != null && !result.startsWith("Duplicate")) {
-                        Log.e(TAG, "KPM Auto backup failed: $result")
-                    } else {
-                        Log.d(TAG, "KPM Auto backup success")
-                    }
                 }
 
                 val result = shellForResult(
@@ -537,28 +575,13 @@ class PatchesViewModel : ViewModel() {
                     patchLog += "\n"
                 }
             }
-            // Auto Backup Boot
-            val prefs = APApplication.sharedPreferences
-            if (prefs.getBoolean("auto_backup_boot", false)) {
+            if (mode != PatchMode.RESTORE) {
                 logs.add("****************************")
-                logs.add(" Backing up boot image...")
-                try {
-                    val backupDir = File("/storage/emulated/0/Download/FolkPatch/BootBackups/")
-                    if (!backupDir.exists()) {
-                        backupDir.mkdirs()
-                    }
-                    val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    val backupFile = File(backupDir, "boot_backup_$timestamp.img")
-                    srcBoot.inputStream().use { input ->
-                        backupFile.outputStream().use { output ->
-                            input.copyTo(output)
-                        }
-                    }
-                    logs.add(" Boot image backed up to ${backupFile.absolutePath}")
-                } catch (e: Exception) {
-                    logs.add(" Backup failed: ${e.message}")
-                    Log.e(TAG, "Backup failed", e)
-                }
+                PreFlashBackup().run(
+                    kinds = setOf(BackupKind.BOOT),
+                    extraPartitions = setOfNotNull(bootDev.substringAfterLast('/').takeIf(String::isNotEmpty)),
+                    onLog = { logs.add(it) },
+                )
             }
 
             if (mode == PatchMode.RESTORE) {
@@ -695,7 +718,6 @@ class PatchesViewModel : ViewModel() {
                 logs.add("- Reboot to finish the installation...")
                 needReboot = true
                 APApplication.markNeedReboot()
-                clearJailbreakMarker()
             } else if (mode == PatchMode.INSTALL_TO_NEXT_SLOT) {
                 logs.add("- Connecting boot hal...")
                 val bootctlStatus = getShell().newJob().add(
@@ -741,7 +763,6 @@ class PatchesViewModel : ViewModel() {
                 logs.add("- Reboot to finish the installation...")
                 needReboot = true
                 APApplication.markNeedReboot()
-                clearJailbreakMarker()
             } else if (mode == PatchMode.PATCH_ONLY) {
                 val newBootFile = patchDir.getChildFile("new-boot.img")
                 if (!newBootFile.exists()) {

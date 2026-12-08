@@ -83,8 +83,6 @@
     <string name="settings_global_namespace_mode">共用备料区</string>
     <string name="settings_global_namespace_mode_summary">大家伙用同一块地儿备料</string>
     <string name="settings_clear_super_key_dialog">大厨，真要继续干？</string>
-    <string name="settings_sucompat">旧版 su 菜谱兼容</string>
-    <string name="settings_sucompat_summary">启用 path_probe 后厨探路钩，就能兼容旧版 su 菜谱</string>
     <string name="settings_selinux_hide">隐藏卫生检查记录（测试）</string>
     <string name="settings_selinux_hide_summary">把后厨的整改记录藏起来，不让食客进程看到（这做法可能不稳）。安全模式会暂停这招。</string>
     <string name="settings_selinux_hide_warning_title">大厨警告</string>
@@ -117,7 +115,6 @@
     <string name="support_or_donate">支持 / 打赏</string>
 
     <string name="super_key">传世秘方</string>
-    <string name="clear_super_key">销毁传世秘方</string>
     <string name="patch_set_superkey">设置传世秘方</string>
     <string name="home_patch_set_key_desc">KernelPatch 的唯一烹饪凭证</string>
     <string name="home_patch_next_step">下一步烹饪</string>
@@ -238,10 +235,6 @@
     <string name="su_title">首席大厨</string>
     <string name="su_selinux_via_hook">通过后门绕过</string>
     <string name="su_pkg_excluded_label">排除</string>
-    <string name="su_batch_exclude_title">批量排除</string>
-    <string name="su_batch_exclude_content">为全部非大厨权限餐厅软件排除注入,请选择一个烹饪操作</string>
-    <string name="su_exclude_btn">排除</string>
-    <string name="su_exclude_reverse_btn">反排除</string>
     <string name="su_pkg_excluded_setting_title">排除修改</string>
     <string name="su_pkg_excluded_setting_summary">启用此选项将允许 FolkPatch 恢复此餐厅招牌菜修改的任何菜谱。</string>
     <string name="su_pkg_root_setting_title">首席大厨权限</string>
@@ -396,21 +389,18 @@
     <string name="apm_banner_api_examples">图库: https://picsum.photos/800/400\n食材: /sdcard/Pictures/Banners</string>
     <!-- API 配菜市场 -->
     <string name="apm_api_marketplace_title">API 配菜市场</string>
-    <string name="apm_api_preview">试菜</string>
     <string name="apm_api_apply">上菜</string>
-    <string name="apm_api_preview_title">API 试菜</string>
     <string name="apm_api_preview_failed">试菜失败</string>
     <string name="apm_api_url_label">API 地址：</string>
     <string name="apm_api_apply_success">API 配菜已上桌</string>
     <string name="apm_api_verifying">尝菜中…</string>
     <string name="apm_api_retry">重新配菜</string>
     <string name="apm_api_empty">暂无 API 配菜</string>
+    <string name="apm_api_load_failed">加载 API 配菜失败</string>
     <string name="settings_banner_custom_opacity">横幅透明度</string>
     <string name="settings_banner_custom_opacity_summary">自定义横幅透明度，不再跟随壁纸模式</string>
     <string name="settings_banner_opacity">横幅不透明度</string>
 
-    <string name="settings_donot_store_superkey">不在本地存储传世秘方</string>
-    <string name="settings_donot_store_superkey_summary">每次启动管理器时验证传世秘方</string>
 
     <string name="mode_select_page_title">烹饪</string>
     <string name="mode_select_page_patch_and_install">烹饪并上菜</string>
@@ -461,7 +451,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="plugin_empty">菜单上还没有插件</string>
     <string name="plugin_empty_hint">将 main.lua 放入 /data/adb/plugins/&lt;id&gt;/ 即可上架新菜。</string>
     <string name="plugin_load_failed">菜单加载失败</string>
-    <string name="plugin_manage_summary">管理轻量 Lua 调味插件</string>
     <string name="plugin_install">上架插件</string>
     <string name="plugin_install_success">插件已上架</string>
     <string name="plugin_install_failed">插件上架失败</string>
@@ -480,11 +469,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="plugin_config_saved">调味完成</string>
     <string name="plugin_log_title">烹饪日志</string>
     <string name="plugin_log_empty">暂无烹饪记录</string>
-    <string name="plugin_log_page_title">插件日志</string>
-    <string name="plugin_log_all_empty">所有插件都还没开过火</string>
-    <string name="plugin_log_clear">清空日志</string>
-    <string name="plugin_log_cleared">日志已清空</string>
-    <string name="plugin_log_export">导出日志</string>
 
     <string name="home_dialog_uninstall_title">撤下菜品</string>
 
@@ -613,6 +597,7 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <!-- About Screen Strings -->
     <string name="about_app_version">店里的版本: %s</string>
     <string name="about_github">代码仓库</string>
+    <string name="about_docs">菜单</string>
     <string name="about_telegram_channel">Telegram 频道</string>
 
     <string name="settings_app_dpi">软件 DPI</string>
@@ -621,62 +606,9 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="dpi_confirm_message">将软件DPI从%1$s更改为%2$s？</string>
     <string name="settings_magic_mount">Folk Mount API</string>
     <string name="settings_magic_mount_summary">启用招牌菜挂载系统</string>
-    <string name="settings_new_app_profile_enabled">新菜自动入味</string>
-    <string name="settings_new_app_profile_enabled_summary">开启后，新菜会自动套用下方预设的调味模式</string>
-    <string name="settings_new_app_profile_mode">默认调味模式</string>
-    <string name="settings_new_app_profile_normal">家常</string>
-    <string name="settings_new_app_profile_root">招牌</string>
-    <string name="settings_new_app_profile_exclude">退菜</string>
     <string name="settings_hide_service">FolkPatch Hide</string>
     <string name="settings_hide_service_summary">把Bootloader解锁状态藏起来呗</string>
 
-    <string name="settings_shizuku_service">Shizuku 服务</string>
-    <string name="settings_shizuku_service_summary">给支持 Shizuku 的应用端上 ADB 级 API 这盘菜（自家厨房出品，不用去别家点菜）</string>
-    <string name="settings_shizuku_service_running">Shizuku 正在锅里咕嘟咕嘟</string>
-    <string name="settings_shizuku_started">Shizuku 开火啦</string>
-    <string name="settings_shizuku_start_failed">Shizuku 没点着火</string>
-    <string name="settings_shizuku_stopped">Shizuku 关火啦</string>
-    <string name="settings_shizuku_stop_failed">Shizuku 火关不掉</string>
-    <string name="shizuku_permission_title">让 %1$s 尝尝 Shizuku 的菜？</string>
-    <string name="shizuku_permission_message">这应用要通过 Shizuku 拿 root 大勺炒系统 API 的菜</string>
-    <string name="shizuku_permission_allow">上菜</string>
-    <string name="shizuku_permission_allow_once">只尝一口</string>
-    <string name="shizuku_permission_deny">撤菜</string>
-    <string name="shizuku_permission_allow_summary">永久让用</string>
-    <string name="shizuku_permission_allow_once_summary">就这顿让用</string>
-    <string name="shizuku_permission_deny_summary">不让用了哈</string>
-    <string name="shizuku_permission_binder_timeout">连不上 Shizuku 服务，重新开一下服务再试哈</string>
-    <string name="shizuku_management_title">Shizuku 授权菜单</string>
-    <string name="shizuku_management_empty">没找到会做 Shizuku 菜的店哈</string>
-    <string name="shizuku_management_unavailable">Shizuku 厨房还没开火哈</string>
-    <string name="shizuku_management_load_failed">授权菜单加载失败哈</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">可上菜</string>
-    <string name="shizuku_management_denied">不上菜</string>
-    <string name="shizuku_management_update_failed">授权没更新成哈</string>
-    <string name="shizuku_management_root_access">大厨权限</string>
-    <string name="shizuku_management_allowed_title">Shizuku 后厨通行</string>
-    <string name="shizuku_management_root_access_desc">以大厨（root）身份掌勺。关火就降成帮厨（shell，UID 2000），尝不到私房菜哈</string>
-    <string name="shizuku_management_badge_allowed">可上菜</string>
-    <string name="shizuku_management_badge_denied">不上菜</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku 烹饪日志</string>
-    <string name="shizuku_log_empty">暂无烹饪记录</string>
-    <string name="shizuku_log_refresh">重烹</string>
-    <string name="shizuku_log_clear">清灶</string>
-    <string name="shizuku_log_cleared">灶台已净</string>
-    <string name="shizuku_log_export">装盘</string>
-    <string name="shizuku_log_copy">抄录</string>
-    <string name="shizuku_log_copied">已抄录至剪贴板</string>
-    <string name="shizuku_log_source_server">后厨日志</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">详尽</string>
-    <string name="shizuku_log_level_debug">调试</string>
-    <string name="shizuku_log_level_info">情报</string>
-    <string name="shizuku_log_level_warn">警告</string>
-    <string name="shizuku_log_level_error">焦糊</string>
-    <string name="shizuku_log_search_hint">翻找记录</string>
 <string name="settings_app_title">软件名</string>
     <string name="app_title_custom">自个儿起</string>
     <string name="settings_custom_app_title">设置软件名</string>
@@ -775,21 +707,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">招牌菜批量烹饪</string>
-    <string name="apm_bulk_install_list_title">招牌菜列表</string>
-    <string name="apm_bulk_install_add">添加招牌菜</string>
-    <string name="apm_bulk_install_empty">未添加招牌菜</string>
-    <string name="apm_bulk_install_action">批量烹饪</string>
-    <string name="apm_bulk_install_log_title">批量烹饪日志</string>
-    <string name="apm_bulk_install_log_start">开始批量烹饪...</string>
-    <string name="apm_bulk_install_log_installing">正在烹饪 %1$s</string>
-    <string name="apm_batch_install_full_process">完整批量烹饪流程</string>
-    <string name="apm_batch_install_full_process_summary">使用完整流程进行招牌菜批量烹饪</string>
-    <string name="next_module">下一道招牌菜</string>
-    <string name="apm_bulk_install_log_installed">招牌菜 %s 烹饪完成。</string>
-    <string name="apm_bulk_install_log_done">所有烹饪操作已完成。</string>
-    <string name="apm_bulk_install_first_use_text">这个功能允许你一次性烹饪多道招牌菜,属于快速烹饪,适合烹饪一些过程中没有涉及按键操作的招牌菜,涉及点按音量键等操作的请去烹饪设置启用完整流程烹饪模式</string>
-    <string name="apm_bulk_install_remove">撤菜</string>
     <string name="apm_first_use_title">欢迎使用招牌菜</string>
     <string name="apm_first_use_text">欢迎使用招牌菜，这里使用的是兼容 Magisk 生态的招牌菜，点击右下角的按钮可以烹饪招牌菜，你也可以使用顶部的烹饪器批量烹饪招牌菜，还提供了一个功能一键备份全部招牌菜，但是注意这种方案不一定适用全部招牌菜，还是自己多加备份</string>
 
@@ -983,17 +900,15 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="profile_crop_avatar">裁剪招牌头像</string>
     <string name="profile_restore_default">恢复原味</string>
     <string name="settings_section_general_basics">方言与菜谱</string>
-    <string name="settings_section_general_interface">装潢与动效</string>
     <string name="settings_section_general_root">后厨规矩</string>
-    <string name="settings_section_general_mount">备料与摆盘</string>
     <string name="settings_section_general_identity">招牌标识</string>
     <string name="settings_section_general_maintenance">后厨打理</string>
     <string name="settings_section_behavior_display">门面展示</string>
+    <string name="settings_section_behavior_navigation">导航与摆盘</string>
     <string name="settings_section_behavior_actions">操作与上菜</string>
     <string name="settings_section_function_hide">藏料与隔离</string>
     <string name="settings_section_function_root">后厨功能</string>
     <string name="settings_section_function_mount">上菜与撤盘</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">身份核验</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">本地留份</string>
@@ -1106,6 +1021,7 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">授权日志</string>
     <string name="su_audit_log_empty">暂无授权记录</string>
+    <string name="su_audit_log_search_hint">翻翻账本</string>
     <string name="su_audit_log_clear">清除日志</string>
     <string name="su_audit_log_clear_confirm">确认清除所有授权记录？</string>
     <string name="su_audit_action_grant">已授权</string>
@@ -1176,10 +1092,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="save">保存</string>
     <string name="test">测试</string>
     <string name="webdav_path_label">路径 (例如 /Backup)</string>
-    <string name="webdav_view_logs">查看留份记录</string>
-    <string name="webdav_backup_logs_title">留份记录</string>
-    <string name="webdav_no_logs">暂无留份记录</string>
-    <string name="webdav_clear_logs">清空记录</string>
     <string name="settings_enable_local_backup">启用本地留份</string>
     <string name="settings_enable_local_backup_summary">将招牌菜留份到本地储物柜 (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">关闭</string>
@@ -1198,7 +1110,7 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="script_library_path">路径：%s</string>
     <string name="script_library_confirm_delete">确认删除菜谱？</string>
     <string name="script_library_delete_success">菜谱删除成功</string>
-    <string name="script_library_delete_failed">删除菜谱失败</string>
+    <string name="script_library_delete_failed">删除菜谱失败：%1$s</string>
     <string name="script_library_add_success">菜谱添加成功</string>
     <string name="script_library_add_failed">添加菜谱失败：%s</string>
     <string name="script_library_load_failed">加载菜谱库失败</string>
@@ -1213,7 +1125,11 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">配置开炉自动撤回的摆盘位置</string>
-    <string name="umount_config_title">Umount 食谱</string>
+    <string name="umount_config_title">卸载食谱路径</string>
+    <string name="umount_path_add">添加路径</string>
+    <string name="umount_path_label">挂载点路径</string>
+    <string name="umount_path_empty">食谱中暂无路径</string>
+    <string name="umount_path_remove_title">移除这条路径？</string>
     <string name="umount_config_enabled">启用 Umount</string>
     <string name="umount_config_enabled_summary">开炉自动撤回指定的摆盘位置</string>
     <string name="umount_config_paths_label">摆盘位置路径（每行一个）</string>
@@ -1258,8 +1174,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="theme_download_finalizing">准备上菜...</string>
     <string name="settings_predictive_back">预测性返回手势</string>
     <string name="settings_predictive_back_summary">启用 Android 14+ 的预测性返回手势动画</string>
-    <string name="settings_expressive_motion">火候動勢</string>
-    <string name="settings_expressive_motion_summary">使用 Material 3 Expressive 的火候曲線</string>
 
     <string name="home_device_status_battery_charging">烤箱加热中</string>
     <string name="home_device_status_cpu_temp">灶台温度</string>
@@ -1328,9 +1242,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="settings_no_results">莫得这个菜谱</string>
 
     <!-- 色彩生成 -->
-    <string name="color_generation_classic">经典配方</string>
-    <string name="color_generation_custom">自选配方</string>
-    <string name="color_generation_label">色彩火候</string>
 
     <!-- 色彩标准 -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1391,7 +1302,6 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="settings_startup_sound_save_failed">开灶音效保存失败</string>
     <string name="script_library_downloaded_to">已出锅到：%s</string>
     <string name="script_library_download_failed">下载翻车了：%s</string>
-    <string name="settings_new_app_profile_update_failed">新菜品配置更新翻车了：%s</string>
     <string name="settings_info_copy">长按复制菜谱信息</string>
     <string name="settings_info_copy_summary">长按后厨首页信息栏中的条目即可复制其内容</string>
     <string name="home_info_copied">%1$s 已复制</string>
@@ -1436,4 +1346,110 @@ KernelPatch 这道菜需要用 boot 主料来烹饪。
     <string name="wallpaper_preview">試味</string>
     <string name="wallpaper_set_background">擺上背景</string>
     <string name="wallpaper_background_set">背景已換盤</string>
+    <string name="sort_asc">升序</string>
+    <string name="sort_desc">降序</string>
+    <string name="guide_about_entry_title">再看一遍开业介绍</string>
+    <string name="guide_about_entry_summary">重播开张那天的介绍</string>
+    <string name="mode_select_page_ota_url">从 OTA 链接取货并烹饪</string>
+    <string name="mode_select_page_ota_url_summary">从 OTA 包裹采购食材，现场直接烹饪</string>
+    <string name="patch_ota_dialog_title">从 OTA 链接取货并烹饪</string>
+    <string name="patch_ota_url_label">OTA 链接</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">地址不对劲，要 http:// 或 https:// 开头的</string>
+    <string name="security_biometric_summary">拿这灶具上录过的硬指纹来验。</string>
+    <string name="security_biometric_title">指纹验明</string>
+    <string name="security_biometric_unavailable">硬指纹验不了，要么锁上了。待会儿再试，要么去灶具设置里录个指纹。</string>
+    <string name="security_credential_confirm_title">再写一遍新牌子</string>
+    <string name="security_credential_new_title">写上新牌子</string>
+    <string name="security_credential_next">下一道</string>
+    <string name="security_credential_remove_confirm">撤了</string>
+    <string name="security_credential_remove_title">验一下才能撤</string>
+    <string name="security_credential_save">存好</string>
+    <string name="security_credential_verify_title">验一下眼下这块牌子</string>
+    <string name="settings_section_security_credentials">通行凭证</string>
+    <string name="settings_section_security_targets">受保操作</string>
+    <string name="security_default_method">照旧的验法</string>
+    <string name="security_default_method_summary">底下每个开着的看家目标都使这法子。</string>
+    <string name="security_method_biometric">指纹</string>
+    <string name="security_method_change_failed">没换成。先把对得上的牌子弄上。</string>
+    <string name="security_method_none">不要</string>
+    <string name="security_method_pattern">花样</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">%1$d 秒后再试。</string>
+    <string name="security_password_unavailable">暗号状态变过。把这弹窗关了再试。</string>
+    <string name="security_pattern_absent">还没设。</string>
+    <string name="security_pattern_change">换花样</string>
+    <string name="security_pattern_clear">撤了花样</string>
+    <string name="security_pattern_configured">设好了。花样至少连上 4 个点。</string>
+    <string name="security_pattern_set">设花样</string>
+    <string name="security_pattern_subtitle">至少连上 4 个点</string>
+    <string name="security_pin_absent">还没设。</string>
+    <string name="security_pin_change">换 PIN</string>
+    <string name="security_pin_clear">撤了 PIN</string>
+    <string name="security_pin_configured">设好了。PIN 就 4 位或者 6 位。</string>
+    <string name="security_pin_set">设 PIN</string>
+    <string name="security_pin_subtitle">输 4 位或 6 位 PIN</string>
+    <string name="security_storage_error">验明正身的数据读不出来，也存不进去。这会儿啥都不许改。</string>
+    <string name="security_target_app_start">开灶</string>
+    <string name="security_target_module_disable">封招牌菜</string>
+    <string name="security_target_module_flash">刷分区</string>
+    <string name="security_target_module_install">挂招牌菜</string>
+    <string name="security_target_module_uninstall">撤招牌菜</string>
+    <string name="security_target_protected_summary">拿照旧法子验。</string>
+    <string name="security_target_reboot">重新开火</string>
+    <string name="security_target_unprotected_summary">不验。</string>
+    <string name="security_unlock_action">验一下</string>
+    <string name="security_unlock_failed">没验过。再试一把就开张。</string>
+    <string name="security_unlock_title">验明正身</string>
+    <string name="security_use_credential">使 PIN 或花样</string>
+    <string name="backup_section_targets">留份去处</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">留份内容</string>
+    <string name="backup_local_enabled">本地留份</string>
+    <string name="backup_local_summary">写入 Download/FolkPatch</string>
+    <string name="backup_webdav_enabled">WebDAV 留份</string>
+    <string name="backup_open_folder">打开留份柜</string>
+    <string name="backup_before_flash">下锅前先留份</string>
+    <string name="backup_before_flash_summary">下锅前把要被换掉的食材和配料留一份</string>
+    <string name="backup_allowlist">白名单</string>
+    <string name="backup_partitions">分区</string>
+    <string name="backup_no_partitions">这台设备没有可留份的启动分区</string>
+    <string name="backup_partition_boot_summary">内核和 ramdisk；起锅失败时靠它回锅</string>
+    <string name="backup_partition_init_boot_summary">有独立 init_boot 的设备的通用 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">厂商 ramdisk；部分设备会还原它</string>
+    <string name="backup_now">现在留份</string>
+    <string name="backup_running">正在留份…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">账号</string>
+    <string name="backup_webdav_password">钥匙</string>
+    <string name="backup_webdav_password_set">钥匙已存好</string>
+    <string name="backup_webdav_path">路径</string>
+    <string name="backup_webdav_test">测试仓库连接</string>
+    <string name="backup_webdav_testing">正在试菜…</string>
+    <string name="backup_webdav_test_success">仓库连接正常</string>
+    <string name="backup_webdav_test_failed">仓库连接失败</string>
+    <string name="backup_open_list">留份列表</string>
+    <string name="backup_list_empty">还没有留份</string>
+    <string name="backup_list_loading">正在翻找留份…</string>
+    <string name="backup_kind_module">模块</string>
+    <string name="backup_kind_allowlist">白名单</string>
+    <string name="backup_kind_boot">启动镜像</string>
+    <string name="backup_target_local">本地</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">没有开启任何留份去处</string>
+    <string name="backup_restored">已回锅 %s</string>
+    <string name="backup_deleted">已倒掉 %s</string>
+    <string name="backup_delete_title">要倒掉这份留样吗？</string>
+    <string name="backup_result">已留 %1$d，跳过 %2$d，失败 %3$d</string>
+    <string name="backup_failed">留份失败: %s</string>
+    <string name="backup_modules">配料</string>
+    <string name="backup_modules_summary">下锅前把选中的食材留一份</string>
+    <string name="backup_webdav_browse">看看仓库</string>
+    <string name="backup_partition_boot">启动镜像</string>
+    <string name="backup_partition_init_boot">init_boot 镜像</string>
+    <string name="backup_partition_vendor_boot">厂商启动镜像</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_restore_image_title">恢复启动镜像？</string>
+    <string name="backup_restore_image_message">恢复 %1$s 将覆盖对应的启动分区。</string>
+    <string name="folk_banner_custom_info_update_failed">无法更新模块信息</string>
 </resources>

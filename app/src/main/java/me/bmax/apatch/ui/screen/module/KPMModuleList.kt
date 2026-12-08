@@ -1,5 +1,7 @@
 package me.bmax.apatch.ui.screen.module
 
+import me.bmax.apatch.ui.component.folk.FolkButton
+
 import me.bmax.apatch.ui.theme.tokens.FolkDimens
 import me.bmax.apatch.util.ui.showToast
 import androidx.compose.foundation.layout.Arrangement
@@ -83,7 +85,6 @@ fun KPModuleList(
     simpleListBottomBar: Boolean,
     splicedCardGroup: Boolean,
     showKpmStatusBadge: Boolean,
-    checkStrongBiometric: suspend () -> Boolean
 ) {
     val moduleStr = stringResource(id = R.string.kpm)
     val moduleUninstallConfirm = stringResource(id = R.string.kpm_unload_confirm)
@@ -124,7 +125,6 @@ fun KPModuleList(
     }
 
     suspend fun onModuleUninstall(module: KPModel.KPMInfo) {
-        if (!checkStrongBiometric()) return
         val confirmResult = confirmDialog.awaitConfirm(
             moduleStr,
             content = if (module.loadSource == "embedded") {
@@ -210,7 +210,7 @@ fun KPModuleList(
                                     icon = Icons.Outlined.Warning,
                                     tone = FolkStateTone.Critical,
                                     action = {
-                                        Button(onClick = { viewModel.fetchModuleList() }) {
+                                        FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                             Text(stringResource(R.string.retry))
                                         }
                                     },
@@ -233,10 +233,8 @@ fun KPModuleList(
                         },
                         onControl = {
                             scope.launch {
-                                if (checkStrongBiometric()) {
-                                    targetKPMToControl = module
-                                    showKPMControlDialog.value = true
-                                }
+                                targetKPMToControl = module
+                                showKPMControlDialog.value = true
                             }
                         },
                         onToggle = { enabled ->
@@ -282,7 +280,6 @@ fun KPModuleList(
                     remember(bottomClearance) {
                         PaddingValues(
                             start = FolkDimens.Size0,
-                            top = FolkDimens.Size16,
                             end = FolkDimens.Size0,
                             bottom = bottomClearance
                         )
@@ -317,7 +314,7 @@ fun KPModuleList(
                                         modifier = Modifier.padding(horizontal = FolkDimens.Size16)
                                     )
                                     Spacer(Modifier.height(FolkDimens.Size12))
-                                    Button(onClick = { viewModel.fetchModuleList() }) {
+                                    FolkButton(onClick = { viewModel.fetchModuleList() }) {
                                         Text(stringResource(R.string.retry))
                                     }
                                 }
@@ -353,15 +350,16 @@ fun KPModuleList(
                                 KPModuleItem(
                                     module,
                                     onUninstall = {
-                                        scope.launch { onModuleUninstall(module) }
+                                        scope.launch {
+                                            if (me.bmax.apatch.ui.component.security.AppAuthGate.require(
+                                                    me.bmax.apatch.data.security.SecurityTarget.MODULE_UNINSTALL
+                                                )
+                                            ) onModuleUninstall(module)
+                                        }
                                     },
                                     onControl = {
-                                        scope.launch {
-                                            if (checkStrongBiometric()) {
-                                                targetKPMToControl = module
-                                                showKPMControlDialog.value = true
-                                            }
-                                        }
+                                        targetKPMToControl = module
+                                        showKPMControlDialog.value = true
                                     },
                                     onToggle = { enabled ->
                                         scope.launch {
@@ -396,15 +394,16 @@ fun KPModuleList(
                                 KPModuleItem(
                                     module,
                                     onUninstall = {
-                                        scope.launch { onModuleUninstall(module) }
+                                        scope.launch {
+                                            if (me.bmax.apatch.ui.component.security.AppAuthGate.require(
+                                                    me.bmax.apatch.data.security.SecurityTarget.MODULE_UNINSTALL
+                                                )
+                                            ) onModuleUninstall(module)
+                                        }
                                     },
                                     onControl = {
-                                        scope.launch {
-                                            if (checkStrongBiometric()) {
-                                                targetKPMToControl = module
-                                                showKPMControlDialog.value = true
-                                            }
-                                        }
+                                        targetKPMToControl = module
+                                        showKPMControlDialog.value = true
                                     },
                                     onToggle = { enabled ->
                                         scope.launch {

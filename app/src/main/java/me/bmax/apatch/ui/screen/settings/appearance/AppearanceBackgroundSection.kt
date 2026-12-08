@@ -12,11 +12,9 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.VideoFile
 import androidx.compose.material.icons.outlined.Wallpaper
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -40,11 +38,12 @@ import me.bmax.apatch.ui.theme.BackgroundManager
 import me.bmax.apatch.ui.theme.refreshTheme
 import me.bmax.apatch.util.PermissionUtils
 import me.bmax.apatch.util.ui.showToast
+import me.bmax.apatch.ui.component.folk.ExpressiveDialog
+import me.bmax.apatch.ui.component.folk.FolkTextButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceBackgroundSection(
-    flat: Boolean,
     highlightKey: String?,
     snackBarHost: SnackbarHostState,
     loadingDialog: LoadingDialogHandle,
@@ -96,7 +95,7 @@ fun AppearanceBackgroundSection(
 
     // 裁剪选项对话框
     if (showCropOptionDialog && pendingCropUri != null) {
-        AlertDialog(
+        ExpressiveDialog(
             onDismissRequest = {
                 showCropOptionDialog = false
                 pendingCropUri = null
@@ -104,7 +103,7 @@ fun AppearanceBackgroundSection(
             title = { Text(text = stringResource(R.string.settings_crop_dialog_title)) },
             text = { Text(text = stringResource(R.string.settings_crop_dialog_message)) },
             confirmButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropOptionDialog = false
                     val uri = pendingCropUri!!
                     pendingCropUri = null
@@ -138,7 +137,7 @@ fun AppearanceBackgroundSection(
                 }
             },
             dismissButton = {
-                TextButton(onClick = {
+                FolkTextButton(onClick = {
                     showCropOptionDialog = false
                     val uri = pendingCropUri!!
                     pendingCropUri = null
@@ -203,7 +202,7 @@ fun AppearanceBackgroundSection(
         }
     }
 
-    SegmentedColumn(title = stringResource(R.string.settings_appearance_background), flat = flat, highlightKey = highlightKey) {
+    SegmentedColumn(highlightKey = highlightKey) {
         item(key = "appearance_custom_background") {
             SegmentedSwitchItem(
                 icon = Icons.Outlined.Wallpaper,
@@ -218,8 +217,8 @@ fun AppearanceBackgroundSection(
             )
         }
 
-        if (BackgroundConfig.isCustomBackgroundEnabled) {
-            if (!BackgroundConfig.isVideoBackgroundEnabled) {
+        group(visible = { BackgroundConfig.isCustomBackgroundEnabled }) {
+            group(visible = { !BackgroundConfig.isVideoBackgroundEnabled }) {
                 item(key = "appearance_bg_dual_dim") {
                     SegmentedSwitchItem(
                         icon = Icons.Outlined.Contrast,
@@ -254,7 +253,7 @@ fun AppearanceBackgroundSection(
                     )
                 }
 
-                if (!BackgroundConfig.isDualBackgroundDimEnabled) {
+                group(visible = { !BackgroundConfig.isDualBackgroundDimEnabled }) {
                     item(key = "appearance_bg_dim") {
                         SegmentedSliderItem(
                             title = stringResource(id = R.string.settings_custom_background_dim),
@@ -263,7 +262,8 @@ fun AppearanceBackgroundSection(
                             onValueChangeFinished = { BackgroundConfig.save(context) },
                         )
                     }
-                } else {
+                }
+                group(visible = { BackgroundConfig.isDualBackgroundDimEnabled }) {
                     item(key = "appearance_bg_day_dim") {
                         SegmentedSliderItem(
                             title = stringResource(id = R.string.settings_custom_background_day_dim),
@@ -298,7 +298,7 @@ fun AppearanceBackgroundSection(
                 )
             }
 
-            if (BackgroundConfig.isVideoBackgroundEnabled) {
+            group(visible = { BackgroundConfig.isVideoBackgroundEnabled }) {
                 item(key = "appearance_select_video") {
                     SegmentedValueItem(
             icon = Icons.Outlined.VideoFile,
@@ -313,7 +313,7 @@ fun AppearanceBackgroundSection(
         )
                 }
 
-                if (!BackgroundConfig.videoBackgroundUri.isNullOrEmpty()) {
+                group(visible = { !BackgroundConfig.videoBackgroundUri.isNullOrEmpty() }) {
                     item(key = "appearance_clear_video") {
                         val clearVideoDialog = rememberConfirmDialog(
                             onConfirm = {
@@ -349,7 +349,8 @@ fun AppearanceBackgroundSection(
                         onValueChangeFinished = { BackgroundConfig.save(context) },
                     )
                 }
-            } else {
+            }
+            group(visible = { !BackgroundConfig.isVideoBackgroundEnabled }) {
                 item(key = "appearance_multi_background") {
                     SegmentedSwitchItem(
                         icon = Icons.Outlined.GridView,
@@ -364,7 +365,7 @@ fun AppearanceBackgroundSection(
                     )
                 }
 
-                if (BackgroundConfig.isMultiBackgroundEnabled) {
+                group(visible = { BackgroundConfig.isMultiBackgroundEnabled }) {
                     item(key = "appearance_multi_background_select") {
                         val multiItems = listOf(
                             Triple(R.string.settings_select_home_background, "home", BackgroundConfig.homeBackgroundUri),
@@ -395,7 +396,8 @@ fun AppearanceBackgroundSection(
                             }
                         }
                     }
-                } else {
+                }
+                group(visible = { !BackgroundConfig.isMultiBackgroundEnabled }) {
                     item(key = "appearance_select_background") {
                         SegmentedValueItem(
             icon = Icons.Outlined.Image,
@@ -416,7 +418,7 @@ fun AppearanceBackgroundSection(
         )
                     }
 
-                    if (!BackgroundConfig.customBackgroundUri.isNullOrEmpty()) {
+                    group(visible = { !BackgroundConfig.customBackgroundUri.isNullOrEmpty() }) {
                         item(key = "appearance_clear_background") {
                             val clearBackgroundDialog = rememberConfirmDialog(
                                 onConfirm = {
@@ -449,7 +451,6 @@ fun AppearanceBackgroundSection(
 
         appearanceBackgroundGridItems(
             showGridCardSettings = showGridCardSettings,
-            flat = flat,
             context = context,
             scope = scope,
             snackBarHost = snackBarHost,

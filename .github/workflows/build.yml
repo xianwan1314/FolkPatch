@@ -6,7 +6,8 @@ on:
     paths:
       - 'app/**'
       - 'apd/**'
-      - 'fpd/**'
+      - 'folkzygisk/**'
+      - 'sui/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle/**'
@@ -18,7 +19,8 @@ on:
     paths:
       - 'app/**'
       - 'apd/**'
-      - 'fpd/**'
+      - 'folkzygisk/**'
+      - 'sui/**'
       - 'build.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle/**'
@@ -99,10 +101,16 @@ jobs:
       - name: Verify version
         run: ./gradlew printVersion --no-daemon
 
+      - name: Run FolkZygisk engine tests
+        run: make -C folkzygisk test
+
       - run: ./gradlew assembleDebug --no-daemon
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest --no-daemon
+
+      - name: Run Android lint
+        run: ./gradlew :app:lintDebug :core:ui:lintDebug :core:designsystem:lintDebug --no-daemon
 
       - name: Rename APK
         run: |

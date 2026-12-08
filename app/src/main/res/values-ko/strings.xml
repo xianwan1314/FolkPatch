@@ -83,8 +83,6 @@
     <string name="settings_global_namespace_mode">전역 네임스페이스 모드</string>
     <string name="settings_global_namespace_mode_summary">모든 Root 세션이 전역 마운트 네임스페이스를 사용합니다.</string>
     <string name="settings_clear_super_key_dialog">계속할까요?</string>
-    <string name="settings_sucompat">레거시 su 호환성</string>
-    <string name="settings_sucompat_summary">레거시 su 호환성 활성화 (su가 작동하지 않을 때)</string>
     <string name="settings_selinux_hide">SELinux 수정 숨기기(테스트)</string>
     <string name="settings_selinux_hide_summary">사용자 프로세스가 SELinux 변경 사항을 감지하지 못하도록 숨깁니다(이 기능은 불안정할 수 있음). 안전 모드에서 이 기능을 비활성화할 수 있습니다.</string>
     <string name="settings_selinux_hide_warning_title">경고</string>
@@ -101,10 +99,6 @@
 
     <string name="su_exclude_all_title">모두 제외</string>
     <string name="su_exclude_all_confirm">Root 권한이 없는 모든 앱을 제외할까요?</string>
-    <string name="su_batch_exclude_title">일괄 제외</string>
-    <string name="su_batch_exclude_content">모든 비 Root 앱에 대한 인젝션을 제외합니다. 작업을 선택하세요.</string>
-    <string name="su_exclude_btn">제외</string>
-    <string name="su_exclude_reverse_btn">제외 취소</string>
 
     <string name="home_learn_apatch">FolkPatch 알아보기</string>
     <string name="home_click_to_learn_apatch">FolkPatch의 기능과 사용 방법을 알아보세요.</string>
@@ -123,7 +117,6 @@
     <string name="support_or_donate">지원 / 후원</string>
 
     <string name="super_key">SuperKey</string>
-    <string name="clear_super_key">SuperKey 지우기</string>
     <string name="patch_set_superkey">SuperKey 설정</string>
     <string name="home_patch_set_key_desc">KernelPatch를 위한 유일한 자격 증명입니다.</string>
     <string name="home_patch_next_step">다음 단계</string>
@@ -396,21 +389,18 @@
     <string name="apm_banner_api_examples">API: https://picsum.photos/800/400\n로컬: /sdcard/Pictures/Banners</string>
     <!-- API Marketplace -->
     <string name="apm_api_marketplace_title">API 마켓플레이스</string>
-    <string name="apm_api_preview">미리보기</string>
     <string name="apm_api_apply">적용</string>
-    <string name="apm_api_preview_title">API 미리보기</string>
     <string name="apm_api_preview_failed">미리보기 로드 실패</string>
     <string name="apm_api_url_label">API URL:</string>
     <string name="apm_api_apply_success">API 소스가 적용됨</string>
     <string name="apm_api_verifying">확인 중…</string>
     <string name="apm_api_retry">다시 시도</string>
     <string name="apm_api_empty">사용 가능한 API 소스 없음</string>
+    <string name="apm_api_load_failed">API 소스를 불러오지 못했습니다</string>
     <string name="settings_banner_custom_opacity">배너 투명도</string>
     <string name="settings_banner_custom_opacity_summary">배경화면 모드를 따르지 않고 배너에 사용자 지정 투명도를 사용합니다.</string>
     <string name="settings_banner_opacity">배너 불투명도</string>
 
-    <string name="settings_donot_store_superkey">로컬에 SuperKey를 저장하지 않음</string>
-    <string name="settings_donot_store_superkey_summary">매니저를 시작할 때마다 SuperKey를 인증합니다.</string>
 
 
 
@@ -462,7 +452,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="plugin_empty">설치된 플러그인이 없습니다</string>
     <string name="plugin_empty_hint">main.lua를 /data/adb/plugins/&lt;id&gt;/에 넣어 추가하세요.</string>
     <string name="plugin_load_failed">플러그인 로드 실패</string>
-    <string name="plugin_manage_summary">경량 Lua 플러그인 관리</string>
     <string name="plugin_install">플러그인 설치</string>
     <string name="plugin_install_success">플러그인 설치됨</string>
     <string name="plugin_install_failed">플러그인 설치 실패</string>
@@ -481,11 +470,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="plugin_config_saved">구성 저장됨</string>
     <string name="plugin_log_title">실행 출력</string>
     <string name="plugin_log_empty">아직 실행 로그가 없음</string>
-    <string name="plugin_log_page_title">플러그인 로그</string>
-    <string name="plugin_log_all_empty">아직 로그를 생성한 플러그인이 없음</string>
-    <string name="plugin_log_clear">로그 지우기</string>
-    <string name="plugin_log_cleared">로그 지워짐</string>
-    <string name="plugin_log_export">로그 내보내기</string>
 
     <string name="home_dialog_uninstall_title">삭제</string>
     
@@ -617,20 +601,13 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <!-- About Screen Strings -->
     <string name="about_app_version">앱 버전: %s</string>
     <string name="about_github">GitHub</string>
+    <string name="about_docs">문서</string>
     <string name="about_telegram_channel">텔레그램 채널</string>
 
     <!-- App Title Strings -->
     <string name="app_title_fpatch">FPatch</string>
-    <string name="app_title_apatch_folk">APatch Folk</string>
-    <string name="app_title_apatchx">APatch X</string>
     <string name="app_title_apatch">APatch</string>
     <string name="app_title_folkpatch">FolkPatch</string>
-    <string name="app_title_kernelpatch">KernelPatch</string>
-    <string name="app_title_kernelsu">KernelSU</string>
-    <string name="app_title_supersu">SuperSU</string>
-    <string name="app_title_superuser">Superuser</string>
-    <string name="app_title_superpatch">SuperPatch</string>
-    <string name="app_title_magicpatch">MagicPatch</string>
 
     <string name="settings_app_dpi">앱 DPI</string>
     <string name="dpi_apply_settings">적용</string>
@@ -638,66 +615,17 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="dpi_confirm_message">앱 DPI를 %1$s에서 %2$s(으)로 변경하시겠습니까?</string>
     <string name="settings_magic_mount">Folk 마운트 API</string>
     <string name="settings_magic_mount_summary">내장된 모듈 마운트 시스템을 활성화합니다.</string>
-    <string name="settings_new_app_profile_enabled">새 앱 자동 승인</string>
-    <string name="settings_new_app_profile_enabled_summary">활성화하면 새로 설치된 앱에 아래에서 설정한 승인 모드가 자동으로 적용됩니다</string>
-    <string name="settings_new_app_profile_mode">기본 승인 모드</string>
-    <string name="settings_new_app_profile_normal">루트 없음</string>
-    <string name="settings_new_app_profile_root">루트</string>
-    <string name="settings_new_app_profile_exclude">제외</string>
     <string name="settings_hide_service">FolkPatch 숨김</string>
     <string name="settings_hide_service_summary">부트로더 잠금 해제 상태를 어느 정도 숨깁니다.</string>
 
-    <string name="settings_shizuku_service">Shizuku 서비스</string>
-    <string name="settings_shizuku_service_summary">Shizuku를 지원하는 앱에 ADB 수준 API 접근을 제공합니다 (내장 서비스, 타사 앱 불필요)</string>
-    <string name="settings_shizuku_service_running">Shizuku 서버 실행 중</string>
-    <string name="settings_shizuku_started">Shizuku 서비스가 시작되었습니다</string>
-    <string name="settings_shizuku_start_failed">Shizuku 서비스 시작 실패</string>
-    <string name="settings_shizuku_stopped">Shizuku 서비스가 중지되었습니다</string>
-    <string name="settings_shizuku_stop_failed">Shizuku 서비스 중지 실패</string>
-    <string name="shizuku_permission_title">%1$s의 Shizuku 사용을 허용할까요?</string>
-    <string name="shizuku_permission_message">이 앱은 Shizuku를 통해 root 권한으로 시스템 API를 호출할 수 있게 됩니다.</string>
-    <string name="shizuku_permission_allow">허용</string>
-    <string name="shizuku_permission_allow_once">한 번만</string>
-    <string name="shizuku_permission_deny">거부</string>
-    <string name="shizuku_permission_allow_summary">영구 액세스 허용</string>
-    <string name="shizuku_permission_allow_once_summary">이번에만 허용</string>
-    <string name="shizuku_permission_deny_summary">액세스 거부</string>
-    <string name="shizuku_permission_binder_timeout">Shizuku 서비스에 연결할 수 없습니다. 서비스를 다시 시작한 후 다시 시도해 주세요</string>
-    <string name="shizuku_management_title">Shizuku 권한 관리</string>
-    <string name="shizuku_management_empty">Shizuku 호환 앱을 찾을 수 없습니다</string>
-    <string name="shizuku_management_unavailable">Shizuku 서비스가 실행 중이 아닙니다</string>
-    <string name="shizuku_management_load_failed">권한이 부여된 앱을 불러오지 못했습니다</string>
-    <string name="shizuku_management_uid">UID %1$d</string>
-    <string name="shizuku_management_granted">허용됨</string>
-    <string name="shizuku_management_denied">허용 안 됨</string>
-    <string name="shizuku_management_update_failed">권한 업데이트에 실패했습니다</string>
-    <string name="shizuku_management_root_access">루트 액세스</string>
-    <string name="shizuku_management_allowed_title">Shizuku 액세스</string>
-    <string name="shizuku_management_root_access_desc">명령을 root로 실행합니다. 끄면 shell(UID 2000)로 실행되어 보호된 데이터를 읽을 수 없습니다.</string>
-    <string name="shizuku_management_badge_allowed">허용</string>
-    <string name="shizuku_management_badge_denied">거부</string>
-    <string name="shizuku_management_badge_root">ROOT</string>
-    <string name="shizuku_management_badge_shell">SHELL</string>
-    <string name="shizuku_log_title">Shizuku 로그</string>
-    <string name="shizuku_log_empty">로그 없음</string>
-    <string name="shizuku_log_refresh">새로고침</string>
-    <string name="shizuku_log_clear">로그 지우기</string>
-    <string name="shizuku_log_cleared">로그가 지워졌습니다</string>
-    <string name="shizuku_log_export">로그 내보내기</string>
-    <string name="shizuku_log_copy">복사</string>
-    <string name="shizuku_log_copied">클립보드에 복사됨</string>
-    <string name="shizuku_log_source_server">서버 로그</string>
-    <string name="shizuku_log_source_logcat">Logcat</string>
-    <string name="shizuku_log_level_verbose">상세</string>
-    <string name="shizuku_log_level_debug">디버그</string>
-    <string name="shizuku_log_level_info">정보</string>
-    <string name="shizuku_log_level_warn">경고</string>
-    <string name="shizuku_log_level_error">오류</string>
-    <string name="shizuku_log_search_hint">로그 검색</string>
 <!-- Umount Service -->
     <string name="settings_umount_service">Umount Service</string>
     <string name="settings_umount_service_summary">부팅 시 자동으로 마운트 해제할 마운트 지점을 구성합니다.</string>
-    <string name="umount_config_title">Umount 구성</string>
+    <string name="umount_config_title">마운트 정리 경로</string>
+    <string name="umount_path_add">경로 추가</string>
+    <string name="umount_path_label">마운트 지점 경로</string>
+    <string name="umount_path_empty">사용자 지정 경로 없음</string>
+    <string name="umount_path_remove_title">이 경로를 삭제할까요?</string>
     <string name="umount_config_enabled">Umount 활성화</string>
     <string name="umount_config_enabled_summary">부팅 시 지정된 마운트 지점을 자동으로 마운트 해제합니다.</string>
     <string name="umount_config_paths_label">마운트 지점 경로 (한 줄에 하나씩)</string>
@@ -796,21 +724,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="apm_copy_list_success">모듈 목록 복사됨</string>
 
     <!-- APM Bulk Install Strings -->
-    <string name="apm_bulk_install_title">시스템 모듈 일괄 설치</string>
-    <string name="apm_bulk_install_list_title">모듈 목록</string>
-    <string name="apm_bulk_install_add">모듈 추가</string>
-    <string name="apm_bulk_install_empty">추가된 모듈 없음</string>
-    <string name="apm_bulk_install_action">일괄 설치</string>
-    <string name="apm_bulk_install_log_title">일괄 설치 로그</string>
-    <string name="apm_bulk_install_log_start">일괄 설치를 시작합니다...</string>
-    <string name="apm_bulk_install_log_installing">%1$s 설치 중</string>
-    <string name="apm_batch_install_full_process">전체 과정 일괄 설치</string>
-    <string name="apm_batch_install_full_process_summary">시스템 모듈 일괄 설치를 전체 과정으로 수행합니다.</string>
-    <string name="next_module">다음 모듈</string>
-    <string name="apm_bulk_install_log_installed">%s 모듈 설치됨</string>
-    <string name="apm_bulk_install_log_done">모든 작업 완료</string>
-    <string name="apm_bulk_install_first_use_text">여러 모듈을 한 번에 설치할 수 있는 기능입니다. 설치 중 버튼 조작이 필요 없는 모듈에 적합한 빠른 설치 방법입니다. 볼륨 버튼 조작이 필요한 모듈은 설정에서 전체 과정 설치 모드를 활성화하세요.</string>
-    <string name="apm_bulk_install_remove">제거</string>
     <string name="apm_first_use_title">시스템 모듈 시작하기</string>
     <string name="apm_first_use_text">시스템 모듈에 오신 것을 환영합니다. 여기서는 Magisk 생태계와 호환되는 모듈을 사용합니다. 모듈을 설치하려면 우측 하단의 버튼을 누르세요. 상단의 설치 프로그램을 사용하여 모듈을 일괄 설치할 수도 있습니다. 한 번의 클릭으로 모든 모듈을 백업하는 기능도 제공되지만, 이 방법이 모든 모듈에 적합하지 않을 수 있으므로 개별적으로 백업하는 것을 권장합니다.</string>
 
@@ -968,17 +881,15 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="profile_crop_avatar">아바타 자르기</string>
     <string name="profile_restore_default">기본값으로 복원</string>
     <string name="settings_section_general_basics">언어 및 업데이트</string>
-    <string name="settings_section_general_interface">인터페이스 및 모션</string>
     <string name="settings_section_general_root">Root 동작</string>
-    <string name="settings_section_general_mount">시스템 및 마운트</string>
     <string name="settings_section_general_identity">앱 아이덴티티</string>
     <string name="settings_section_general_maintenance">유지 관리</string>
     <string name="settings_section_behavior_display">홈 화면 표시</string>
+    <string name="settings_section_behavior_navigation">내비게이션</string>
     <string name="settings_section_behavior_actions">동작 및 설치</string>
     <string name="settings_section_function_hide">숨기기 및 격리</string>
     <string name="settings_section_function_root">Root 기능</string>
     <string name="settings_section_function_mount">마운트 및 언마운트</string>
-    <string name="settings_section_function_shizuku">Shizuku</string>
     <string name="settings_section_security_auth">인증</string>
     <string name="settings_section_security_key">SuperKey</string>
     <string name="settings_section_backup_local">로컬 백업</string>
@@ -1181,6 +1092,7 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <!-- SU Audit Log -->
     <string name="su_audit_log_title">권한 로그</string>
     <string name="su_audit_log_empty">권한 기록이 없습니다</string>
+    <string name="su_audit_log_search_hint">로그 검색</string>
     <string name="su_audit_log_clear">로그 지우기</string>
     <string name="su_audit_log_clear_confirm">모든 권한 기록을 삭제하시겠습니까?</string>
     <string name="su_audit_action_grant">허용됨</string>
@@ -1250,10 +1162,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="save">저장</string>
     <string name="test">테스트</string>
     <string name="webdav_path_label">경로 (예: /Backup)</string>
-    <string name="webdav_view_logs">로그 보기</string>
-    <string name="webdav_backup_logs_title">백업 로그</string>
-    <string name="webdav_no_logs">로그를 찾을 수 없음</string>
-    <string name="webdav_clear_logs">지우기</string>
     <string name="settings_enable_local_backup">로컬 백업 활성화</string>
     <string name="settings_enable_local_backup_summary">로컬 저장소로 모듈을 백업합니다. (Downloads/FolkPatch/ModuleBackups)</string>
     <string name="close">닫기</string>
@@ -1273,7 +1181,7 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="script_library_path">경로: %s</string>
     <string name="script_library_confirm_delete">스크립트를 삭제할까요?</string>
     <string name="script_library_delete_success">스크립트 삭제됨</string>
-    <string name="script_library_delete_failed">스크립트 삭제 실패</string>
+    <string name="script_library_delete_failed">스크립트 삭제 실패: %1$s</string>
     <string name="script_library_add_success">스크립트 추가됨</string>
     <string name="script_library_add_failed">스크립트 추가 실패: %s</string>
     <string name="script_library_load_failed">스크립트 라이브러리 로드 실패</string>
@@ -1284,8 +1192,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="script_library_log_save_failed">로그 저장 실패: %s</string>
     <string name="settings_predictive_back">예측 백 제스처</string>
     <string name="settings_predictive_back_summary">Android 14+ 예측 백 제스처 애니메이션 활성화</string>
-    <string name="settings_expressive_motion">표현형 모션</string>
-    <string name="settings_expressive_motion_summary">Material 3 Expressive 모션 곡선을 사용합니다</string>
 
     <string name="home_device_status_battery_charging">충전 중</string>
     <string name="home_device_status_cpu_temp">CPU 온도</string>
@@ -1355,9 +1261,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="settings_no_results">결과 없음</string>
 
     <!-- Color Generation -->
-    <string name="color_generation_classic">클래식</string>
-    <string name="color_generation_custom">사용자 정의</string>
-    <string name="color_generation_label">색상 모드</string>
 
     <!-- Color Standard -->
     <string name="color_standard_md3_2021">MD3 2021</string>
@@ -1418,7 +1321,6 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="settings_startup_sound_save_failed">시작음 저장에 실패했습니다</string>
     <string name="script_library_downloaded_to">다운로드 위치: %s</string>
     <string name="script_library_download_failed">다운로드 실패: %s</string>
-    <string name="settings_new_app_profile_update_failed">새 앱 프로필 업데이트 실패: %s</string>
     <string name="settings_info_copy">길게 눌러 정보 복사</string>
     <string name="settings_info_copy_summary">홈 정보 카드의 항목을 길게 누르면 내용이 복사됩니다</string>
     <string name="home_info_copied">%1$s 복사됨</string>
@@ -1466,4 +1368,110 @@ KernelPatch는 boot 이미지를 패치해야 합니다.
     <string name="wallpaper_preview">미리보기</string>
     <string name="wallpaper_set_background">배경으로 설정</string>
     <string name="wallpaper_background_set">배경 업데이트됨</string>
+    <string name="sort_asc">오름차순</string>
+    <string name="sort_desc">내림차순</string>
+    <string name="guide_about_entry_title">시작 가이드 다시 보기</string>
+    <string name="guide_about_entry_summary">첫 실행 소개를 다시 재생</string>
+    <string name="mode_select_page_ota_url">OTA URL에서 추출 후 패치</string>
+    <string name="mode_select_page_ota_url_summary">OTA zip에서 Boot 이미지를 받아 바로 패치합니다</string>
+    <string name="patch_ota_dialog_title">OTA URL에서 추출 후 패치</string>
+    <string name="patch_ota_url_label">OTA URL</string>
+    <string name="patch_ota_url_hint">https://.../ota.zip</string>
+    <string name="patch_ota_url_invalid">올바른 http:// 또는 https:// URL을 입력하세요</string>
+    <string name="security_biometric_summary">이 기기에 등록된 강력한 생체 인증으로 확인합니다.</string>
+    <string name="security_biometric_title">지문 확인</string>
+    <string name="security_biometric_unavailable">강력한 생체 인증을 사용할 수 없거나 잠겨 있습니다. 나중에 다시 시도하거나 기기 설정에서 지문을 등록하세요.</string>
+    <string name="security_credential_confirm_title">새 자격 증명 다시 입력</string>
+    <string name="security_credential_new_title">새 자격 증명 입력</string>
+    <string name="security_credential_next">다음</string>
+    <string name="security_credential_remove_confirm">삭제</string>
+    <string name="security_credential_remove_title">삭제하려면 확인</string>
+    <string name="security_credential_save">저장</string>
+    <string name="security_credential_verify_title">현재 자격 증명 확인</string>
+    <string name="settings_section_security_credentials">자격 증명</string>
+    <string name="settings_section_security_targets">보호된 작업</string>
+    <string name="security_default_method">기본 인증 방법</string>
+    <string name="security_default_method_summary">아래의 활성화된 각 보호 대상에 사용됩니다.</string>
+    <string name="security_method_biometric">지문</string>
+    <string name="security_method_change_failed">변경되지 않았습니다. 먼저 일치하는 자격 증명을 설정하세요.</string>
+    <string name="security_method_none">없음</string>
+    <string name="security_method_pattern">패턴</string>
+    <string name="security_method_pin">PIN</string>
+    <string name="security_password_retry">%1$d초 후에 다시 시도하세요.</string>
+    <string name="security_password_unavailable">비밀번호 상태가 변경되었습니다. 이 대화상자를 닫고 다시 시도하세요.</string>
+    <string name="security_pattern_absent">설정되지 않음.</string>
+    <string name="security_pattern_change">패턴 변경</string>
+    <string name="security_pattern_clear">패턴 삭제</string>
+    <string name="security_pattern_configured">설정됨. 패턴은 점을 최소 4개 연결합니다.</string>
+    <string name="security_pattern_set">패턴 설정</string>
+    <string name="security_pattern_subtitle">점을 최소 4개 연결하세요</string>
+    <string name="security_pin_absent">설정되지 않음.</string>
+    <string name="security_pin_change">PIN 변경</string>
+    <string name="security_pin_clear">PIN 삭제</string>
+    <string name="security_pin_configured">설정됨. PIN은 4자리 또는 6자리입니다.</string>
+    <string name="security_pin_set">PIN 설정</string>
+    <string name="security_pin_subtitle">4자리 또는 6자리 PIN 입력</string>
+    <string name="security_storage_error">인증 데이터를 읽거나 저장할 수 없습니다. 변경이 허용되지 않습니다.</string>
+    <string name="security_target_app_start">앱 실행</string>
+    <string name="security_target_module_disable">모듈 비활성화</string>
+    <string name="security_target_module_flash">파티션 플래싱</string>
+    <string name="security_target_module_install">모듈 설치</string>
+    <string name="security_target_module_uninstall">모듈 제거</string>
+    <string name="security_target_protected_summary">기본 방법으로 확인합니다.</string>
+    <string name="security_target_reboot">다시 시작</string>
+    <string name="security_target_unprotected_summary">확인 없음.</string>
+    <string name="security_unlock_action">확인</string>
+    <string name="security_unlock_failed">확인에 실패했습니다. 다시 시도하여 잠금을 해제하세요.</string>
+    <string name="security_unlock_title">본인 확인</string>
+    <string name="security_use_credential">PIN 또는 패턴 사용</string>
+    <string name="backup_section_targets">대상</string>
+    <string name="backup_section_webdav">WebDAV</string>
+    <string name="backup_section_content">콘텐츠</string>
+    <string name="backup_local_enabled">로컬 백업</string>
+    <string name="backup_local_summary">Download/FolkPatch에 쓰기</string>
+    <string name="backup_webdav_enabled">WebDAV 백업</string>
+    <string name="backup_open_folder">백업 폴더 열기</string>
+    <string name="backup_before_flash">플래싱 전 백업</string>
+    <string name="backup_before_flash_summary">플래싱이 교체하는 파티션과 모듈 스냅샷</string>
+    <string name="backup_allowlist">허용 목록</string>
+    <string name="backup_partitions">파티션</string>
+    <string name="backup_no_partitions">이 기기에는 부팅 가능한 파티션이 없습니다</string>
+    <string name="backup_partition_boot_summary">커널 및 ramdisk. 부팅 루프 복구에 필요합니다</string>
+    <string name="backup_partition_init_boot_summary">init_boot가 분리된 기기의 일반 ramdisk</string>
+    <string name="backup_partition_vendor_boot_summary">벤더 ramdisk. 일부 기기에서 복원됩니다</string>
+    <string name="backup_now">지금 백업</string>
+    <string name="backup_running">백업 중…</string>
+    <string name="backup_webdav_url">URL</string>
+    <string name="backup_webdav_username">사용자 이름</string>
+    <string name="backup_webdav_password">비밀번호</string>
+    <string name="backup_webdav_password_set">비밀번호가 저장됨</string>
+    <string name="backup_webdav_path">경로</string>
+    <string name="backup_webdav_test">연결 테스트</string>
+    <string name="backup_webdav_testing">테스트 중…</string>
+    <string name="backup_webdav_test_success">연결 성공</string>
+    <string name="backup_webdav_test_failed">연결 실패</string>
+    <string name="backup_open_list">백업 목록</string>
+    <string name="backup_list_empty">아직 백업이 없습니다</string>
+    <string name="backup_list_loading">백업 찾는 중…</string>
+    <string name="backup_kind_module">모듈</string>
+    <string name="backup_kind_allowlist">허용 목록</string>
+    <string name="backup_kind_boot">부팅 이미지</string>
+    <string name="backup_target_local">로컬</string>
+    <string name="backup_target_webdav">WebDAV</string>
+    <string name="backup_target_none">활성화된 대상 없음</string>
+    <string name="backup_restored">%s 복원됨</string>
+    <string name="backup_deleted">%s 삭제됨</string>
+    <string name="backup_delete_title">이 백업을 삭제할까요?</string>
+    <string name="backup_result">기록 %1$d, 건너뜀 %2$d, 실패 %3$d</string>
+    <string name="backup_failed">백업 실패: %s</string>
+    <string name="backup_modules">모듈</string>
+    <string name="backup_modules_summary">선택한 설치 파일에서 플래싱 전에 보관합니다</string>
+    <string name="backup_webdav_browse">서버 탐색</string>
+    <string name="backup_partition_boot">부팅 이미지</string>
+    <string name="backup_partition_init_boot">init_boot 이미지</string>
+    <string name="backup_partition_vendor_boot">벤더 부팅 이미지</string>
+    <string name="backup_action_restore">복원</string>
+    <string name="backup_restore_image_title">부팅 이미지를 복원할까요?</string>
+    <string name="backup_restore_image_message">%1$s을(를) 복원하면 해당 부팅 파티션을 덮어씁니다.</string>
+    <string name="folk_banner_custom_info_update_failed">모듈 정보를 업데이트하지 못했습니다</string>
 </resources>
