@@ -21,7 +21,7 @@ runs:
         [ -n "$NDK_VERSION" ]
         [ -n "$SUI_NDK_VERSION" ]
         for version in "$NDK_VERSION" "$SUI_NDK_VERSION"; do
-          yes | sdkmanager --install "ndk;$version" > /dev/null
+          sdkmanager --install "ndk;$version" > /dev/null
         done
 
     - uses: gradle/actions/setup-gradle@v6
